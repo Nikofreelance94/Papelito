@@ -264,11 +264,26 @@ async function cargarSala(salaId, abrirPanelAuto) {
 
   await recargarParticipantes();
 
+  renderizarVistaFaseActual();
+
+  if (abrirPanelAuto && sessionStorage.getItem('admin_auth_' + sala.id) === sala.password_admin) {
+    history.replaceState(null, '', `?sala=${sala.id}`);
+    abrirModalAdmin();
+    mostrarControlesAdmin();
+  }
+}
+
+function renderizarVistaFaseActual() {
+  // Ocultar todas las vistas primero
+  ['vistaRegistro', 'vistaSorteo', 'vistaConsulta'].forEach(id => {
+    document.getElementById(id).classList.add('oculto');
+  });
+
   const badge = document.getElementById('badgeFase');
-  if (sala.fase === 'REGISTRO') {
+  if (salaActual.fase === 'REGISTRO') {
     badge.innerText = '📝 Fase 1: Inscripción';
     document.getElementById('vistaRegistro').classList.remove('oculto');
-  } else if (sala.fase === 'SORTEO') {
+  } else if (salaActual.fase === 'SORTEO') {
     badge.innerText = '🎲 Fase 2: El Gran Sorteo';
     prepararVistaSorteo();
     document.getElementById('vistaSorteo').classList.remove('oculto');
@@ -277,6 +292,7 @@ async function cargarSala(salaId, abrirPanelAuto) {
     prepararVistaConsulta();
     document.getElementById('vistaConsulta').classList.remove('oculto');
   }
+}
 
   if (abrirPanelAuto && sessionStorage.getItem('admin_auth_' + sala.id) === sala.password_admin) {
     history.replaceState(null, '', `?sala=${sala.id}`);
@@ -476,13 +492,12 @@ function renderizarResumenAdmin() {
     html += `<small style="color:#666;">Aún no hay participantes. Comparte el enlace o agrégalos manualmente arriba.</small>`;
   } else {
     participantesSala.forEach(p => {
-      const estado = p.ya_saco ? '✅' : '⏳';
-      const asignado = participantesSala.find(x => x.id === p.le_toca_a_id);
+      const estado = p.ya_saco ? '✅ Ya sacó' : '⏳ Pendiente';
       html += `
         <div class="fila-admin">
           <div>
-            ${estado} <b>${p.nombre_real}</b> <span style="color:#666;">(${p.nombre_clave})</span>
-            ${asignado ? `<br><small>🎁 Le regala a: <b>${asignado.nombre_real}</b></small>` : ''}
+            <b>${p.nombre_real}</b> <span style="color:#666;">(${p.nombre_clave})</span><br>
+            <small>${estado}</small>
           </div>
           <button class="btn-borrar-mini" onclick="eliminarParticipante('${p.id}', '${p.nombre_real}')" title="Eliminar">🗑️</button>
         </div>
@@ -490,68 +505,57 @@ function renderizarResumenAdmin() {
     });
   }
   document.getElementById('resumenAdmin').innerHTML = html;
+
+  // Mostrar casilla de emparejamientos en fase SORTEO o CONSULTA
+  const cajaParejas = document.getElementById('seccionEmparejamientos');
+  if (salaActual.fase === 'SORTEO' || salaActual.fase === 'CONSULTA') {
+    cajaParejas.classList.remove('oculto');
+    const sorteados = participantesSala.filter(p => p.ya_saco && p.le_toca_a_id);
+
+    if (sorteados.length === 0) {
+      document.getElementById('listaEmparejamientos').innerHTML =
+        `<small style="color:#666;">Todavía nadie ha sacado su papelito. Presiona "🔄 Actualizar" para ver el avance.</small>`;
+    } else {
+      let htmlParejas = '';
+      sorteados.forEach(p => {
+        const asignado = participantesSala.find(x => x.id === p.le_toca_a_id);
+        if (asignado) {
+          htmlParejas += `
+            <div class="fila-pareja">
+              🎅 <b>${p.nombre_real}</b> ➡️ le regala a <b>${asignado.nombre_real}</b><br>
+              <small style="color:#555;">🕵️ Clave en papelito: <i>${asignado.nombre_clave}</i></small>
+            </div>
+          `;
+        }
+      });
+      document.getElementById('listaEmparejamientos').innerHTML = htmlParejas;
+    }
+  } else {
+    cajaParejas.classList.add('oculto');
+  }
 }
 
-async function agregarParticipanteManual() {
-  const nombre = document.getElementById('manNombre').value.trim();
-  const clave = document.getElementById('manClave').value.trim();
-  const op1 = document.getElementById('manOp1').value.trim();
-  const op2 = document.getElementById('manOp2').value.trim();
-  const op3 = document.getElementById('manOp3').value.trim();
-
-  if (!nombre || !clave || !op1 || !op2 || !op3) {
-    return alert('Completa el nombre, nombre clave y las 3 opciones de regalo.');
-  }
-
-  const btn = document.getElementById('btnAgregarManual');
-  btn.disabled = true;
-  btn.innerText = 'Guardando...';
-
-  const { error } = await db.from('participantes').insert([{
-    sala_id: salaActual.id,
-    nombre_real: nombre,
-    nombre_clave: clave,
-    opcion_1: op1,
-    opcion_2: op2,
-    opcion_3: op3
-  }]);
-
-  btn.disabled = false;
-  btn.innerText = 'Guardar Participante';
-
-  if (error) {
-    return alert('Error: ese nombre o nombre clave ya existe en la sala.');
-  }
-
-  ['manNombre', 'manClave', 'manOp1', 'manOp2', 'manOp3'].forEach(id => document.getElementById(id).value = '');
+async function refrescarPanelAdmin() {
   await recargarParticipantes();
   renderizarResumenAdmin();
-  alert(`¡${nombre} agregado correctamente!`);
-}
-
-async function eliminarParticipante(id, nombre) {
-  if (!confirm(`¿Seguro que deseas eliminar a "${nombre}" de la sala?`)) return;
-  await db.from('participantes').delete().eq('id', id);
-  await recargarParticipantes();
-  renderizarResumenAdmin();
-}
-
-function copiarEnlace() {
-  const input = document.getElementById('urlCompartir');
-  input.select();
-  navigator.clipboard.writeText(input.value);
-  alert('¡Enlace copiado! Ya puedes compartirlo por WhatsApp.');
 }
 
 async function cambiarFase(nuevaFase) {
-  await db.from('salas').update({ fase: nuevaFase }).eq('id', salaActual.id);
-  alert(`Fase cambiada a: ${nuevaFase}`);
-  location.reload();
+  const { error } = await db.from('salas').update({ fase: nuevaFase }).eq('id', salaActual.id);
+  if (error) return alert('Error al cambiar fase: ' + error.message);
+
+  // Actualizar en vivo SIN recargar ni sacar al organizador del panel
+  salaActual.fase = nuevaFase;
+  await recargarParticipantes();
+  renderizarVistaFaseActual();
+  mostrarControlesAdmin();
 }
 
 async function reiniciarSorteoAdmin() {
   if (!confirm('¿Seguro que quieres borrar los resultados del sorteo actual? Los inscritos se mantendrán.')) return;
   await db.from('participantes').update({ le_toca_a_id: null, ya_saco: false }).eq('sala_id', salaActual.id);
-  alert('Sorteo reiniciado.');
-  location.reload();
+  await recargarParticipantes();
+  renderizarVistaFaseActual();
+  renderizarResumenAdmin();
+  alert('🔄 Sorteo reiniciado correctamente.');
 }
