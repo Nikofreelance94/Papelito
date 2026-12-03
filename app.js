@@ -1,7 +1,7 @@
 // ==========================================
 // 1. CONEXIÓN A SUPABASE (PEGA TUS LLAVES AQUÍ)
 // ==========================================
-const SUPABASE_URL = 'bveowozfgvrfxkpjnthm';
+const SUPABASE_URL = 'https://bveowozfgvrfxkpjnthm.supabase.co/rest/v1/';
 const SUPABASE_KEY = 'NikoFree9406.';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
