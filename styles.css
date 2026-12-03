@@ -23,6 +23,70 @@ body {
   position: relative;
 }
 
+/* Botón de acceso a evento activo más visible */
+.btn-acceso-destacado {
+  background: var(--verde-pino);
+  color: #FCE9A8;
+  border: 2px solid var(--dorado);
+  font-size: 15px;
+  padding: 13px 16px;
+  box-shadow: 0 4px 12px rgba(15, 61, 46, 0.25);
+  margin-bottom: 4px;
+}
+.btn-acceso-destacado:hover {
+  background: #14523E;
+  transform: translateY(-2px);
+}
+
+/* Sector unificado de Identidad del Evento */
+.bloque-identidad {
+  background: #F4F9F6;
+  border: 1.5px solid #C8D6CE;
+  border-radius: 14px;
+  padding: 16px 14px;
+  margin-bottom: 16px;
+}
+.bloque-titulo {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--verde-pino);
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+/* Casilla de emparejamientos en el Panel de Organizador */
+.caja-emparejamientos {
+  margin-top: 14px;
+  background: #FFF9E6;
+  border: 2px solid var(--dorado);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: left;
+}
+.header-emparejamientos {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+.btn-refrescar-mini {
+  width: auto;
+  padding: 5px 10px;
+  margin: 0;
+  font-size: 12px;
+  background: var(--verde-pino);
+  color: #FCE9A8;
+  border-radius: 8px;
+}
+.fila-pareja {
+  padding: 8px 6px;
+  border-bottom: 1px dashed #E0D2A2;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.fila-pareja:last-child { border-bottom: none; }
 .oculto { display: none !important; }
 
 /* Nieve */
