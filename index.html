@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Papelito | Web App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Librería oficial de Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="snow-container" id="snowContainer"></div>
+
+  <!-- Botón de Organizador (solo visible dentro de una sala) -->
+  <button id="btnAbrirAdmin" class="btn-admin-float oculto" onclick="abrirModalAdmin()">🔒 Organizador</button>
+
+  <main class="card">
+    <!-- Encabezado dinámico (Logo y Nombre del evento) -->
+    <div id="headerSala" class="oculto">
+      <img id="logoEvento" class="logo-evento oculto" src="" alt="Logo">
+      <div id="badgeFase" class="badge">🎄 Navidad 🎅</div>
+      <h1 id="tituloEvento">Papelito</h1>
+    </div>
+
+    <!-- PANTALLA 0: CREAR NUEVA SALA (Inicio) -->
+    <section id="vistaCrearSala" class="oculto">
+      <div class="badge">✨ Crea tu Intercambio Gratis ✨</div>
+      <h1>Papelito</h1>
+      <p class="desc">Crea una sala privada para tu familia o empresa en 30 segundos.</p>
+
+      <div class="form-group">
+        <label>🎄 Nombre del evento o empresa *</label>
+        <input type="text" id="newNombre" placeholder="Ej: Navidad Familia Forero / Acme S.A.">
+      </div>
+
+      <div class="form-group">
+        <label>👥 Modo de juego *</label>
+        <select id="newModo">
+          <option value="FAMILIAR">Por Núcleo Familiar (Casas/Familias)</option>
+          <option value="INDIVIDUAL">Individual (Persona a persona)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>🖼️ URL del Logo (opcional)</label>
+        <input type="url" id="newLogo" placeholder="https://.../mi-logo.png">
+      </div>
+
+      <div class="form-group">
+        <label>🎨 Color principal</label>
+        <input type="color" id="newColor" value="#B22222" style="height: 45px; padding: 4px;">
+      </div>
+
+      <div class="form-group">
+        <label>🔑 Contraseña de Organizador *</label>
+        <input type="password" id="newPass" placeholder="Para cambiar fases y ver resultados">
+      </div>
+
+      <button id="btnCrearSala" onclick="crearSala()">🚀 Crear mi Sala</button>
+    </section>
+
+    <!-- FASE 1: REGISTRO -->
+    <section id="vistaRegistro" class="oculto">
+      <p class="desc" id="descRegistro">Regístrate y escribe <b>3 opciones obligatorias de regalo</b>.</p>
+
+      <div id="formRegistro">
+        <div class="form-group">
+          <label id="lblNombreReal">🏠 Nombre *</label>
+          <input type="text" id="regNombre" placeholder="Ej: Familia Pérez">
+        </div>
+
+        <div class="form-group">
+          <label>🕵️ Nombre Clave Secreto *</label>
+          <div class="input-con-boton">
+            <input type="text" id="regClave" placeholder="Ej: Escuadrón Buñuelo">
+            <button type="button" class="btn-mini" onclick="sugerirNombreClave()" title="Generar aleatorio">🎲</button>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="form-group">
+          <label>🎁 Opción de regalo #1 *</label>
+          <input type="text" id="regOp1" placeholder="Primera idea de regalo">
+        </div>
+        <div class="form-group">
+          <label>🎁 Opción de regalo #2 *</label>
+          <input type="text" id="regOp2" placeholder="Segunda idea de regalo">
+        </div>
+        <div class="form-group">
+          <label>🎁 Opción de regalo #3 *</label>
+          <input type="text" id="regOp3" placeholder="Tercera idea de regalo">
+        </div>
+
+        <button id="btnRegistrar" onclick="registrarParticipante()">✨ Completar Registro ✨</button>
+      </div>
+
+      <div id="exitoRegistro" class="caja-destacada oculto">
+        <h2>🎉 ¡Registro Exitoso!</h2>
+        <p>Tus 3 opciones y tu nombre clave ya están guardados. Espera a que el organizador active el sorteo.</p>
+      </div>
+    </section>
+
+    <!-- FASE 2: SORTEO -->
+    <section id="vistaSorteo" class="oculto">
+      <div id="formSorteo">
+        <p class="desc" id="descSorteo">Selecciona tu nombre para descubrir tu papelito secreto:</p>
+        <select id="selectParticipante">
+          <option value="">Cargando participantes...</option>
+        </select>
+        <button id="btnSacar" onclick="sacarPapelito()">🎁 Sacar mi papelito 🎁</button>
+      </div>
+
+      <div id="resultadoSorteo" class="caja-destacada oculto">
+        <div class="etiqueta-clave">🕵️ Nombre Clave Asignado</div>
+        <div id="sorteoNombreClave" class="nombre-grande"></div>
+        <div class="opciones-box">
+          <b>🎁 Sus 3 opciones de regalo:</b>
+          <ul id="sorteoListaOpciones"></ul>
+        </div>
+        <div class="alerta-captura">📸 ¡Toma captura de pantalla ahora! Tu nombre saldrá de la lista.</div>
+      </div>
+    </section>
+
+    <!-- FASE 3: CONSULTA -->
+    <section id="vistaConsulta" class="oculto">
+      <p class="desc">Selecciona el <b>Nombre Clave</b> que te salió en el sorteo para recordar sus 3 opciones:</p>
+      <select id="selectConsulta" onchange="mostrarOpcionesConsulta()">
+        <option value="">Cargando nombres clave...</option>
+      </select>
+
+      <div id="resultadoConsulta" class="caja-destacada oculto">
+        <div id="consultaTitulo" class="nombre-grande"></div>
+        <div class="opciones-box">
+          <ul id="consultaListaOpciones"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DEL ORGANIZADOR -->
+  <div id="modalAdmin" class="modal-fondo oculto">
+    <div class="modal-caja">
+      <button class="btn-cerrar" onclick="cerrarModalAdmin()">✕</button>
+      <h2>🔒 Panel de Organizador</h2>
+
+      <div id="adminLogin">
+        <p class="desc">Ingresa la contraseña de esta sala:</p>
+        <input type="password" id="inputPassAdmin" placeholder="Contraseña">
+        <button onclick="validarAdmin()">Ingresar</button>
+      </div>
+
+      <div id="adminControles" class="oculto">
+        <div class="link-box">
+          <small>Enlace para compartir por WhatsApp:</small>
+          <input type="text" id="urlCompartir" readonly>
+          <button class="btn-secundario" onclick="copiarEnlace()">📋 Copiar Enlace</button>
+        </div>
+
+        <hr class="divider">
+        <label>Cambiar Fase Actual:</label>
+        <div class="botones-fase">
+          <button class="btn-fase" onclick="cambiarFase('REGISTRO')">1. Registro</button>
+          <button class="btn-fase" onclick="cambiarFase('SORTEO')">2. Sorteo</button>
+          <button class="btn-fase" onclick="cambiarFase('CONSULTA')">3. Consulta</button>
+        </div>
+
+        <hr class="divider">
+        <div id="resumenAdmin" class="tabla-admin"></div>
+        <button class="btn-peligro" onclick="reiniciarSorteoAdmin()">🔄 Reiniciar Sorteo</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Desarrollado por <a href="https://niko-freelance.vercel.app/" target="_blank" rel="noopener noreferrer">Niko Freelance</a>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
