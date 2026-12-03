@@ -338,3 +338,37 @@ textarea {
   margin-bottom: 12px;
   color: var(--texto);
 }
+
+/* Botones de compartir y caja del QR */
+.botones-compartir {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.qr-box {
+  margin-top: 12px;
+  padding: 16px;
+  background: #FFFFFF;
+  border: 2px dashed var(--dorado);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.qr-box canvas {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.btn-descargar-qr {
+  background: var(--color-primario);
+  color: #FFFFFF;
+  font-size: 14px;
+  padding: 10px 14px;
+  margin-top: 0;
+}
