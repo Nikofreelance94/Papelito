@@ -23,6 +23,7 @@ const NOMBRES_CLAVE_50 = [
 
 let salaActual = null;
 let participantesSala = [];
+let logoBase64Temporal = null;
 
 // ==========================================
 // 2. INICIO Y ANIMACIÓN DE NIEVE
@@ -56,7 +57,125 @@ function generarNieve() {
 }
 
 // ==========================================
-// 3. CREAR Y CARGAR SALA
+// 3. SUBIDA DE LOGO Y EXTRACCIÓN DE COLOR
+// ==========================================
+function aplicarColorEnVivo(hexColor) {
+  document.documentElement.style.setProperty('--color-primario', hexColor);
+}
+
+function procesarLogo(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      // 1. Redimensionar y comprimir logo (máx 260px) para guardar ligero en Supabase
+      const maxDim = 260;
+      let width = img.width;
+      let height = img.height;
+      if (width > height && width > maxDim) {
+        height = Math.round((height * maxDim) / width);
+        width = maxDim;
+      } else if (height > maxDim) {
+        width = Math.round((width * maxDim) / height);
+        height = maxDim;
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+
+      logoBase64Temporal = canvas.toDataURL('image/webp', 0.82);
+
+      // Mostrar vista previa
+      document.getElementById('previewLogoImg').src = logoBase64Temporal;
+      document.getElementById('previewLogoBox').classList.remove('oculto');
+
+      // 2. Extraer color dominante del logo (ignorando blancos, negros y transparencias)
+      const colorDetectado = extraerColorDominante(ctx, width, height);
+      if (colorDetectado) {
+        document.getElementById('newColor').value = colorDetectado;
+        aplicarColorEnVivo(colorDetectado);
+        document.getElementById('msgColorExtraido').innerText = `🎨 Color detectado del logo: ${colorDetectado}`;
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function extraerColorDominante(ctx, width, height) {
+  const data = ctx.getImageData(0, 0, width, height).data;
+  const conteo = {};
+  let maxFrecuencia = 0;
+  let colorGanador = null;
+
+  for (let i = 0; i < data.length; i += 16) { // Muestreo rápido cada 4 píxeles
+    const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+    if (a < 150) continue; // Ignorar transparentes
+    if (r > 235 && g > 235 && b > 235) continue; // Ignorar blancos
+    if (r < 25 && g < 25 && b < 25) continue; // Ignorar negros
+
+    // Agrupar tonos similares en bloques de 24
+    const qr = Math.round(r / 24) * 24;
+    const qg = Math.round(g / 24) * 24;
+    const qb = Math.round(b / 24) * 24;
+    const key = `${qr},${qg},${qb}`;
+
+    conteo[key] = (conteo[key] || 0) + 1;
+    if (conteo[key] > maxFrecuencia) {
+      maxFrecuencia = conteo[key];
+      colorGanador = [qr, qg, qb];
+    }
+  }
+
+  if (!colorGanador) return null;
+  const toHex = n => Math.min(255, n).toString(16).padStart(2, '0');
+  return `#${toHex(colorGanador[0])}${toHex(colorGanador[1])}${toHex(colorGanador[2])}`;
+}
+
+// ==========================================
+// 4. ACCESO DE ORGANIZADOR DESDE URL PRINCIPAL
+// ==========================================
+function abrirModalAccesoInicio() {
+  document.getElementById('modalAccesoInicio').classList.remove('oculto');
+}
+function cerrarModalAccesoInicio() {
+  document.getElementById('modalAccesoInicio').classList.add('oculto');
+}
+
+async function ingresarComoOrganizadorInicio() {
+  const salaId = document.getElementById('loginSalaId').value.trim().toLowerCase();
+  const pass = document.getElementById('loginSalaPass').value.trim();
+
+  if (!salaId || !pass) return alert('Ingresa el código de tu sala y tu contraseña.');
+
+  const btn = document.getElementById('btnEntrarSalaInicio');
+  btn.disabled = true;
+  btn.innerText = 'Verificando...';
+
+  const { data: sala, error } = await db.from('salas').select('id, password_admin').eq('id', salaId).single();
+
+  btn.disabled = false;
+  btn.innerText = 'Entrar al Panel';
+
+  if (error || !sala) {
+    return alert('No se encontró ninguna sala con ese código. Verifica que esté bien escrito.');
+  }
+  if (sala.password_admin !== pass) {
+    return alert('Contraseña incorrecta.');
+  }
+
+  sessionStorage.setItem('admin_auth_' + sala.id, pass);
+  window.location.href = `?sala=${sala.id}&panel=1`;
+}
+
+// ==========================================
+// 5. CREAR Y CARGAR SALA
 // ==========================================
 async function crearSala() {
   const nombre = document.getElementById('newNombre').value.trim();
@@ -64,7 +183,6 @@ async function crearSala() {
   const modoClaves = document.getElementById('newModoClaves').value;
   const monto = document.getElementById('newMonto').value.trim();
   const reglas = document.getElementById('newReglas').value.trim();
-  const logo = document.getElementById('newLogo').value.trim();
   const color = document.getElementById('newColor').value;
   const pass = document.getElementById('newPass').value.trim();
 
@@ -83,7 +201,7 @@ async function crearSala() {
     modo_claves: modoClaves,
     monto_regalo: monto || null,
     reglas: reglas || null,
-    logo_url: logo || null,
+    logo_url: logoBase64Temporal || null,
     color_primario: color,
     fase: 'REGISTRO',
     password_admin: pass
@@ -92,11 +210,10 @@ async function crearSala() {
   if (error) {
     alert('Error al crear la sala: ' + error.message);
     btn.disabled = false;
-    btn.innerText = '🚀 Crear Sala e ir al Panel';
+    btn.innerText = '🚀 Crear Sala en Papelito';
     return;
   }
 
-  // Guardar sesión temporal para abrir el panel de organizador automáticamente
   sessionStorage.setItem('admin_auth_' + slug, pass);
   window.location.href = `?sala=${slug}&panel=1`;
 }
@@ -111,7 +228,8 @@ async function cargarSala(salaId, abrirPanelAuto) {
   }
 
   salaActual = sala;
-  document.documentElement.style.setProperty('--color-primario', sala.color_primario || '#B22222');
+  aplicarColorEnVivo(sala.color_primario || '#B22222');
+  document.title = `${sala.nombre_evento} | Papelito`;
   document.getElementById('tituloEvento').innerText = sala.nombre_evento;
   document.getElementById('headerSala').classList.remove('oculto');
   document.getElementById('btnAbrirAdmin').classList.remove('oculto');
@@ -122,7 +240,6 @@ async function cargarSala(salaId, abrirPanelAuto) {
     img.classList.remove('oculto');
   }
 
-  // Mostrar monto y reglas si existen
   if (sala.monto_regalo || sala.reglas) {
     document.getElementById('infoReglasBox').classList.remove('oculto');
     if (sala.monto_regalo) {
@@ -137,12 +254,10 @@ async function cargarSala(salaId, abrirPanelAuto) {
     }
   }
 
-  // Adaptar textos según modo Familiar o Individual
   const esFamiliar = sala.modo === 'FAMILIAR';
   document.getElementById('lblNombreReal').innerText = esFamiliar ? '🏠 Nombre del Núcleo Familiar *' : '👤 Tu Nombre Completo *';
   document.getElementById('regNombre').placeholder = esFamiliar ? 'Ej: Familia Forero' : 'Ej: María Gómez';
 
-  // Ocultar campo de nombre clave si es secreto (solo organizador)
   if (sala.modo_claves === 'SOLO_ORGANIZADOR') {
     document.getElementById('grupoClaveRegistro').classList.add('oculto');
   }
@@ -163,9 +278,8 @@ async function cargarSala(salaId, abrirPanelAuto) {
     document.getElementById('vistaConsulta').classList.remove('oculto');
   }
 
-  // Si acaba de crear la sala, abrir el panel de organizador automáticamente
   if (abrirPanelAuto && sessionStorage.getItem('admin_auth_' + sala.id) === sala.password_admin) {
-    history.replaceState(null, '', `?sala=${sala.id}`); // Limpia &panel=1 de la barra
+    history.replaceState(null, '', `?sala=${sala.id}`);
     abrirModalAdmin();
     mostrarControlesAdmin();
   }
@@ -177,7 +291,7 @@ async function recargarParticipantes() {
 }
 
 // ==========================================
-// 4. FASE 1: REGISTRO Y NOMBRES ALEATORIOS
+// 6. FASE 1: REGISTRO
 // ==========================================
 function obtenerNombreClaveDisponible() {
   const usados = participantesSala.map(p => p.nombre_clave.toLowerCase());
@@ -229,7 +343,7 @@ async function registrarParticipante() {
 }
 
 // ==========================================
-// 5. FASE 2: SORTEO
+// 7. FASE 2: SORTEO
 // ==========================================
 function prepararVistaSorteo() {
   const select = document.getElementById('selectParticipante');
@@ -270,7 +384,7 @@ async function sacarPapelito() {
   if (disponibles.length === 0) {
     alert('Hubo un bloqueo en el último papelito. Pide al organizador reiniciar el sorteo.');
     btn.disabled = false;
-    btn.innerText = '🎁 Sacar mi papelito 🎁';
+    btn.innerText = '🎁 Sacar mi Papelito 🎁';
     return;
   }
 
@@ -297,7 +411,7 @@ async function sacarPapelito() {
 }
 
 // ==========================================
-// 6. FASE 3: CONSULTA POR NOMBRE CLAVE
+// 8. FASE 3: CONSULTA
 // ==========================================
 function prepararVistaConsulta() {
   const select = document.getElementById('selectConsulta');
@@ -325,7 +439,7 @@ function mostrarOpcionesConsulta() {
 }
 
 // ==========================================
-// 7. PANEL DEL ORGANIZADOR ROBUSTO
+// 9. PANEL DEL ORGANIZADOR
 // ==========================================
 function abrirModalAdmin() {
   document.getElementById('modalAdmin').classList.remove('oculto');
@@ -345,11 +459,10 @@ function mostrarControlesAdmin() {
   document.getElementById('adminLogin').classList.add('oculto');
   document.getElementById('adminControles').classList.remove('oculto');
 
-  // Enlace limpio para compartir
+  document.getElementById('codigoSalaTexto').innerText = salaActual.id;
   const urlLimpia = `${window.location.origin}${window.location.pathname}?sala=${salaActual.id}`;
   document.getElementById('urlCompartir').value = urlLimpia;
 
-  // Resaltar botón de fase activa
   ['REGISTRO', 'SORTEO', 'CONSULTA'].forEach(f => {
     document.getElementById('btnFase' + f).classList.toggle('activa', salaActual.fase === f);
   });
@@ -410,7 +523,6 @@ async function agregarParticipanteManual() {
     return alert('Error: ese nombre o nombre clave ya existe en la sala.');
   }
 
-  // Limpiar campos y actualizar lista
   ['manNombre', 'manClave', 'manOp1', 'manOp2', 'manOp3'].forEach(id => document.getElementById(id).value = '');
   await recargarParticipantes();
   renderizarResumenAdmin();
