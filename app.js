@@ -5,7 +5,6 @@ const SUPABASE_URL = 'https://bveowozfgvrfxkpjnthm.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_xJBQ5IaggAso3ss8P1TasQ_9hNVPc4v';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// Base de 50 Nombres Clave Aleatorios
 const NOMBRES_CLAVE_50 = [
   "Escuadrón Buñuelo", "Natilla Cósmica", "Los Grinch VIP", "Reno Rebelde",
   "Duende Nocturno", "Galleta Ninja", "Trineo Turbo", "Estrella Fugaz",
@@ -36,7 +35,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (!salaId) {
     document.getElementById('vistaCrearSala').classList.remove('oculto');
   } else {
-    await cargarSala(salaId);
+    await cargarSala(salaId, params.get('panel') === '1');
   }
 });
 
@@ -62,13 +61,15 @@ function generarNieve() {
 async function crearSala() {
   const nombre = document.getElementById('newNombre').value.trim();
   const modo = document.getElementById('newModo').value;
+  const modoClaves = document.getElementById('newModoClaves').value;
+  const monto = document.getElementById('newMonto').value.trim();
+  const reglas = document.getElementById('newReglas').value.trim();
   const logo = document.getElementById('newLogo').value.trim();
   const color = document.getElementById('newColor').value;
   const pass = document.getElementById('newPass').value.trim();
 
   if (!nombre || !pass) return alert('Completa el nombre del evento y la contraseña de organizador.');
 
-  // Generar código único limpio para la URL
   const slug = nombre.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 18) + '-' + Math.floor(100 + Math.random() * 900);
 
   const btn = document.getElementById('btnCrearSala');
@@ -78,9 +79,12 @@ async function crearSala() {
   const { error } = await db.from('salas').insert([{
     id: slug,
     nombre_evento: nombre,
+    modo: modo,
+    modo_claves: modoClaves,
+    monto_regalo: monto || null,
+    reglas: reglas || null,
     logo_url: logo || null,
     color_primario: color,
-    modo: modo,
     fase: 'REGISTRO',
     password_admin: pass
   }]);
@@ -88,14 +92,16 @@ async function crearSala() {
   if (error) {
     alert('Error al crear la sala: ' + error.message);
     btn.disabled = false;
-    btn.innerText = '🚀 Crear mi Sala';
+    btn.innerText = '🚀 Crear Sala e ir al Panel';
     return;
   }
 
-  window.location.href = `?sala=${slug}`;
+  // Guardar sesión temporal para abrir el panel de organizador automáticamente
+  sessionStorage.setItem('admin_auth_' + slug, pass);
+  window.location.href = `?sala=${slug}&panel=1`;
 }
 
-async function cargarSala(salaId) {
+async function cargarSala(salaId, abrirPanelAuto) {
   const { data: sala, error } = await db.from('salas').select('*').eq('id', salaId).single();
 
   if (error || !sala) {
@@ -116,16 +122,33 @@ async function cargarSala(salaId) {
     img.classList.remove('oculto');
   }
 
+  // Mostrar monto y reglas si existen
+  if (sala.monto_regalo || sala.reglas) {
+    document.getElementById('infoReglasBox').classList.remove('oculto');
+    if (sala.monto_regalo) {
+      const m = document.getElementById('mostrarMonto');
+      m.querySelector('span').innerText = sala.monto_regalo;
+      m.classList.remove('oculto');
+    }
+    if (sala.reglas) {
+      const r = document.getElementById('mostrarReglas');
+      r.querySelector('span').innerText = sala.reglas;
+      r.classList.remove('oculto');
+    }
+  }
+
   // Adaptar textos según modo Familiar o Individual
   const esFamiliar = sala.modo === 'FAMILIAR';
   document.getElementById('lblNombreReal').innerText = esFamiliar ? '🏠 Nombre del Núcleo Familiar *' : '👤 Tu Nombre Completo *';
   document.getElementById('regNombre').placeholder = esFamiliar ? 'Ej: Familia Forero' : 'Ej: María Gómez';
 
-  // Cargar participantes de esta sala
-  const { data: parts } = await db.from('participantes').select('*').eq('sala_id', sala.id);
-  participantesSala = parts || [];
+  // Ocultar campo de nombre clave si es secreto (solo organizador)
+  if (sala.modo_claves === 'SOLO_ORGANIZADOR') {
+    document.getElementById('grupoClaveRegistro').classList.add('oculto');
+  }
 
-  // Mostrar la fase activa
+  await recargarParticipantes();
+
   const badge = document.getElementById('badgeFase');
   if (sala.fase === 'REGISTRO') {
     badge.innerText = '📝 Fase 1: Inscripción';
@@ -139,22 +162,40 @@ async function cargarSala(salaId) {
     prepararVistaConsulta();
     document.getElementById('vistaConsulta').classList.remove('oculto');
   }
+
+  // Si acaba de crear la sala, abrir el panel de organizador automáticamente
+  if (abrirPanelAuto && sessionStorage.getItem('admin_auth_' + sala.id) === sala.password_admin) {
+    history.replaceState(null, '', `?sala=${sala.id}`); // Limpia &panel=1 de la barra
+    abrirModalAdmin();
+    mostrarControlesAdmin();
+  }
+}
+
+async function recargarParticipantes() {
+  const { data: parts } = await db.from('participantes').select('*').eq('sala_id', salaActual.id);
+  participantesSala = parts || [];
 }
 
 // ==========================================
-// 4. FASE 1: REGISTRO Y 50 NOMBRES ALEATORIOS
+// 4. FASE 1: REGISTRO Y NOMBRES ALEATORIOS
 // ==========================================
-function sugerirNombreClave() {
+function obtenerNombreClaveDisponible() {
   const usados = participantesSala.map(p => p.nombre_clave.toLowerCase());
   const disponibles = NOMBRES_CLAVE_50.filter(n => !usados.includes(n.toLowerCase()));
-  const lista = disponibles.length > 0 ? disponibles : NOMBRES_CLAVE_50;
-  const elegido = lista[Math.floor(Math.random() * lista.length)];
-  document.getElementById('regClave').value = elegido;
+  if (disponibles.length > 0) {
+    return disponibles[Math.floor(Math.random() * disponibles.length)];
+  }
+  return 'Secreto #' + Math.floor(100 + Math.random() * 900);
+}
+
+function sugerirNombreClave(inputId) {
+  document.getElementById(inputId).value = obtenerNombreClaveDisponible();
 }
 
 async function registrarParticipante() {
   const nombre = document.getElementById('regNombre').value.trim();
-  const clave = document.getElementById('regClave').value.trim();
+  const esSecreto = salaActual.modo_claves === 'SOLO_ORGANIZADOR';
+  const clave = esSecreto ? obtenerNombreClaveDisponible() : document.getElementById('regClave').value.trim();
   const op1 = document.getElementById('regOp1').value.trim();
   const op2 = document.getElementById('regOp2').value.trim();
   const op3 = document.getElementById('regOp3').value.trim();
@@ -214,7 +255,6 @@ async function sacarPapelito() {
   btn.disabled = true;
   btn.innerText = 'Mezclando papelitos... 🎲';
 
-  // Refrescar datos en vivo para evitar choques
   const { data: actualizados } = await db.from('participantes').select('*').eq('sala_id', salaActual.id);
   const yo = actualizados.find(p => p.id === miId);
 
@@ -285,7 +325,7 @@ function mostrarOpcionesConsulta() {
 }
 
 // ==========================================
-// 7. PANEL DEL ORGANIZADOR
+// 7. PANEL DEL ORGANIZADOR ROBUSTO
 // ==========================================
 function abrirModalAdmin() {
   document.getElementById('modalAdmin').classList.remove('oculto');
@@ -297,27 +337,98 @@ function cerrarModalAdmin() {
 function validarAdmin() {
   const pass = document.getElementById('inputPassAdmin').value;
   if (pass !== salaActual.password_admin) return alert('Contraseña incorrecta.');
+  sessionStorage.setItem('admin_auth_' + salaActual.id, pass);
+  mostrarControlesAdmin();
+}
 
+function mostrarControlesAdmin() {
   document.getElementById('adminLogin').classList.add('oculto');
   document.getElementById('adminControles').classList.remove('oculto');
-  document.getElementById('urlCompartir').value = window.location.href;
 
-  // Mostrar resumen de inscritos y estado
-  let html = `<b>Total inscritos: ${participantesSala.length}</b><br><br>`;
-  participantesSala.forEach(p => {
-    const estado = p.ya_saco ? '✅ Ya sacó' : '⏳ Pendiente';
-    const asignado = participantesSala.find(x => x.id === p.le_toca_a_id);
-    html += `• <b>${p.nombre_real}</b> (${p.nombre_clave}) — ${estado}` +
-            (asignado ? ` → <i>${asignado.nombre_real}</i>` : '') + `<br>`;
+  // Enlace limpio para compartir
+  const urlLimpia = `${window.location.origin}${window.location.pathname}?sala=${salaActual.id}`;
+  document.getElementById('urlCompartir').value = urlLimpia;
+
+  // Resaltar botón de fase activa
+  ['REGISTRO', 'SORTEO', 'CONSULTA'].forEach(f => {
+    document.getElementById('btnFase' + f).classList.toggle('activa', salaActual.fase === f);
   });
+
+  renderizarResumenAdmin();
+}
+
+function renderizarResumenAdmin() {
+  let html = `<div style="margin-bottom:8px;"><b>Total inscritos: ${participantesSala.length}</b></div>`;
+  if (participantesSala.length === 0) {
+    html += `<small style="color:#666;">Aún no hay participantes. Comparte el enlace o agrégalos manualmente arriba.</small>`;
+  } else {
+    participantesSala.forEach(p => {
+      const estado = p.ya_saco ? '✅' : '⏳';
+      const asignado = participantesSala.find(x => x.id === p.le_toca_a_id);
+      html += `
+        <div class="fila-admin">
+          <div>
+            ${estado} <b>${p.nombre_real}</b> <span style="color:#666;">(${p.nombre_clave})</span>
+            ${asignado ? `<br><small>🎁 Le regala a: <b>${asignado.nombre_real}</b></small>` : ''}
+          </div>
+          <button class="btn-borrar-mini" onclick="eliminarParticipante('${p.id}', '${p.nombre_real}')" title="Eliminar">🗑️</button>
+        </div>
+      `;
+    });
+  }
   document.getElementById('resumenAdmin').innerHTML = html;
+}
+
+async function agregarParticipanteManual() {
+  const nombre = document.getElementById('manNombre').value.trim();
+  const clave = document.getElementById('manClave').value.trim();
+  const op1 = document.getElementById('manOp1').value.trim();
+  const op2 = document.getElementById('manOp2').value.trim();
+  const op3 = document.getElementById('manOp3').value.trim();
+
+  if (!nombre || !clave || !op1 || !op2 || !op3) {
+    return alert('Completa el nombre, nombre clave y las 3 opciones de regalo.');
+  }
+
+  const btn = document.getElementById('btnAgregarManual');
+  btn.disabled = true;
+  btn.innerText = 'Guardando...';
+
+  const { error } = await db.from('participantes').insert([{
+    sala_id: salaActual.id,
+    nombre_real: nombre,
+    nombre_clave: clave,
+    opcion_1: op1,
+    opcion_2: op2,
+    opcion_3: op3
+  }]);
+
+  btn.disabled = false;
+  btn.innerText = 'Guardar Participante';
+
+  if (error) {
+    return alert('Error: ese nombre o nombre clave ya existe en la sala.');
+  }
+
+  // Limpiar campos y actualizar lista
+  ['manNombre', 'manClave', 'manOp1', 'manOp2', 'manOp3'].forEach(id => document.getElementById(id).value = '');
+  await recargarParticipantes();
+  renderizarResumenAdmin();
+  alert(`¡${nombre} agregado correctamente!`);
+}
+
+async function eliminarParticipante(id, nombre) {
+  if (!confirm(`¿Seguro que deseas eliminar a "${nombre}" de la sala?`)) return;
+  await db.from('participantes').delete().eq('id', id);
+  await recargarParticipantes();
+  renderizarResumenAdmin();
 }
 
 function copiarEnlace() {
   const input = document.getElementById('urlCompartir');
   input.select();
   navigator.clipboard.writeText(input.value);
-  alert('¡Enlace copiado! Compártelo en tu grupo de WhatsApp.');
+  alert('¡Enlace copiado! Ya puedes compartirlo por WhatsApp.');
 }
 
 async function cambiarFase(nuevaFase) {
