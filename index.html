@@ -177,4 +177,83 @@
     <div class="modal-caja">
       <button class="btn-cerrar" onclick="cerrarModalAccesoInicio()">✕</button>
       <h2>🔑 Ingresar a mi Sala</h2>
-      <p class="desc">Ingresa el código de tu sala y tu contraseña de organiz
+      <p class="desc">Ingresa el código de tu sala y tu contraseña de organizador.</p>
+
+      <div class="form-group">
+        <label>🏷️ Código de la sala</label>
+        <input type="text" id="loginSalaId" placeholder="Ej: navidad-familia-482">
+      </div>
+      <div class="form-group">
+        <label>🔒 Contraseña de organizador</label>
+        <input type="password" id="loginSalaPass" placeholder="Tu contraseña">
+      </div>
+      <button id="btnEntrarSalaInicio" onclick="ingresarComoOrganizadorInicio()">Entrar al Panel</button>
+    </div>
+  </div>
+
+  <!-- MODAL DEL ORGANIZADOR (DENTRO DE UNA SALA) -->
+  <div id="modalAdmin" class="modal-fondo oculto">
+    <div class="modal-caja">
+      <button class="btn-cerrar" onclick="cerrarModalAdmin()">✕</button>
+      <h2>🔒 Panel de Organizador</h2>
+
+      <div id="adminLogin">
+        <p class="desc">Ingresa la contraseña de esta sala:</p>
+        <input type="password" id="inputPassAdmin" placeholder="Contraseña">
+        <button onclick="validarAdmin()">Ingresar</button>
+      </div>
+
+      <div id="adminControles" class="oculto">
+        <div class="codigo-sala-box">
+          🏷️ Código de tu sala: <b id="codigoSalaTexto"></b>
+        </div>
+
+        <div class="link-box">
+          <label>🔗 Enlace para compartir con los jugadores:</label>
+          <input type="text" id="urlCompartir" readonly>
+          <button class="btn-secundario" onclick="copiarEnlace()">📋 Copiar Enlace</button>
+        </div>
+
+        <hr class="divider">
+
+        <label>🚦 Cambiar Fase Actual:</label>
+        <div class="botones-fase">
+          <button class="btn-fase" id="btnFaseREGISTRO" onclick="cambiarFase('REGISTRO')">1. Registro</button>
+          <button class="btn-fase" id="btnFaseSORTEO" onclick="cambiarFase('SORTEO')">2. Sorteo</button>
+          <button class="btn-fase" id="btnFaseCONSULTA" onclick="cambiarFase('CONSULTA')">3. Consulta</button>
+        </div>
+
+        <hr class="divider">
+
+        <details class="acordeon-admin">
+          <summary>➕ Agregar participante manualmente</summary>
+          <div class="form-manual">
+            <input type="text" id="manNombre" placeholder="Nombre real o Familia *">
+            <div class="input-con-boton">
+              <input type="text" id="manClave" placeholder="Nombre clave *">
+              <button type="button" class="btn-mini" onclick="sugerirNombreClave('manClave')" title="Sugerir aleatorio">🎲</button>
+            </div>
+            <input type="text" id="manOp1" placeholder="Opción de regalo #1 *">
+            <input type="text" id="manOp2" placeholder="Opción de regalo #2 *">
+            <input type="text" id="manOp3" placeholder="Opción de regalo #3 *">
+            <button class="btn-secundario" id="btnAgregarManual" onclick="agregarParticipanteManual()">Guardar Participante</button>
+          </div>
+        </details>
+
+        <hr class="divider">
+
+        <label>📋 Participantes y Resultados (Solo visible para ti):</label>
+        <div id="resumenAdmin" class="tabla-admin"></div>
+
+        <button class="btn-peligro" onclick="reiniciarSorteoAdmin()">🔄 Reiniciar Sorteo</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Desarrollado por <a href="https://niko-freelance.vercel.app/" target="_blank" rel="noopener noreferrer">Niko Freelance</a>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
