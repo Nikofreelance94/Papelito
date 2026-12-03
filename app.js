@@ -291,6 +291,30 @@ function renderizarVistaFaseActual() {
   }
 }
 
+function generarQR() {
+  const url = document.getElementById('urlCompartir').value;
+  const qrBox = document.getElementById('qrBox');
+
+  new QRious({
+    element: document.getElementById('qrCanvas'),
+    value: url,
+    size: 240,
+    padding: 16,
+    background: '#FFFFFF',
+    foreground: salaActual.color_primario || '#0F3D2E'
+  });
+
+  qrBox.classList.remove('oculto');
+}
+
+function descargarQR() {
+  const canvas = document.getElementById('qrCanvas');
+  const enlace = document.createElement('a');
+  enlace.download = `QR-Papelito-${salaActual.id}.png`;
+  enlace.href = canvas.toDataURL('image/png');
+  enlace.click();
+}
+
 async function recargarParticipantes() {
   const { data: parts } = await db.from('participantes').select('*').eq('sala_id', salaActual.id);
   participantesSala = parts || [];
