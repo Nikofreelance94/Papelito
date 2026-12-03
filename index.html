@@ -250,6 +250,15 @@
         <label>📋 Participantes y Resultados (Solo visible para ti):</label>
         <div id="resumenAdmin" class="tabla-admin"></div>
 
+        <!-- 5. Casilla exclusiva de Fase de Sorteo: Quién sacó a quién -->
+        <div id="seccionEmparejamientos" class="caja-emparejamientos oculto">
+          <div class="header-emparejamientos">
+            <label style="margin:0;">🎁 Control de Entrega (Quién sacó a quién):</label>
+            <button type="button" class="btn-refrescar-mini" onclick="refrescarPanelAdmin()">🔄 Actualizar</button>
+          </div>
+          <div id="listaEmparejamientos" class="tabla-admin"></div>
+        </div>
+        
         <button class="btn-peligro" onclick="reiniciarSorteoAdmin()">🔄 Reiniciar Sorteo</button>
       </div>
     </div>
