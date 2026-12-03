@@ -1,5 +1,5 @@
 // ==========================================
-// 1. CONEXIÓN A SUPABASE (PEGA TUS LLAVES AQUÍ)
+// 1. CONEXIÓN A SUPABASE
 // ==========================================
 const SUPABASE_URL = 'https://bveowozfgvrfxkpjnthm.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_xJBQ5IaggAso3ss8P1TasQ_9hNVPc4v';
@@ -42,6 +42,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
 function generarNieve() {
   const snow = document.getElementById('snowContainer');
+  if (!snow) return;
   for (let i = 0; i < 40; i++) {
     const flake = document.createElement('div');
     flake.className = 'snowflake';
@@ -71,7 +72,6 @@ function procesarLogo(event) {
   reader.onload = function(e) {
     const img = new Image();
     img.onload = function() {
-      // 1. Redimensionar y comprimir logo (máx 260px) para guardar ligero en Supabase
       const maxDim = 260;
       let width = img.width;
       let height = img.height;
@@ -91,11 +91,9 @@ function procesarLogo(event) {
 
       logoBase64Temporal = canvas.toDataURL('image/webp', 0.82);
 
-      // Mostrar vista previa
       document.getElementById('previewLogoImg').src = logoBase64Temporal;
       document.getElementById('previewLogoBox').classList.remove('oculto');
 
-      // 2. Extraer color dominante del logo (ignorando blancos, negros y transparencias)
       const colorDetectado = extraerColorDominante(ctx, width, height);
       if (colorDetectado) {
         document.getElementById('newColor').value = colorDetectado;
@@ -114,13 +112,12 @@ function extraerColorDominante(ctx, width, height) {
   let maxFrecuencia = 0;
   let colorGanador = null;
 
-  for (let i = 0; i < data.length; i += 16) { // Muestreo rápido cada 4 píxeles
+  for (let i = 0; i < data.length; i += 16) {
     const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
-    if (a < 150) continue; // Ignorar transparentes
-    if (r > 235 && g > 235 && b > 235) continue; // Ignorar blancos
-    if (r < 25 && g < 25 && b < 25) continue; // Ignorar negros
+    if (a < 150) continue;
+    if (r > 235 && g > 235 && b > 235) continue;
+    if (r < 25 && g < 25 && b < 25) continue;
 
-    // Agrupar tonos similares en bloques de 24
     const qr = Math.round(r / 24) * 24;
     const qg = Math.round(g / 24) * 24;
     const qb = Math.round(b / 24) * 24;
@@ -144,6 +141,7 @@ function extraerColorDominante(ctx, width, height) {
 function abrirModalAccesoInicio() {
   document.getElementById('modalAccesoInicio').classList.remove('oculto');
 }
+
 function cerrarModalAccesoInicio() {
   document.getElementById('modalAccesoInicio').classList.add('oculto');
 }
@@ -188,7 +186,8 @@ async function crearSala() {
 
   if (!nombre || !pass) return alert('Completa el nombre del evento y la contraseña de organizador.');
 
-  const slug = nombre.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 18) + '-' + Math.floor(100 + Math.random() * 900);
+  const baseSlug = nombre.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 18) || 'sala';
+  const slug = `${baseSlug}-${Math.floor(100 + Math.random() * 900)}`;
 
   const btn = document.getElementById('btnCrearSala');
   btn.disabled = true;
@@ -263,7 +262,6 @@ async function cargarSala(salaId, abrirPanelAuto) {
   }
 
   await recargarParticipantes();
-
   renderizarVistaFaseActual();
 
   if (abrirPanelAuto && sessionStorage.getItem('admin_auth_' + sala.id) === sala.password_admin) {
@@ -274,7 +272,6 @@ async function cargarSala(salaId, abrirPanelAuto) {
 }
 
 function renderizarVistaFaseActual() {
-  // Ocultar todas las vistas primero
   ['vistaRegistro', 'vistaSorteo', 'vistaConsulta'].forEach(id => {
     document.getElementById(id).classList.add('oculto');
   });
@@ -291,13 +288,6 @@ function renderizarVistaFaseActual() {
     badge.innerText = '🎁 Fase 3: Lista de Deseos';
     prepararVistaConsulta();
     document.getElementById('vistaConsulta').classList.remove('oculto');
-  }
-}
-
-  if (abrirPanelAuto && sessionStorage.getItem('admin_auth_' + sala.id) === sala.password_admin) {
-    history.replaceState(null, '', `?sala=${sala.id}`);
-    abrirModalAdmin();
-    mostrarControlesAdmin();
   }
 }
 
@@ -363,14 +353,21 @@ async function registrarParticipante() {
 // ==========================================
 function prepararVistaSorteo() {
   const select = document.getElementById('selectParticipante');
+  const btn = document.getElementById('btnSacar');
   const pendientes = participantesSala.filter(p => !p.ya_saco);
+
+  // Restablecer formulario por si se reinició el sorteo
+  document.getElementById('formSorteo').classList.remove('oculto');
+  document.getElementById('resultadoSorteo').classList.add('oculto');
+  btn.innerText = '🎁 Sacar mi Papelito 🎁';
 
   if (pendientes.length === 0) {
     select.innerHTML = '<option value="">¡Todos ya sacaron su papelito!</option>';
-    document.getElementById('btnSacar').disabled = true;
+    btn.disabled = true;
     return;
   }
 
+  btn.disabled = false;
   select.innerHTML = '<option value="">-- Selecciona tu nombre --</option>';
   pendientes.forEach(p => {
     select.innerHTML += `<option value="${p.id}">${p.nombre_real}</option>`;
@@ -386,9 +383,9 @@ async function sacarPapelito() {
   btn.innerText = 'Mezclando papelitos... 🎲';
 
   const { data: actualizados } = await db.from('participantes').select('*').eq('sala_id', salaActual.id);
-  const yo = actualizados.find(p => p.id === miId);
+  const yo = actualizados ? actualizados.find(p => p.id === miId) : null;
 
-  if (yo.ya_saco) {
+  if (!yo || yo.ya_saco) {
     alert('¡Ya habías sacado tu papelito anteriormente!');
     location.reload();
     return;
@@ -413,6 +410,7 @@ async function sacarPapelito() {
   if (error) {
     alert('Error al guardar el sorteo. Intenta de nuevo.');
     btn.disabled = false;
+    btn.innerText = '🎁 Sacar mi Papelito 🎁';
     return;
   }
 
@@ -445,6 +443,7 @@ function mostrarOpcionesConsulta() {
   if (!id) return caja.classList.add('oculto');
 
   const p = participantesSala.find(x => x.id === id);
+  if (!p) return;
   document.getElementById('consultaTitulo').innerText = p.nombre_clave;
   document.getElementById('consultaListaOpciones').innerHTML = `
     <li><b>Opción 1:</b> ${p.opcion_1}</li>
@@ -460,6 +459,7 @@ function mostrarOpcionesConsulta() {
 function abrirModalAdmin() {
   document.getElementById('modalAdmin').classList.remove('oculto');
 }
+
 function cerrarModalAdmin() {
   document.getElementById('modalAdmin').classList.add('oculto');
 }
@@ -493,20 +493,20 @@ function renderizarResumenAdmin() {
   } else {
     participantesSala.forEach(p => {
       const estado = p.ya_saco ? '✅ Ya sacó' : '⏳ Pendiente';
+      const nombreSeguro = p.nombre_real.replace(/'/g, "\\'");
       html += `
         <div class="fila-admin">
           <div>
             <b>${p.nombre_real}</b> <span style="color:#666;">(${p.nombre_clave})</span><br>
             <small>${estado}</small>
           </div>
-          <button class="btn-borrar-mini" onclick="eliminarParticipante('${p.id}', '${p.nombre_real}')" title="Eliminar">🗑️</button>
+          <button class="btn-borrar-mini" onclick="eliminarParticipante('${p.id}', '${nombreSeguro}')" title="Eliminar">🗑️</button>
         </div>
       `;
     });
   }
   document.getElementById('resumenAdmin').innerHTML = html;
 
-  // Mostrar casilla de emparejamientos en fase SORTEO o CONSULTA
   const cajaParejas = document.getElementById('seccionEmparejamientos');
   if (salaActual.fase === 'SORTEO' || salaActual.fase === 'CONSULTA') {
     cajaParejas.classList.remove('oculto');
@@ -535,6 +535,17 @@ function renderizarResumenAdmin() {
   }
 }
 
+async function eliminarParticipante(id, nombre) {
+  if (!confirm(`¿Seguro que quieres eliminar a "${nombre}" de la sala?`)) return;
+
+  const { error } = await db.from('participantes').delete().eq('id', id);
+  if (error) return alert('Error al eliminar participante: ' + error.message);
+
+  await recargarParticipantes();
+  renderizarVistaFaseActual();
+  renderizarResumenAdmin();
+}
+
 async function refrescarPanelAdmin() {
   await recargarParticipantes();
   renderizarResumenAdmin();
@@ -544,7 +555,6 @@ async function cambiarFase(nuevaFase) {
   const { error } = await db.from('salas').update({ fase: nuevaFase }).eq('id', salaActual.id);
   if (error) return alert('Error al cambiar fase: ' + error.message);
 
-  // Actualizar en vivo SIN recargar ni sacar al organizador del panel
   salaActual.fase = nuevaFase;
   await recargarParticipantes();
   renderizarVistaFaseActual();
