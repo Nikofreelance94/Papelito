@@ -700,6 +700,44 @@ async function agregarParticipanteManual() {
   alert(`✅ ${nombre} inscrito con nombre clave "${clave}".`);
 }
 
+let toastTimer = null;
+
+function mostrarToast(mensaje, duracion = 4500) {
+  const toast = document.getElementById('toastAviso');
+  if (!toast) return;
+  toast.textContent = mensaje;
+  toast.classList.remove('oculto');
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.add('oculto');
+  }, duracion);
+}
+
+function actualizarGuiaOrganizador() {
+  const guia = document.getElementById('guiaFaseAdmin');
+  if (!guia || !salaActual) return;
+
+  const total = participantesSala.length;
+  const listos = participantesSala.filter((p) => p.ya_saco).length;
+
+  if (salaActual.fase === 'REGISTRO') {
+    if (total < 2) {
+      guia.innerHTML = `💡 <b>Paso 1 (Registro):</b> Comparte el enlace o QR para que se inscriban (o agrégalos manualmente). Necesitas mínimo <b>2 inscritos</b> para activar el sorteo.`;
+    } else {
+      guia.innerHTML = `💡 <b>Paso 1 (Registro):</b> Ya hay <b>${total} inscritos</b>. Cuando estén todos completos, pulsa <b>"2. Sorteo"</b> para cerrar inscripciones y abrir los papelitos.`;
+    }
+  } else if (salaActual.fase === 'SORTEO') {
+    if (total > 0 && listos === total) {
+      guia.innerHTML = `✅ <b>¡Sorteo completo (${listos}/${total})!</b> Ya puedes activar <b>"3. Consulta"</b> para que revisen ideas de regalo por Nombre Clave.`;
+    } else {
+      guia.innerHTML = `💡 <b>Paso 2 (Sorteo — ${listos}/${total} listos):</b> Con el mismo enlace ya pueden sacar papelito. Cuando todos terminen, pasa a <b>"3. Consulta"</b>.`;
+    }
+  } else {
+    guia.innerHTML = `💡 <b>Paso 3 (Consulta):</b> El enlace ahora muestra las 3 opciones de regalo por Nombre Clave sin revelar identidades. Usa tu <b>Control de Entrega</b> el día del evento.`;
+  }
+}
+
 function renderizarResumenAdmin() {
   const contenedorResumen = document.getElementById('resumenAdmin');
 
@@ -723,6 +761,8 @@ function renderizarResumenAdmin() {
       `;
     });
     contenedorResumen.innerHTML = html;
+    actualizarGuiaOrganizador();
+
   }
 
   const cajaParejas = document.getElementById('seccionEmparejamientos');
@@ -787,6 +827,13 @@ async function refrescarPanelAdmin() {
 }
 
 async function cambiarFase(nuevaFase) {
+  if (nuevaFase === salaActual.fase) return;
+
+  if (nuevaFase === 'SORTEO' && participantesSala.length < 2) {
+    mostrarToast('⚠️ Necesitas al menos 2 participantes inscritos antes de iniciar el sorteo.');
+    return;
+  }
+
   const { error } = await db.from('salas').update({ fase: nuevaFase }).eq('id', salaActual.id);
   if (error) return alert(`Error al cambiar fase: ${error.message}`);
 
@@ -794,6 +841,13 @@ async function cambiarFase(nuevaFase) {
   await recargarParticipantes();
   renderizarVistaFaseActual();
   mostrarControlesAdmin();
+
+  const avisosFase = {
+    REGISTRO: '📝 Fase 1 activa: El enlace ahora muestra el formulario de inscripción.',
+    SORTEO: '🎲 Fase 2 activa: Registro cerrado. Los jugadores ya pueden sacar papelito en el mismo enlace.',
+    CONSULTA: '🎁 Fase 3 activa: El enlace ahora permite consultar regalos por Nombre Clave.'
+  };
+  mostrarToast(avisosFase[nuevaFase]);
 }
 
 async function reiniciarSorteoAdmin() {
