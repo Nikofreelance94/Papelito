@@ -619,3 +619,45 @@ footer a:hover {
     grid-template-columns: 1fr;
   }
 }
+/* Guía corta contextual dentro del panel */
+.guia-organizador {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: #F2F7F4;
+  border-left: 4px solid var(--verde-pino);
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--texto);
+  text-align: left;
+}
+
+.guia-organizador b {
+  color: var(--verde-pino);
+}
+
+/* Aviso flotante (toast) al cambiar de fase */
+.toast-aviso {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  max-width: 92vw;
+  width: max-content;
+  background: var(--verde-pino);
+  color: var(--dorado-suave);
+  border: 2px solid var(--dorado);
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  text-align: center;
+  animation: aparecerToast 0.25s ease;
+}
+
+@keyframes aparecerToast {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
