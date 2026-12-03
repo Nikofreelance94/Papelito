@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Amigo Navideño | Web App</title>
+  <title>Papelito | Amigo Secreto Virtual</title>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -17,21 +17,27 @@
     <!-- Encabezado dinámico de la sala -->
     <div id="headerSala" class="oculto">
       <img id="logoEvento" class="logo-evento oculto" src="" alt="Logo">
-      <div id="badgeFase" class="badge">🎄 Navidad 🎅</div>
-      <h1 id="tituloEvento">Amigo Navideño</h1>
+      <div id="badgeFase" class="badge">🎄 Papelito 🎅</div>
+      <h1 id="tituloEvento">Papelito</h1>
 
-      <!-- Caja de Presupuesto y Reglas visible para todos -->
       <div id="infoReglasBox" class="info-reglas oculto">
         <div id="mostrarMonto" class="oculto">💰 <b>Monto sugerido:</b> <span></span></div>
         <div id="mostrarReglas" class="oculto">📜 <b>Reglas:</b> <span></span></div>
       </div>
     </div>
 
-    <!-- PANTALLA 0: CREAR NUEVA SALA -->
+    <!-- PANTALLA 0: INICIO / CREAR NUEVA SALA -->
     <section id="vistaCrearSala" class="oculto">
-      <div class="badge">✨ Crea tu Intercambio Gratis ✨</div>
-      <h1>Amigo Navideño</h1>
-      <p class="desc">Configura tu sala privada para familia o empresa.</p>
+      <div class="badge">✨ Tu Amigo Secreto Virtual ✨</div>
+      <h1>Papelito</h1>
+      <p class="desc">Crea una sala privada para tu familia o empresa en segundos.</p>
+
+      <!-- Acceso rápido para organizadores existentes -->
+      <button type="button" class="btn-acceso-organizador" onclick="abrirModalAccesoInicio()">
+        🔑 ¿Ya tienes una sala? Ingresar como Organizador
+      </button>
+
+      <hr class="divider">
 
       <div class="form-group">
         <label>🎄 Nombre del evento o empresa *</label>
@@ -64,22 +70,27 @@
         <textarea id="newReglas" rows="2" placeholder="Ej: Entrega el 24 de dic. No regalar medias ni chocolates."></textarea>
       </div>
 
+      <!-- Subida de Logo con extracción automática de color -->
       <div class="form-group">
-        <label>🖼️ URL del Logo (opcional)</label>
-        <input type="url" id="newLogo" placeholder="https://.../mi-logo.png">
+        <label>🖼️ Sube tu Logo (personaliza los colores automáticamente)</label>
+        <input type="file" id="newLogoFile" accept="image/*" onchange="procesarLogo(event)">
+        <div id="previewLogoBox" class="preview-logo-box oculto">
+          <img id="previewLogoImg" src="" alt="Vista previa del logo">
+          <small id="msgColorExtraido">🎨 Color detectado automáticamente</small>
+        </div>
       </div>
 
       <div class="form-group">
-        <label>🎨 Color principal</label>
-        <input type="color" id="newColor" value="#B22222" style="height: 45px; padding: 4px;">
+        <label>🎨 Color principal (puedes ajustarlo si deseas)</label>
+        <input type="color" id="newColor" value="#B22222" oninput="aplicarColorEnVivo(this.value)" style="height: 45px; padding: 4px;">
       </div>
 
       <div class="form-group">
         <label>🔑 Contraseña de Organizador *</label>
-        <input type="password" id="newPass" placeholder="Para gestionar la sala y ver resultados">
+        <input type="password" id="newPass" placeholder="Para gestionar tu sala y ver resultados">
       </div>
 
-      <button id="btnCrearSala" onclick="crearSala()">🚀 Crear Sala e ir al Panel</button>
+      <button id="btnCrearSala" onclick="crearSala()">🚀 Crear Sala en Papelito</button>
     </section>
 
     <!-- FASE 1: REGISTRO -->
@@ -131,7 +142,7 @@
         <select id="selectParticipante">
           <option value="">Cargando participantes...</option>
         </select>
-        <button id="btnSacar" onclick="sacarPapelito()">🎁 Sacar mi papelito 🎁</button>
+        <button id="btnSacar" onclick="sacarPapelito()">🎁 Sacar mi Papelito 🎁</button>
       </div>
 
       <div id="resultadoSorteo" class="caja-destacada oculto">
@@ -161,69 +172,9 @@
     </section>
   </main>
 
-  <!-- MODAL DEL ORGANIZADOR ROBUSTO -->
-  <div id="modalAdmin" class="modal-fondo oculto">
+  <!-- MODAL DE ACCESO DESDE LA URL PRINCIPAL -->
+  <div id="modalAccesoInicio" class="modal-fondo oculto">
     <div class="modal-caja">
-      <button class="btn-cerrar" onclick="cerrarModalAdmin()">✕</button>
-      <h2>🔒 Panel de Organizador</h2>
-
-      <div id="adminLogin">
-        <p class="desc">Ingresa la contraseña de esta sala:</p>
-        <input type="password" id="inputPassAdmin" placeholder="Contraseña">
-        <button onclick="validarAdmin()">Ingresar</button>
-      </div>
-
-      <div id="adminControles" class="oculto">
-        <!-- 1. Enlace para compartir -->
-        <div class="link-box">
-          <label>🔗 Enlace para compartir con los jugadores:</label>
-          <input type="text" id="urlCompartir" readonly>
-          <button class="btn-secundario" onclick="copiarEnlace()">📋 Copiar Enlace de Registro/Juego</button>
-        </div>
-
-        <hr class="divider">
-
-        <!-- 2. Control de Fases -->
-        <label>🚦 Cambiar Fase Actual:</label>
-        <div class="botones-fase">
-          <button class="btn-fase" id="btnFaseREGISTRO" onclick="cambiarFase('REGISTRO')">1. Registro</button>
-          <button class="btn-fase" id="btnFaseSORTEO" onclick="cambiarFase('SORTEO')">2. Sorteo</button>
-          <button class="btn-fase" id="btnFaseCONSULTA" onclick="cambiarFase('CONSULTA')">3. Consulta</button>
-        </div>
-
-        <hr class="divider">
-
-        <!-- 3. Agregar Participante Manualmente -->
-        <details class="acordeon-admin">
-          <summary>➕ Agregar participante manualmente</summary>
-          <div class="form-manual">
-            <input type="text" id="manNombre" placeholder="Nombre real o Familia *">
-            <div class="input-con-boton">
-              <input type="text" id="manClave" placeholder="Nombre clave *">
-              <button type="button" class="btn-mini" onclick="sugerirNombreClave('manClave')" title="Sugerir aleatorio">🎲</button>
-            </div>
-            <input type="text" id="manOp1" placeholder="Opción de regalo #1 *">
-            <input type="text" id="manOp2" placeholder="Opción de regalo #2 *">
-            <input type="text" id="manOp3" placeholder="Opción de regalo #3 *">
-            <button class="btn-secundario" id="btnAgregarManual" onclick="agregarParticipanteManual()">Guardar Participante</button>
-          </div>
-        </details>
-
-        <hr class="divider">
-
-        <!-- 4. Lista de inscritos y estado -->
-        <label>📋 Participantes y Resultados (Solo visible para ti):</label>
-        <div id="resumenAdmin" class="tabla-admin"></div>
-
-        <button class="btn-peligro" onclick="reiniciarSorteoAdmin()">🔄 Reiniciar Sorteo</button>
-      </div>
-    </div>
-  </div>
-
-  <footer>
-    Desarrollado por <a href="https://niko-freelance.vercel.app/" target="_blank" rel="noopener noreferrer">Niko Freelance</a>
-  </footer>
-
-  <script src="app.js"></script>
-</body>
-</html>
+      <button class="btn-cerrar" onclick="cerrarModalAccesoInicio()">✕</button>
+      <h2>🔑 Ingresar a mi Sala</h2>
+      <p class="desc">Ingresa el código de tu sala y tu contraseña de organiz
