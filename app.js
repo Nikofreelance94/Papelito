@@ -25,11 +25,23 @@ let salaActual = null;
 let participantesSala = [];
 let logoBase64Temporal = null;
 
+// Utilidad para evitar inyección HTML con comillas o caracteres especiales
+function escapeHTML(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // ==========================================
-// 2. INICIO Y ANIMACIÓN DE NIEVE
+// 2. INICIO, EVENTOS DE TECLADO Y NIEVE
 // ==========================================
 window.addEventListener('DOMContentLoaded', async () => {
   generarNieve();
+  configurarAtajosTeclado();
+
   const params = new URLSearchParams(window.location.search);
   const salaId = params.get('sala');
 
@@ -40,21 +52,45 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 });
 
+function configurarAtajosTeclado() {
+  document.getElementById('loginSalaPass')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') ingresarComoOrganizadorInicio();
+  });
+  document.getElementById('inputPassAdmin')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') validarAdmin();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      cerrarModalAdmin();
+      cerrarModalAccesoInicio();
+    }
+  });
+}
+
+function cerrarSiEsFondo(event, modalId) {
+  if (event.target.id === modalId) {
+    document.getElementById(modalId).classList.add('oculto');
+  }
+}
+
 function generarNieve() {
   const snow = document.getElementById('snowContainer');
   if (!snow) return;
+  const fragment = document.createDocumentFragment();
+
   for (let i = 0; i < 40; i++) {
     const flake = document.createElement('div');
     flake.className = 'snowflake';
     const size = Math.random() * 6 + 3;
-    flake.style.width = size + 'px';
-    flake.style.height = size + 'px';
-    flake.style.left = Math.random() * 100 + 'vw';
-    flake.style.animationDuration = (Math.random() * 7 + 5) + 's';
-    flake.style.animationDelay = (Math.random() * 5) + 's';
-    flake.style.opacity = Math.random() * 0.7 + 0.3;
-    snow.appendChild(flake);
+    flake.style.width = `${size}px`;
+    flake.style.height = `${size}px`;
+    flake.style.left = `${Math.random() * 100}vw`;
+    flake.style.animationDuration = `${Math.random() * 7 + 5}s`;
+    flake.style.animationDelay = `${Math.random() * 5}s`;
+    flake.style.opacity = (Math.random() * 0.7 + 0.3).toFixed(2);
+    fragment.appendChild(flake);
   }
+  snow.appendChild(fragment);
 }
 
 // ==========================================
@@ -69,12 +105,13 @@ function procesarLogo(event) {
   if (!file) return;
 
   const reader = new FileReader();
-  reader.onload = function(e) {
+  reader.onload = function (e) {
     const img = new Image();
-    img.onload = function() {
+    img.onload = function () {
       const maxDim = 260;
       let width = img.width;
       let height = img.height;
+
       if (width > height && width > maxDim) {
         height = Math.round((height * maxDim) / width);
         width = maxDim;
@@ -131,15 +168,16 @@ function extraerColorDominante(ctx, width, height) {
   }
 
   if (!colorGanador) return null;
-  const toHex = n => Math.min(255, n).toString(16).padStart(2, '0');
+  const toHex = (n) => Math.min(255, n).toString(16).padStart(2, '0');
   return `#${toHex(colorGanador[0])}${toHex(colorGanador[1])}${toHex(colorGanador[2])}`;
 }
 
 // ==========================================
-// 4. ACCESO DE ORGANIZADOR DESDE URL PRINCIPAL
+// 4. ACCESO DE ORGANIZADOR DESDE INICIO
 // ==========================================
 function abrirModalAccesoInicio() {
   document.getElementById('modalAccesoInicio').classList.remove('oculto');
+  document.getElementById('loginSalaId').focus();
 }
 
 function cerrarModalAccesoInicio() {
@@ -156,7 +194,11 @@ async function ingresarComoOrganizadorInicio() {
   btn.disabled = true;
   btn.innerText = 'Verificando...';
 
-  const { data: sala, error } = await db.from('salas').select('id, password_admin').eq('id', salaId).single();
+  const { data: sala, error } = await db
+    .from('salas')
+    .select('id, password_admin')
+    .eq('id', salaId)
+    .single();
 
   btn.disabled = false;
   btn.innerText = 'Entrar al Panel';
@@ -168,8 +210,8 @@ async function ingresarComoOrganizadorInicio() {
     return alert('Contraseña incorrecta.');
   }
 
-  sessionStorage.setItem('admin_auth_' + sala.id, pass);
-  window.location.href = `?sala=${sala.id}&panel=1`;
+  sessionStorage.setItem(`admin_auth_${sala.id}`, pass);
+  window.location.href = `?sala=${encodeURIComponent(sala.id)}&panel=1`;
 }
 
 // ==========================================
@@ -184,9 +226,16 @@ async function crearSala() {
   const color = document.getElementById('newColor').value;
   const pass = document.getElementById('newPass').value.trim();
 
-  if (!nombre || !pass) return alert('Completa el nombre del evento y la contraseña de organizador.');
+  if (!nombre || !pass) {
+    return alert('Completa el nombre del evento y la contraseña de organizador.');
+  }
 
-  const baseSlug = nombre.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 18) || 'sala';
+  const baseSlug = nombre
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 18) || 'sala';
   const slug = `${baseSlug}-${Math.floor(100 + Math.random() * 900)}`;
 
   const btn = document.getElementById('btnCrearSala');
@@ -196,7 +245,7 @@ async function crearSala() {
   const { error } = await db.from('salas').insert([{
     id: slug,
     nombre_evento: nombre,
-    modo: modo,
+    modo,
     modo_claves: modoClaves,
     monto_regalo: monto || null,
     reglas: reglas || null,
@@ -207,14 +256,14 @@ async function crearSala() {
   }]);
 
   if (error) {
-    alert('Error al crear la sala: ' + error.message);
+    alert(`Error al crear la sala: ${error.message}`);
     btn.disabled = false;
     btn.innerText = '🚀 Crear Sala en Papelito';
     return;
   }
 
-  sessionStorage.setItem('admin_auth_' + slug, pass);
-  window.location.href = `?sala=${slug}&panel=1`;
+  sessionStorage.setItem(`admin_auth_${slug}`, pass);
+  window.location.href = `?sala=${encodeURIComponent(slug)}&panel=1`;
 }
 
 async function cargarSala(salaId, abrirPanelAuto) {
@@ -254,8 +303,15 @@ async function cargarSala(salaId, abrirPanelAuto) {
   }
 
   const esFamiliar = sala.modo === 'FAMILIAR';
-  document.getElementById('lblNombreReal').innerText = esFamiliar ? '🏠 Nombre del Núcleo Familiar *' : '👤 Tu Nombre Completo *';
-  document.getElementById('regNombre').placeholder = esFamiliar ? 'Ej: Familia Forero' : 'Ej: María Gómez';
+  document.getElementById('lblNombreReal').innerText = esFamiliar
+    ? '🏠 Nombre del Núcleo Familiar *'
+    : '👤 Tu Nombre Completo *';
+  document.getElementById('regNombre').placeholder = esFamiliar
+    ? 'Ej: Familia Forero'
+    : 'Ej: María Gómez';
+  document.getElementById('manNombre').placeholder = esFamiliar
+    ? 'Nombre de la Familia *'
+    : 'Nombre del Participante *';
 
   if (sala.modo_claves === 'SOLO_ORGANIZADOR') {
     document.getElementById('grupoClaveRegistro').classList.add('oculto');
@@ -264,15 +320,14 @@ async function cargarSala(salaId, abrirPanelAuto) {
   await recargarParticipantes();
   renderizarVistaFaseActual();
 
-  if (abrirPanelAuto && sessionStorage.getItem('admin_auth_' + sala.id) === sala.password_admin) {
-    history.replaceState(null, '', `?sala=${sala.id}`);
+  if (abrirPanelAuto && estaAutenticadoAdmin()) {
+    history.replaceState(null, '', `?sala=${encodeURIComponent(sala.id)}`);
     abrirModalAdmin();
-    mostrarControlesAdmin();
   }
 }
 
 function renderizarVistaFaseActual() {
-  ['vistaRegistro', 'vistaSorteo', 'vistaConsulta'].forEach(id => {
+  ['vistaRegistro', 'vistaSorteo', 'vistaConsulta'].forEach((id) => {
     document.getElementById(id).classList.add('oculto');
   });
 
@@ -291,32 +346,17 @@ function renderizarVistaFaseActual() {
   }
 }
 
-function generarQR() {
-  const url = document.getElementById('urlCompartir').value;
-  const qrBox = document.getElementById('qrBox');
-
-  new QRious({
-    element: document.getElementById('qrCanvas'),
-    value: url,
-    size: 240,
-    padding: 16,
-    background: '#FFFFFF',
-    foreground: salaActual.color_primario || '#0F3D2E'
-  });
-
-  qrBox.classList.remove('oculto');
-}
-
-function descargarQR() {
-  const canvas = document.getElementById('qrCanvas');
-  const enlace = document.createElement('a');
-  enlace.download = `QR-Papelito-${salaActual.id}.png`;
-  enlace.href = canvas.toDataURL('image/png');
-  enlace.click();
-}
-
 async function recargarParticipantes() {
-  const { data: parts } = await db.from('participantes').select('*').eq('sala_id', salaActual.id);
+  const { data: parts, error } = await db
+    .from('participantes')
+    .select('*')
+    .eq('sala_id', salaActual.id)
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    console.error('Error al cargar participantes:', error);
+    return;
+  }
   participantesSala = parts || [];
 }
 
@@ -324,12 +364,16 @@ async function recargarParticipantes() {
 // 6. FASE 1: REGISTRO
 // ==========================================
 function obtenerNombreClaveDisponible() {
-  const usados = participantesSala.map(p => p.nombre_clave.toLowerCase());
-  const disponibles = NOMBRES_CLAVE_50.filter(n => !usados.includes(n.toLowerCase()));
+  const usados = new Set(participantesSala.map((p) => p.nombre_clave.toLowerCase()));
+  const disponibles = NOMBRES_CLAVE_50.filter((n) => !usados.has(n.toLowerCase()));
   if (disponibles.length > 0) {
     return disponibles[Math.floor(Math.random() * disponibles.length)];
   }
-  return 'Secreto #' + Math.floor(100 + Math.random() * 900);
+  let candidato = '';
+  do {
+    candidato = `Secreto #${Math.floor(100 + Math.random() * 900)}`;
+  } while (usados.has(candidato.toLowerCase()));
+  return candidato;
 }
 
 function sugerirNombreClave(inputId) {
@@ -339,7 +383,9 @@ function sugerirNombreClave(inputId) {
 async function registrarParticipante() {
   const nombre = document.getElementById('regNombre').value.trim();
   const esSecreto = salaActual.modo_claves === 'SOLO_ORGANIZADOR';
-  const clave = esSecreto ? obtenerNombreClaveDisponible() : document.getElementById('regClave').value.trim();
+  const clave = esSecreto
+    ? obtenerNombreClaveDisponible()
+    : document.getElementById('regClave').value.trim();
   const op1 = document.getElementById('regOp1').value.trim();
   const op2 = document.getElementById('regOp2').value.trim();
   const op3 = document.getElementById('regOp3').value.trim();
@@ -368,22 +414,28 @@ async function registrarParticipante() {
     return;
   }
 
+  await recargarParticipantes();
   document.getElementById('formRegistro').classList.add('oculto');
   document.getElementById('exitoRegistro').classList.remove('oculto');
 }
 
 // ==========================================
-// 7. FASE 2: SORTEO
+// 7. FASE 2: SORTEO (CON PREVENCIÓN DE BLOQUEO)
 // ==========================================
 function prepararVistaSorteo() {
   const select = document.getElementById('selectParticipante');
   const btn = document.getElementById('btnSacar');
-  const pendientes = participantesSala.filter(p => !p.ya_saco);
+  const pendientes = participantesSala.filter((p) => !p.ya_saco);
 
-  // Restablecer formulario por si se reinició el sorteo
   document.getElementById('formSorteo').classList.remove('oculto');
   document.getElementById('resultadoSorteo').classList.add('oculto');
   btn.innerText = '🎁 Sacar mi Papelito 🎁';
+
+  if (participantesSala.length < 2) {
+    select.innerHTML = '<option value="">Se necesitan al menos 2 inscritos para sortear</option>';
+    btn.disabled = true;
+    return;
+  }
 
   if (pendientes.length === 0) {
     select.innerHTML = '<option value="">¡Todos ya sacaron su papelito!</option>';
@@ -393,8 +445,11 @@ function prepararVistaSorteo() {
 
   btn.disabled = false;
   select.innerHTML = '<option value="">-- Selecciona tu nombre --</option>';
-  pendientes.forEach(p => {
-    select.innerHTML += `<option value="${p.id}">${p.nombre_real}</option>`;
+  pendientes.forEach((p) => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = p.nombre_real;
+    select.appendChild(opt);
   });
 }
 
@@ -406,17 +461,28 @@ async function sacarPapelito() {
   btn.disabled = true;
   btn.innerText = 'Mezclando papelitos... 🎲';
 
-  const { data: actualizados } = await db.from('participantes').select('*').eq('sala_id', salaActual.id);
-  const yo = actualizados ? actualizados.find(p => p.id === miId) : null;
+  const { data: actualizados, error: errFetch } = await db
+    .from('participantes')
+    .select('*')
+    .eq('sala_id', salaActual.id);
 
-  if (!yo || yo.ya_saco) {
-    alert('¡Ya habías sacado tu papelito anteriormente!');
-    location.reload();
+  if (errFetch || !actualizados) {
+    alert('Error de conexión. Intenta nuevamente.');
+    btn.disabled = false;
+    btn.innerText = '🎁 Sacar mi Papelito 🎁';
     return;
   }
 
-  const yaAsignadosIds = actualizados.filter(p => p.le_toca_a_id).map(p => p.le_toca_a_id);
-  const disponibles = actualizados.filter(p => p.id !== miId && !yaAsignadosIds.includes(p.id));
+  const yo = actualizados.find((p) => p.id === miId);
+  if (!yo || yo.ya_saco) {
+    alert('¡Ya habías sacado tu papelito anteriormente!');
+    await recargarParticipantes();
+    prepararVistaSorteo();
+    return;
+  }
+
+  const yaAsignadosIds = new Set(actualizados.filter((p) => p.le_toca_a_id).map((p) => p.le_toca_a_id));
+  const disponibles = actualizados.filter((p) => p.id !== miId && !yaAsignadosIds.has(p.id));
 
   if (disponibles.length === 0) {
     alert('Hubo un bloqueo en el último papelito. Pide al organizador reiniciar el sorteo.');
@@ -425,9 +491,22 @@ async function sacarPapelito() {
     return;
   }
 
-  const elegido = disponibles[Math.floor(Math.random() * disponibles.length)];
+  // Prevención de bloqueo cuando quedan exactamente 2 personas por sacar papelito
+  let elegido = null;
+  const sinSacar = actualizados.filter((p) => !p.ya_saco);
+  if (sinSacar.length === 2) {
+    const otroPendiente = sinSacar.find((p) => p.id !== miId);
+    if (otroPendiente && disponibles.some((d) => d.id === otroPendiente.id)) {
+      elegido = otroPendiente;
+    }
+  }
 
-  const { error } = await db.from('participantes')
+  if (!elegido) {
+    elegido = disponibles[Math.floor(Math.random() * disponibles.length)];
+  }
+
+  const { error } = await db
+    .from('participantes')
     .update({ le_toca_a_id: elegido.id, ya_saco: true })
     .eq('id', miId);
 
@@ -438,13 +517,14 @@ async function sacarPapelito() {
     return;
   }
 
+  await recargarParticipantes();
   document.getElementById('formSorteo').classList.add('oculto');
   document.getElementById('resultadoSorteo').classList.remove('oculto');
   document.getElementById('sorteoNombreClave').innerText = elegido.nombre_clave;
   document.getElementById('sorteoListaOpciones').innerHTML = `
-    <li>${elegido.opcion_1}</li>
-    <li>${elegido.opcion_2}</li>
-    <li>${elegido.opcion_3}</li>
+    <li>${escapeHTML(elegido.opcion_1)}</li>
+    <li>${escapeHTML(elegido.opcion_2)}</li>
+    <li>${escapeHTML(elegido.opcion_3)}</li>
   `;
 }
 
@@ -455,9 +535,14 @@ function prepararVistaConsulta() {
   const select = document.getElementById('selectConsulta');
   const ordenados = [...participantesSala].sort((a, b) => a.nombre_clave.localeCompare(b.nombre_clave));
 
+  document.getElementById('resultadoConsulta').classList.add('oculto');
   select.innerHTML = '<option value="">-- Elige un Nombre Clave --</option>';
-  ordenados.forEach(p => {
-    select.innerHTML += `<option value="${p.id}">🕵️ ${p.nombre_clave}</option>`;
+
+  ordenados.forEach((p) => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = `🕵️ ${p.nombre_clave}`;
+    select.appendChild(opt);
   });
 }
 
@@ -466,32 +551,48 @@ function mostrarOpcionesConsulta() {
   const caja = document.getElementById('resultadoConsulta');
   if (!id) return caja.classList.add('oculto');
 
-  const p = participantesSala.find(x => x.id === id);
+  const p = participantesSala.find((x) => x.id === id);
   if (!p) return;
+
   document.getElementById('consultaTitulo').innerText = p.nombre_clave;
   document.getElementById('consultaListaOpciones').innerHTML = `
-    <li><b>Opción 1:</b> ${p.opcion_1}</li>
-    <li><b>Opción 2:</b> ${p.opcion_2}</li>
-    <li><b>Opción 3:</b> ${p.opcion_3}</li>
+    <li><b>Opción 1:</b> ${escapeHTML(p.opcion_1)}</li>
+    <li><b>Opción 2:</b> ${escapeHTML(p.opcion_2)}</li>
+    <li><b>Opción 3:</b> ${escapeHTML(p.opcion_3)}</li>
   `;
   caja.classList.remove('oculto');
 }
 
 // ==========================================
-// 9. PANEL DEL ORGANIZADOR
+// 9. PANEL DEL ORGANIZADOR Y QR
 // ==========================================
-function abrirModalAdmin() {
+function estaAutenticadoAdmin() {
+  return salaActual && sessionStorage.getItem(`admin_auth_${salaActual.id}`) === salaActual.password_admin;
+}
+
+async function abrirModalAdmin() {
   document.getElementById('modalAdmin').classList.remove('oculto');
+  if (estaAutenticadoAdmin()) {
+    await recargarParticipantes();
+    mostrarControlesAdmin();
+  } else {
+    document.getElementById('adminLogin').classList.remove('oculto');
+    document.getElementById('adminControles').classList.add('oculto');
+    document.getElementById('inputPassAdmin').value = '';
+    document.getElementById('inputPassAdmin').focus();
+  }
 }
 
 function cerrarModalAdmin() {
   document.getElementById('modalAdmin').classList.add('oculto');
 }
 
-function validarAdmin() {
-  const pass = document.getElementById('inputPassAdmin').value;
+async function validarAdmin() {
+  const pass = document.getElementById('inputPassAdmin').value.trim();
   if (pass !== salaActual.password_admin) return alert('Contraseña incorrecta.');
-  sessionStorage.setItem('admin_auth_' + salaActual.id, pass);
+
+  sessionStorage.setItem(`admin_auth_${salaActual.id}`, pass);
+  await recargarParticipantes();
   mostrarControlesAdmin();
 }
 
@@ -500,54 +601,147 @@ function mostrarControlesAdmin() {
   document.getElementById('adminControles').classList.remove('oculto');
 
   document.getElementById('codigoSalaTexto').innerText = salaActual.id;
-  const urlLimpia = `${window.location.origin}${window.location.pathname}?sala=${salaActual.id}`;
+  const urlLimpia = `${window.location.origin}${window.location.pathname}?sala=${encodeURIComponent(salaActual.id)}`;
   document.getElementById('urlCompartir').value = urlLimpia;
 
-  ['REGISTRO', 'SORTEO', 'CONSULTA'].forEach(f => {
-    document.getElementById('btnFase' + f).classList.toggle('activa', salaActual.fase === f);
+  ['REGISTRO', 'SORTEO', 'CONSULTA'].forEach((f) => {
+    document.getElementById(`btnFase${f}`).classList.toggle('activa', salaActual.fase === f);
   });
 
   renderizarResumenAdmin();
 }
 
+async function copiarEnlace() {
+  const input = document.getElementById('urlCompartir');
+  const btn = document.getElementById('btnCopiarEnlace');
+  const textoOriginal = btn.innerText;
+
+  try {
+    await navigator.clipboard.writeText(input.value);
+  } catch {
+    input.select();
+    input.setSelectionRange(0, 99999);
+    document.execCommand('copy');
+  }
+
+  btn.innerText = '✅ ¡Copiado!';
+  setTimeout(() => {
+    btn.innerText = textoOriginal;
+  }, 2000);
+}
+
+function generarQR() {
+  if (typeof QRious === 'undefined') {
+    return alert('No se pudo cargar el generador de QR. Recarga la página e intenta de nuevo.');
+  }
+
+  const url = document.getElementById('urlCompartir').value;
+  const qrBox = document.getElementById('qrBox');
+
+  new QRious({
+    element: document.getElementById('qrCanvas'),
+    value: url,
+    size: 240,
+    padding: 16,
+    background: '#FFFFFF',
+    foreground: salaActual.color_primario || '#0F3D2E'
+  });
+
+  qrBox.classList.remove('oculto');
+}
+
+function descargarQR() {
+  const canvas = document.getElementById('qrCanvas');
+  const enlace = document.createElement('a');
+  enlace.download = `QR-Papelito-${salaActual.id}.png`;
+  enlace.href = canvas.toDataURL('image/png');
+  enlace.click();
+}
+
+async function agregarParticipanteManual() {
+  const nombre = document.getElementById('manNombre').value.trim();
+  const claveInput = document.getElementById('manClave').value.trim();
+  const clave = claveInput || obtenerNombreClaveDisponible();
+  const op1 = document.getElementById('manOp1').value.trim();
+  const op2 = document.getElementById('manOp2').value.trim();
+  const op3 = document.getElementById('manOp3').value.trim();
+
+  if (!nombre || !op1 || !op2 || !op3) {
+    return alert('Completa el nombre y las 3 opciones de regalo.');
+  }
+
+  const btn = document.getElementById('btnAgregarManual');
+  btn.disabled = true;
+  btn.innerText = 'Guardando...';
+
+  const { error } = await db.from('participantes').insert([{
+    sala_id: salaActual.id,
+    nombre_real: nombre,
+    nombre_clave: clave,
+    opcion_1: op1,
+    opcion_2: op2,
+    opcion_3: op3
+  }]);
+
+  btn.disabled = false;
+  btn.innerText = 'Guardar Participante';
+
+  if (error) {
+    return alert('No se pudo guardar: ese nombre o nombre clave ya existe en esta sala.');
+  }
+
+  ['manNombre', 'manClave', 'manOp1', 'manOp2', 'manOp3'].forEach((id) => {
+    document.getElementById(id).value = '';
+  });
+
+  await recargarParticipantes();
+  renderizarVistaFaseActual();
+  renderizarResumenAdmin();
+  alert(`✅ ${nombre} inscrito con nombre clave "${clave}".`);
+}
+
 function renderizarResumenAdmin() {
-  let html = `<div style="margin-bottom:8px;"><b>Total inscritos: ${participantesSala.length}</b></div>`;
+  const contenedorResumen = document.getElementById('resumenAdmin');
+
   if (participantesSala.length === 0) {
-    html += `<small style="color:#666;">Aún no hay participantes. Comparte el enlace o agrégalos manualmente arriba.</small>`;
+    contenedorResumen.innerHTML = `
+      <div style="margin-bottom:6px;"><b>Total inscritos: 0</b></div>
+      <small style="color:#666;">Aún no hay participantes. Comparte el enlace o agrégalos manualmente arriba.</small>
+    `;
   } else {
-    participantesSala.forEach(p => {
+    let html = `<div style="margin-bottom:8px;"><b>Total inscritos: ${participantesSala.length}</b></div>`;
+    participantesSala.forEach((p) => {
       const estado = p.ya_saco ? '✅ Ya sacó' : '⏳ Pendiente';
-      const nombreSeguro = p.nombre_real.replace(/'/g, "\\'");
       html += `
         <div class="fila-admin">
           <div>
-            <b>${p.nombre_real}</b> <span style="color:#666;">(${p.nombre_clave})</span><br>
+            <b>${escapeHTML(p.nombre_real)}</b> <span style="color:#666;">(${escapeHTML(p.nombre_clave)})</span><br>
             <small>${estado}</small>
           </div>
-          <button class="btn-borrar-mini" onclick="eliminarParticipante('${p.id}', '${nombreSeguro}')" title="Eliminar">🗑️</button>
+          <button type="button" class="btn-borrar-mini" data-id="${p.id}" onclick="eliminarParticipante('${p.id}')" title="Eliminar">🗑️</button>
         </div>
       `;
     });
+    contenedorResumen.innerHTML = html;
   }
-  document.getElementById('resumenAdmin').innerHTML = html;
 
   const cajaParejas = document.getElementById('seccionEmparejamientos');
   if (salaActual.fase === 'SORTEO' || salaActual.fase === 'CONSULTA') {
     cajaParejas.classList.remove('oculto');
-    const sorteados = participantesSala.filter(p => p.ya_saco && p.le_toca_a_id);
+    const sorteados = participantesSala.filter((p) => p.ya_saco && p.le_toca_a_id);
 
     if (sorteados.length === 0) {
       document.getElementById('listaEmparejamientos').innerHTML =
         `<small style="color:#666;">Todavía nadie ha sacado su papelito. Presiona "🔄 Actualizar" para ver el avance.</small>`;
     } else {
       let htmlParejas = '';
-      sorteados.forEach(p => {
-        const asignado = participantesSala.find(x => x.id === p.le_toca_a_id);
+      sorteados.forEach((p) => {
+        const asignado = participantesSala.find((x) => x.id === p.le_toca_a_id);
         if (asignado) {
           htmlParejas += `
             <div class="fila-pareja">
-              🎅 <b>${p.nombre_real}</b> ➡️ le regala a <b>${asignado.nombre_real}</b><br>
-              <small style="color:#555;">🕵️ Clave en papelito: <i>${asignado.nombre_clave}</i></small>
+              🎅 <b>${escapeHTML(p.nombre_real)}</b> ➡️ le regala a <b>${escapeHTML(asignado.nombre_real)}</b><br>
+              <small style="color:#555;">🕵️ Clave en papelito: <i>${escapeHTML(asignado.nombre_clave)}</i></small>
             </div>
           `;
         }
@@ -559,11 +753,27 @@ function renderizarResumenAdmin() {
   }
 }
 
-async function eliminarParticipante(id, nombre) {
-  if (!confirm(`¿Seguro que quieres eliminar a "${nombre}" de la sala?`)) return;
+async function eliminarParticipante(id) {
+  const persona = participantesSala.find((p) => p.id === id);
+  if (!persona) return;
+
+  const asignador = participantesSala.find((p) => p.le_toca_a_id === id);
+  const avisoExtra = asignador
+    ? `\n\n⚠️ Nota: "${asignador.nombre_real}" ya había sacado a esta persona. Su turno quedará pendiente para volver a sortear.`
+    : '';
+
+  if (!confirm(`¿Seguro que quieres eliminar a "${persona.nombre_real}" de la sala?${avisoExtra}`)) return;
+
+  // Liberar referencia FK si alguien ya había sacado a esta persona
+  if (asignador) {
+    await db
+      .from('participantes')
+      .update({ le_toca_a_id: null, ya_saco: false })
+      .eq('le_toca_a_id', id);
+  }
 
   const { error } = await db.from('participantes').delete().eq('id', id);
-  if (error) return alert('Error al eliminar participante: ' + error.message);
+  if (error) return alert(`Error al eliminar participante: ${error.message}`);
 
   await recargarParticipantes();
   renderizarVistaFaseActual();
@@ -572,12 +782,13 @@ async function eliminarParticipante(id, nombre) {
 
 async function refrescarPanelAdmin() {
   await recargarParticipantes();
+  renderizarVistaFaseActual();
   renderizarResumenAdmin();
 }
 
 async function cambiarFase(nuevaFase) {
   const { error } = await db.from('salas').update({ fase: nuevaFase }).eq('id', salaActual.id);
-  if (error) return alert('Error al cambiar fase: ' + error.message);
+  if (error) return alert(`Error al cambiar fase: ${error.message}`);
 
   salaActual.fase = nuevaFase;
   await recargarParticipantes();
@@ -587,7 +798,14 @@ async function cambiarFase(nuevaFase) {
 
 async function reiniciarSorteoAdmin() {
   if (!confirm('¿Seguro que quieres borrar los resultados del sorteo actual? Los inscritos se mantendrán.')) return;
-  await db.from('participantes').update({ le_toca_a_id: null, ya_saco: false }).eq('sala_id', salaActual.id);
+
+  const { error } = await db
+    .from('participantes')
+    .update({ le_toca_a_id: null, ya_saco: false })
+    .eq('sala_id', salaActual.id);
+
+  if (error) return alert(`Error al reiniciar sorteo: ${error.message}`);
+
   await recargarParticipantes();
   renderizarVistaFaseActual();
   renderizarResumenAdmin();
