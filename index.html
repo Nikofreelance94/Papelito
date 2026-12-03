@@ -27,21 +27,41 @@
     </div>
 
     <!-- PANTALLA 0: INICIO / CREAR NUEVA SALA -->
+   <!-- PANTALLA 0: INICIO / CREAR NUEVA SALA -->
     <section id="vistaCrearSala" class="oculto">
       <div class="badge">✨ Tu Amigo Secreto Virtual ✨</div>
       <h1>Papelito</h1>
       <p class="desc">Crea una sala privada para tu familia o empresa en segundos.</p>
 
-      <!-- Acceso rápido para organizadores existentes -->
-      <button type="button" class="btn-acceso-organizador" onclick="abrirModalAccesoInicio()">
-        🔑 ¿Ya tienes una sala? Ingresar como Organizador
+      <!-- Botón destacado para organizadores con evento activo -->
+      <button type="button" class="btn-acceso-destacado" onclick="abrirModalAccesoInicio()">
+        🔑 Ingresar a un Evento Activo (Organizador)
       </button>
 
       <hr class="divider">
 
-      <div class="form-group">
-        <label>🎄 Nombre del evento o empresa *</label>
-        <input type="text" id="newNombre" placeholder="Ej: Navidad Familia Forero / Acme S.A.">
+      <!-- Sector unificado: Identidad del Evento (Nombre + Logo + Color) -->
+      <div class="bloque-identidad">
+        <div class="bloque-titulo">🎨 Identidad del Evento</div>
+
+        <div class="form-group">
+          <label>🎄 Nombre del evento o empresa *</label>
+          <input type="text" id="newNombre" placeholder="Ej: Navidad Familia Forero / Acme S.A.">
+        </div>
+
+        <div class="form-group">
+          <label>🖼️ Sube tu Logo (personaliza los colores automáticamente)</label>
+          <input type="file" id="newLogoFile" accept="image/*" onchange="procesarLogo(event)">
+          <div id="previewLogoBox" class="preview-logo-box oculto">
+            <img id="previewLogoImg" src="" alt="Vista previa del logo">
+            <small id="msgColorExtraido">🎨 Color detectado automáticamente</small>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label>🎨 Color principal</label>
+          <input type="color" id="newColor" value="#B22222" oninput="aplicarColorEnVivo(this.value)" style="height: 45px; padding: 4px;">
+        </div>
       </div>
 
       <div class="form-group">
@@ -68,21 +88,6 @@
       <div class="form-group">
         <label>📜 Reglas adicionales (opcional)</label>
         <textarea id="newReglas" rows="2" placeholder="Ej: Entrega el 24 de dic. No regalar medias ni chocolates."></textarea>
-      </div>
-
-      <!-- Subida de Logo con extracción automática de color -->
-      <div class="form-group">
-        <label>🖼️ Sube tu Logo (personaliza los colores automáticamente)</label>
-        <input type="file" id="newLogoFile" accept="image/*" onchange="procesarLogo(event)">
-        <div id="previewLogoBox" class="preview-logo-box oculto">
-          <img id="previewLogoImg" src="" alt="Vista previa del logo">
-          <small id="msgColorExtraido">🎨 Color detectado automáticamente</small>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>🎨 Color principal (puedes ajustarlo si deseas)</label>
-        <input type="color" id="newColor" value="#B22222" oninput="aplicarColorEnVivo(this.value)" style="height: 45px; padding: 4px;">
       </div>
 
       <div class="form-group">
