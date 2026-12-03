@@ -7,6 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 </head>
 <body>
   <div class="snow-container" id="snowContainer"></div>
@@ -213,10 +214,18 @@
           🏷️ Código de tu sala: <b id="codigoSalaTexto"></b>
         </div>
 
-        <div class="link-box">
+       <div class="link-box">
           <label>🔗 Enlace para compartir con los jugadores:</label>
           <input type="text" id="urlCompartir" readonly>
-          <button class="btn-secundario" onclick="copiarEnlace()">📋 Copiar Enlace</button>
+          <div class="botones-compartir">
+            <button type="button" class="btn-secundario" onclick="copiarEnlace()">📋 Copiar Enlace</button>
+            <button type="button" class="btn-secundario" onclick="generarQR()">📱 Crear QR</button>
+          </div>
+
+          <div id="qrBox" class="qr-box oculto">
+            <canvas id="qrCanvas"></canvas>
+            <button type="button" class="btn-descargar-qr" onclick="descargarQR()">⬇️ Descargar QR (PNG)</button>
+          </div>
         </div>
 
         <hr class="divider">
