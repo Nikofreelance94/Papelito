@@ -2,7 +2,7 @@
 // 1. CONEXIÓN A SUPABASE (PEGA TUS LLAVES AQUÍ)
 // ==========================================
 const SUPABASE_URL = 'https://bveowozfgvrfxkpjnthm.supabase.co/rest/v1/';
-const SUPABASE_KEY = 'bveowozfgvrfxkpjnthm';
+const SUPABASE_KEY = 'sb_publishable_xJBQ5IaggAso3ss8P1TasQ_9hNVPc4v';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // Base de 50 Nombres Clave Aleatorios
