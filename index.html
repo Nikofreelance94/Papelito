@@ -12,8 +12,9 @@
   <meta name="author" content="Papelito">
   <link rel="canonical" href="https://papelito-orcin.vercel.app/">
 
-  <!-- Favicon inline (elimina error 404 de favicon.ico) -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>">
+  <!-- Favicon (subir PNG a /assets) -->
+  <link rel="icon" type="image/png" href="assets/isotipo-papelito.png">
+  <link rel="apple-touch-icon" href="assets/isotipo-papelito.png">
 
   <!-- Open Graph (WhatsApp, Facebook y LinkedIn) -->
   <meta property="og:type" content="website">
@@ -21,18 +22,18 @@
   <meta property="og:site_name" content="Papelito">
   <meta property="og:title" content="Papelito | Sortea tu Amigo Secreto Virtual Sin Registro">
   <meta property="og:description" content="Crea tu sorteo de Amigo Secreto o Amigo Navideño en segundos. 100% online, personalizable e ideal para oficinas, colegios, familias y grupos de amigos.">
-  <meta property="og:image" content="https://papelito-orcin.vercel.app/assets/og-papelito.jpg">
+  <meta property="og:image" content="https://papelito-orcin.vercel.app/assets/og-papelito.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:locale" content="es_LA">
 
-  <!-- Color de tema móvil -->
+  <!-- Color de tema móvil (se actualizará con tu paleta) -->
   <meta name="theme-color" content="#B22222">
 
-  <!-- Fuentes y Estilos -->
+  <!-- Nuevas Tipografías del Brandboard: Anton + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 
   <!-- Librerías -->
@@ -43,6 +44,13 @@
   <div class="snow-container" id="snowContainer" aria-hidden="true"></div>
 
   <button type="button" id="btnAbrirAdmin" class="btn-admin-float oculto" onclick="abrirModalAdmin()">🔒 Organizador</button>
+
+  <!-- ENCABEZADO PRINCIPAL DEL SITIO -->
+  <header class="site-header">
+    <a href="./" class="brand-link" aria-label="Inicio de Papelito">
+      <img src="assets/logo-papelito.png" alt="Papelito" class="logo-principal">
+    </a>
+  </header>
 
   <main class="card">
     <!-- Encabezado dinámico de la sala -->
@@ -60,7 +68,7 @@
     <!-- PANTALLA 0: INICIO / CREAR NUEVA SALA -->
     <section id="vistaCrearSala" class="oculto">
       <div class="badge">✨ Tu Amigo Secreto Virtual ✨</div>
-      <h1>Papelito</h1>
+      <h1 class="sr-only">Papelito - Amigo Secreto Virtual</h1>
       <p class="desc">Crea una sala privada para tu familia o empresa en segundos.</p>
 
       <button type="button" class="btn-acceso-destacado" onclick="abrirModalAccesoInicio()">
@@ -212,6 +220,7 @@
   <div id="modalAccesoInicio" class="modal-fondo oculto" onclick="cerrarSiEsFondo(event, 'modalAccesoInicio')">
     <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="tituloModalInicio">
       <button type="button" class="btn-cerrar" onclick="cerrarModalAccesoInicio()" aria-label="Cerrar">✕</button>
+      <img src="assets/isotipo-papelito.png" alt="Papelito" class="isotipo-modal">
       <h2 id="tituloModalInicio">🔑 Ingresar a mi Sala</h2>
       <p class="desc">Ingresa el código de tu sala y tu contraseña de organizador.</p>
 
@@ -231,6 +240,7 @@
   <div id="modalAdmin" class="modal-fondo oculto" onclick="cerrarSiEsFondo(event, 'modalAdmin')">
     <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="tituloModalAdmin">
       <button type="button" class="btn-cerrar" onclick="cerrarModalAdmin()" aria-label="Cerrar">✕</button>
+      <img src="assets/isotipo-papelito.png" alt="Papelito" class="isotipo-modal">
       <h2 id="tituloModalAdmin">🔒 Panel de Organizador</h2>
 
       <div id="adminLogin">
@@ -269,7 +279,7 @@
         </div>
 
         <div id="guiaFaseAdmin" class="guia-organizador"></div>
-        
+
         <hr class="divider">
 
         <details class="acordeon-admin" id="acordeonManual">
@@ -319,9 +329,11 @@
   </div>
 
   <footer>
-    Desarrollado por <a href="https://niko-freelance.vercel.app/" target="_blank" rel="noopener noreferrer">Niko Freelance</a>
+    <img src="assets/logo-papelito-footer.png" alt="Papelito" class="logo-footer">
+    <p>Desarrollado por <a href="https://niko-freelance.vercel.app/" target="_blank" rel="noopener noreferrer">Niko Freelance</a></p>
   </footer>
-<div id="toastAviso" class="toast-aviso oculto" role="status" aria-live="polite"></div>
+
+  <div id="toastAviso" class="toast-aviso oculto" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
 </body>
 </html>
