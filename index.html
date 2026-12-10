@@ -12,8 +12,8 @@
   <meta name="author" content="Papelito">
   <link rel="canonical" href="https://papelito-orcin.vercel.app/">
 
-  <!-- Favicon (subir PNG a /assets) -->
-  <link rel="icon" type="image/png" href="isotipo-papelito.webp">
+  <!-- Favicon -->
+  <link rel="icon" type="image/webp" href="isotipo-papelito.webp">
   <link rel="apple-touch-icon" href="isotipo-papelito.webp">
 
   <!-- Open Graph (WhatsApp, Facebook y LinkedIn) -->
@@ -27,10 +27,10 @@
   <meta property="og:image:height" content="630">
   <meta property="og:locale" content="es_LA">
 
-  <!-- Color de tema móvil (se actualizará con tu paleta) -->
+  <!-- Color de tema móvil -->
   <meta name="theme-color" content="#B22222">
 
-  <!-- Nuevas Tipografías del Brandboard: Anton + Inter -->
+  <!-- Tipografías del Brandboard: Anton + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -40,7 +40,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 </head>
-<body>
+<body class="tema-navidad">
   <div class="snow-container" id="snowContainer" aria-hidden="true"></div>
 
   <button type="button" id="btnAbrirAdmin" class="btn-admin-float oculto" onclick="abrirModalAdmin()">🔒 Organizador</button>
@@ -74,11 +74,13 @@
       <button type="button" class="btn-acceso-destacado" onclick="abrirModalAccesoInicio()">
         🔑 Ingresar a un Evento Activo (Organizador)
       </button>
-<button type="button" class="btn-demo" onclick="iniciarModoDemo()">
-  👀 Probar Sala Demo Interactiva
-</button>
-<div id="boxSalasRecientes" class="salas-recientes oculto"></div>
-      
+
+      <button type="button" class="btn-demo" onclick="iniciarModoDemo()">
+        👀 Probar Sala Demo Interactiva
+      </button>
+
+      <div id="boxSalasRecientes" class="salas-recientes oculto"></div>
+
       <hr class="divider">
 
       <!-- Identidad del Evento -->
@@ -86,17 +88,14 @@
         <div class="bloque-titulo">🎨 Identidad del Evento</div>
 
         <div class="form-group">
-  <label for="newTema">✨ Temática visual *</label>
-  <select id="newTema" onchange="aplicarTemaVisual(this.value)">
-    <option value="NAVIDAD">🎄 Navidad (Nieve y verde pino)</option>
-    <option value="AMOR_AMISTAD">❤️ Amor y Amistad (Corazones y tonos cálidos)</option>
-    <option value="CORPORATIVO">🏢 Corporativo / Neutro (Limpio, sin partículas)</option>
-  </select>
-</div>
-<label style="display:flex; align-items:center; gap:8px; font-weight:600; margin-top:6px;">
-  <input type="checkbox" id="chkLimpiarFondo" checked style="width:auto;">
-  Limpiar fondo blanco/sólido del logo automáticamente
-</label>
+          <label for="newTema">✨ Temática visual *</label>
+          <select id="newTema" onchange="aplicarTemaVisual(this.value)">
+            <option value="NAVIDAD">🎄 Navidad (Nieve y verde pino)</option>
+            <option value="AMOR_AMISTAD">❤️ Amor y Amistad (Corazones y tonos cálidos)</option>
+            <option value="CORPORATIVO">🏢 Corporativo / Neutro (Limpio, sin partículas)</option>
+          </select>
+        </div>
+
         <div class="form-group">
           <label for="newNombre">🎄 Nombre del evento o empresa *</label>
           <input type="text" id="newNombre" placeholder="Ej: Navidad Familia Forero / Acme S.A." autocomplete="off">
@@ -104,7 +103,11 @@
 
         <div class="form-group">
           <label for="newLogoFile">🖼️ Sube tu Logo (personaliza los colores automáticamente)</label>
-          <input type="file" id="newLogoFile" accept="image/*" onchange="procesarLogo(event)">
+          <input type="file" id="newLogoFile" accept="image/*" onchange="procesarLogo(event, false)">
+          <label class="check-inline">
+            <input type="checkbox" id="chkLimpiarFondo" checked>
+            Limpiar fondo blanco/sólido del logo automáticamente
+          </label>
           <div id="previewLogoBox" class="preview-logo-box oculto">
             <img id="previewLogoImg" src="" alt="Vista previa del logo">
             <small id="msgColorExtraido">🎨 Color detectado automáticamente</small>
@@ -120,7 +123,7 @@
       <div class="form-group">
         <label for="newModo">👥 Modo de juego *</label>
         <select id="newModo">
-          <option value="FAMILIAR">Por Grupos (Casas/Nucleos Familiares)</option>
+          <option value="FAMILIAR">Por Grupos (Casas / Núcleos Familiares)</option>
           <option value="INDIVIDUAL">Individual (Persona a persona)</option>
         </select>
       </div>
@@ -190,19 +193,11 @@
       <div id="exitoRegistro" class="caja-destacada oculto">
         <h2>🎉 ¡Registro Exitoso!</h2>
         <p>Tus 3 opciones ya están guardadas. Espera a que el organizador active el sorteo.</p>
+        <div class="cta-viral">
+          ¿Organizas otro intercambio en tu oficina o con amigos?<br>
+          <a href="./">✨ Crea tu propia sala gratis en Papelito →</a>
+        </div>
       </div>
-
-      <!-- Dentro de #resultadoSorteo -->
-<button type="button" class="btn-secundario" onclick="descargarTarjetaPapelito()">
-  🖼️ Descargar Tarjeta de mi Papelito (PNG)
-</button>
-
-<!-- Al final de #exitoRegistro y #resultadoSorteo -->
-<div class="cta-viral">
-  ¿Organizas otro intercambio en tu oficina o con amigos?<br>
-  <a href="./">✨ Crea tu propia sala gratis en Papelito →</a>
-</div>
-      
     </section>
 
     <!-- FASE 2: SORTEO -->
@@ -223,7 +218,14 @@
           <b>🎁 Sus 3 opciones de regalo:</b>
           <ul id="sorteoListaOpciones"></ul>
         </div>
-        <div class="alerta-captura">📸 ¡Toma captura de pantalla ahora! Tu nombre saldrá de la lista.</div>
+        <button type="button" class="btn-secundario" style="margin-top:12px;" onclick="descargarTarjetaPapelito()">
+          🖼️ Descargar Tarjeta de mi Papelito (PNG)
+        </button>
+        <div class="alerta-captura">📸 Guarda tu tarjeta o toma captura ahora; tu nombre saldrá de la lista.</div>
+        <div class="cta-viral">
+          ¿Organizas otro intercambio en tu oficina o con amigos?<br>
+          <a href="./">✨ Crea tu propia sala gratis en Papelito →</a>
+        </div>
       </div>
     </section>
 
@@ -275,56 +277,21 @@
         <p class="desc">Ingresa la contraseña de esta sala:</p>
         <label for="inputPassAdmin" class="sr-only">Contraseña de organizador</label>
         <input type="password" id="inputPassAdmin" placeholder="Contraseña" autocomplete="current-password">
-        <button type="button" onclick="validarAdmin()">Ingresar</button>
+        <button type="button" id="btnValidarAdmin" onclick="validarAdmin()">Ingresar</button>
       </div>
 
       <div id="adminControles" class="oculto">
         <div class="codigo-sala-box">
-          🏷️ Código de tu sala (Conservar para ingresar): <b id="codigoSalaTexto"></b>
+          🏷️ Código de tu sala (consérvalo): <b id="codigoSalaTexto"></b>
         </div>
-<!-- En .botones-compartir -->
-<button type="button" class="btn-whatsapp" onclick="compartirWhatsApp()">💬 WhatsApp</button>
 
-<!-- Acordeón Edición de Sala -->
-<details class="acordeon-admin">
-  <summary>✏️ Editar evento, reglas o tema</summary>
-  <div class="form-manual">
-    <input type="text" id="editNombre" placeholder="Nombre del evento">
-    <select id="editTema">
-      <option value="NAVIDAD">🎄 Navidad</option>
-      <option value="AMOR_AMISTAD">❤️ Amor y Amistad</option>
-      <option value="CORPORATIVO">🏢 Corporativo / Neutro</option>
-    </select>
-    <input type="color" id="editColor" class="input-color">
-    <input type="text" id="editMonto" placeholder="Monto sugerido">
-    <textarea id="editReglas" rows="2" placeholder="Reglas adicionales"></textarea>
-    <input type="file" id="editLogoFile" accept="image/*" onchange="procesarLogo(event, true)">
-    <button type="button" class="btn-secundario" onclick="guardarEdicionSala()">Guardar cambios</button>
-  </div>
-</details>
-
-<!-- Acordeón Exclusiones -->
-<details class="acordeon-admin">
-  <summary>🚫 Exclusiones (quiénes NO pueden sacarse)</summary>
-  <div class="form-manual">
-    <select id="excA"></select>
-    <select id="excB"></select>
-    <button type="button" class="btn-secundario" onclick="agregarExclusion()">Agregar restricción</button>
-    <div id="listaExclusiones"></div>
-  </div>
-</details>
-
-<!-- Dentro de #seccionEmparejamientos -->
-<div class="botones-compartir" style="margin-bottom:8px;">
-  <button type="button" class="btn-refrescar-mini" onclick="copiarRespaldoTexto()">📋 Copiar lista</button>
-  <button type="button" class="btn-refrescar-mini" onclick="descargarRespaldoCSV()">⬇️ Descargar CSV</button>
-</div>
         <div class="link-box">
           <label for="urlCompartir">🔗 Enlace para compartir con los jugadores:</label>
           <input type="text" id="urlCompartir" readonly>
-          <div class="botones-compartir">
-            <button type="button" class="btn-secundario" id="btnCopiarEnlace" onclick="copiarEnlace()">📋 Copiar Enlace</button>
-            <button type="button" class="btn-secundario" onclick="generarQR()">📱 Crear QR</button>
+          <div class="botones-compartir-3">
+            <button type="button" class="btn-secundario" id="btnCopiarEnlace" onclick="copiarEnlace()">📋 Copiar</button>
+            <button type="button" class="btn-whatsapp" onclick="compartirWhatsApp()">💬 WhatsApp</button>
+            <button type="button" class="btn-secundario" onclick="generarQR()">📱 QR</button>
           </div>
 
           <div id="qrBox" class="qr-box oculto">
@@ -371,6 +338,52 @@
           </div>
         </details>
 
+        <details class="acordeon-admin" style="margin-top:8px;">
+          <summary>✏️ Editar evento, reglas, tema o logo</summary>
+          <div class="form-manual">
+            <label for="editNombre">Nombre del evento</label>
+            <input type="text" id="editNombre" placeholder="Nombre del evento" autocomplete="off">
+
+            <label for="editTema">Temática visual</label>
+            <select id="editTema">
+              <option value="NAVIDAD">🎄 Navidad</option>
+              <option value="AMOR_AMISTAD">❤️ Amor y Amistad</option>
+              <option value="CORPORATIVO">🏢 Corporativo / Neutro</option>
+            </select>
+
+            <label for="editColor">Color principal</label>
+            <input type="color" id="editColor" class="input-color">
+
+            <label for="editMonto">Monto sugerido</label>
+            <input type="text" id="editMonto" placeholder="Ej: $50.000 COP" autocomplete="off">
+
+            <label for="editReglas">Reglas adicionales</label>
+            <textarea id="editReglas" rows="2" placeholder="Reglas adicionales"></textarea>
+
+            <label for="editLogoFile">Cambiar logo (opcional)</label>
+            <input type="file" id="editLogoFile" accept="image/*" onchange="procesarLogo(event, true)">
+            <label class="check-inline">
+              <input type="checkbox" id="chkLimpiarFondoEdit" checked>
+              Limpiar fondo blanco/sólido del nuevo logo
+            </label>
+
+            <button type="button" class="btn-secundario" id="btnGuardarSala" onclick="guardarEdicionSala()">💾 Guardar cambios del evento</button>
+          </div>
+        </details>
+
+        <details class="acordeon-admin" style="margin-top:8px;">
+          <summary>🚫 Exclusiones (quiénes NO pueden sacarse)</summary>
+          <div class="form-manual">
+            <small style="color:#555;">Útil para parejas, hermanos o jefes directos antes de iniciar el sorteo.</small>
+            <label for="excA" class="sr-only">Persona A</label>
+            <select id="excA"></select>
+            <label for="excB" class="sr-only">Persona B</label>
+            <select id="excB"></select>
+            <button type="button" class="btn-secundario" onclick="agregarExclusion()">➕ Agregar restricción</button>
+            <div id="listaExclusiones" class="lista-exclusiones"></div>
+          </div>
+        </details>
+
         <hr class="divider">
 
         <div class="header-emparejamientos">
@@ -384,31 +397,6 @@
           <div class="header-emparejamientos">
             <div class="bloque-label sin-margen">🎁 Control de Entrega (Quién sacó a quién):</div>
           </div>
-          <div id="listaEmparejamientos" class="tabla-admin"></div>
-        </div>
-
-        <button style="color: #15523E;" type="button" class="btn-peligro" onclick="reiniciarSorteoAdmin()">🔄 Reiniciar Sorteo</button>
-      </div>
-    </div>
-  </div>
-
-  <footer>
-    <img src="logo-papelito-footer.webp" alt="Papelito" class="logo-footer">
-    <p>Desarrollado por <a href="https://niko-freelance.vercel.app/" target="_blank" rel="noopener noreferrer">Niko Freelance</a></p>
-  </footer>
-  
-<div id="modalConfirm" class="modal-fondo oculto">
-  <div class="modal-caja" style="max-width:360px;">
-    <h2 id="confirmTitulo">Confirmar</h2>
-    <p id="confirmMensaje" class="desc"></p>
-    <div class="botones-compartir">
-      <button type="button" class="btn-secundario" id="btnConfirmCancelar" style="background:#777;">Cancelar</button>
-      <button type="button" id="btnConfirmAceptar">Confirmar</button>
-    </div>
-  </div>
-</div>
-  
-  <div id="toastAviso" class="toast-aviso oculto" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
-</body>
-</html>
+          <div class="botones-compartir" style="margin-bottom:8px;">
+            <button type="button" class="btn-refrescar-mini" style="width:100%;" onclick="copiarRespaldoTexto()">📋 Copiar lista</button>
+            <button type="button" class="btn-refrescar-mini" style="w
