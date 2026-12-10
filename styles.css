@@ -1,109 +1,76 @@
-/* Temáticas visuales dinámicas */
+/* ==========================================
+   VARIABLES BASE Y TEMÁTICAS VISUALES
+   ========================================== */
+:root {
+  --font-display: 'Anton', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --fondo-1: #185A43;
+  --fondo-2: #0F3D2E;
+  --verde-pino: #0F3D2E;
+  --verde-pino-claro: #14523E;
+  --color-primario: #B22222;
+  --dorado: #D4AF37;
+  --dorado-suave: #FCE9A8;
+  --crema: #FFFDF7;
+  --texto: #2B2B2B;
+  --texto-secundario: #555555;
+  --borde-suave: #C8D6CE;
+  --peligro: #8B0000;
+}
+
 body.tema-navidad {
   --fondo-1: #185A43;
   --fondo-2: #0F3D2E;
-  --acento: #D4AF37;
-  --acento-suave: #FCE9A8;
-  --superficie-suave: #F4F9F6;
+  --verde-pino: #0F3D2E;
+  --verde-pino-claro: #14523E;
+  --dorado: #D4AF37;
+  --dorado-suave: #FCE9A8;
+  --borde-suave: #C8D6CE;
 }
 
 body.tema-amor {
   --fondo-1: #9B2242;
   --fondo-2: #590D22;
-  --acento: #FF8FA3;
-  --acento-suave: #FFE5EC;
-  --superficie-suave: #FFF0F3;
+  --verde-pino: #6D142C;
+  --verde-pino-claro: #8F1D3B;
+  --dorado: #E07A96;
+  --dorado-suave: #FFE5EC;
+  --borde-suave: #E8C5CF;
 }
 
 body.tema-corporativo {
   --fondo-1: #334155;
   --fondo-2: #0F172A;
-  --acento: #94A3B8;
-  --acento-suave: #E2E8F0;
-  --superficie-suave: #F8FAFC;
+  --verde-pino: #1E293B;
+  --verde-pino-claro: #334155;
+  --dorado: #94A3B8;
+  --dorado-suave: #E2E8F0;
+  --borde-suave: #CBD5E1;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
-  background: radial-gradient(circle at top, var(--fondo-1, #185A43) 0%, var(--fondo-2, #0F3D2E) 75%);
-}
-
-/* Corazones flotantes para Amor y Amistad */
-.particula-corazon {
-  position: absolute;
-  top: -20px;
-  font-size: 16px;
-  opacity: 0.75;
-  animation: fall linear infinite;
-  user-select: none;
-}
-
-/* Pastilla limpia para logos (evita bordes bruscos) */
-.logo-evento {
-  max-height: 78px;
-  max-width: 210px;
-  object-fit: contain;
-  margin-bottom: 10px;
-  padding: 6px 10px;
-  background: rgba(255, 255, 255, 0.85);
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-}
-
-/* Botón WhatsApp y bucle viral */
-.btn-whatsapp { background: #1D8F4E; color: #FFF; }
-.btn-demo {
-  background: transparent;
-  color: var(--color-primario);
-  border: 1.5px solid var(--color-primario);
-  font-size: 14px;
-  padding: 10px;
-}
-.cta-viral {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px dashed #D9CEB2;
-  font-size: 13px;
-  color: #555;
-}
-.cta-viral a {
-  display: inline-block;
-  margin-top: 6px;
-  color: var(--color-primario);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-/* Lista de salas recientes (localStorage) */
-.salas-recientes {
-  margin-top: 10px;
-  text-align: left;
-  background: #FFF9E6;
-  border: 1px dashed var(--dorado);
-  border-radius: 10px;
-  padding: 10px 12px;
-}
-.chip-sala {
-  display: inline-flex;
+  font-family: var(--font-body);
+  background: radial-gradient(circle at top, var(--fondo-1) 0%, var(--fondo-2) 75%);
+  background-attachment: fixed;
+  color: var(--texto);
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  gap: 6px;
-  background: #FFF;
-  border: 1px solid #D8C998;
-  border-radius: 20px;
-  padding: 5px 11px;
-  margin: 4px 4px 0 0;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--verde-pino);
-  cursor: pointer;
-}
-/* Utilidades */
-.oculto {
-  display: none !important;
+  overflow-x: hidden;
+  position: relative;
 }
 
-.sin-margen {
-  margin-bottom: 0 !important;
-}
+/* Utilidades */
+.oculto { display: none !important; }
+.sin-margen { margin-bottom: 0 !important; }
 
 .sr-only {
   position: absolute;
@@ -160,13 +127,8 @@ h1, h2 {
   margin: 0 0 10px 0;
 }
 
-h1 {
-  font-size: 32px;
-}
-
-h2 {
-  font-size: 24px;
-}
+h1 { font-size: 32px; }
+h2 { font-size: 24px; }
 
 p.desc {
   font-size: 14px;
@@ -188,6 +150,22 @@ label,
   font-weight: 600;
   color: var(--verde-pino);
   margin-bottom: 5px;
+}
+
+.check-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  margin-top: 8px;
+  cursor: pointer;
+}
+
+.check-inline input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  accent-color: var(--verde-pino);
 }
 
 input,
@@ -258,7 +236,7 @@ button:disabled {
   margin: 16px 0;
 }
 
-/* Animación de nieve */
+/* Partículas (nieve y corazones) */
 .snow-container {
   position: fixed;
   inset: 0;
@@ -276,6 +254,16 @@ button:disabled {
   animation: fall linear infinite;
 }
 
+.particula-corazon {
+  position: absolute;
+  top: -20px;
+  font-size: 16px;
+  opacity: 0.75;
+  will-change: transform;
+  animation: fall linear infinite;
+  user-select: none;
+}
+
 @keyframes fall {
   0% { transform: translateY(-10px) translateX(0); }
   50% { transform: translateY(50vh) translateX(18px); }
@@ -283,7 +271,7 @@ button:disabled {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .snowflake { animation: none; display: none; }
+  .snowflake, .particula-corazon { animation: none; display: none; }
 }
 
 /* Botón flotante de organizador */
@@ -323,13 +311,17 @@ button:disabled {
   text-align: center;
 }
 
+/* Pastilla limpia para el logo del evento */
 .logo-evento {
-  max-height: 75px;
-  max-width: 200px;
+  max-height: 78px;
+  max-width: 210px;
   object-fit: contain;
-  margin: 0 auto 10px auto;
+  margin: 0 auto 12px auto;
   display: block;
-  border-radius: 8px;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .badge {
@@ -345,7 +337,7 @@ button:disabled {
   text-transform: uppercase;
 }
 
-/* Botón acceso a evento activo */
+/* Botones de portada y salas recientes */
 .btn-acceso-destacado {
   background: var(--verde-pino);
   color: var(--dorado-suave);
@@ -353,13 +345,51 @@ button:disabled {
   font-size: 14.5px;
   padding: 13px 16px;
   box-shadow: 0 4px 12px color-mix(in srgb, var(--verde-pino) 25%, transparent);
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .btn-acceso-destacado:hover {
   background: var(--verde-pino-claro);
   filter: none;
   transform: translateY(-2px);
+}
+
+.btn-demo {
+  background: transparent;
+  color: var(--color-primario);
+  border: 1.5px solid var(--color-primario);
+  font-size: 14px;
+  padding: 10px 14px;
+  margin-top: 2px;
+}
+
+.btn-demo:hover {
+  background: color-mix(in srgb, var(--color-primario) 8%, transparent);
+  filter: none;
+}
+
+.salas-recientes {
+  margin-top: 12px;
+  text-align: left;
+  background: color-mix(in srgb, var(--dorado-suave) 35%, #FFFFFF);
+  border: 1px dashed var(--dorado);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.chip-sala {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #FFFFFF;
+  border: 1px solid var(--dorado);
+  border-radius: 20px;
+  padding: 6px 12px;
+  margin: 4px 6px 0 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--verde-pino);
 }
 
 /* Bloque identidad del evento */
@@ -418,7 +448,7 @@ button:disabled {
   line-height: 1.5;
 }
 
-/* Inputs combinados y resultados */
+/* Inputs combinados y cajas de resultado */
 .input-con-boton {
   display: flex;
   gap: 8px;
@@ -488,6 +518,26 @@ button:disabled {
   border-radius: 8px;
 }
 
+.cta-viral {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--dorado);
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
+
+.cta-viral a {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--color-primario);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cta-viral a:hover {
+  text-decoration: underline;
+}
+
 /* Modales y Panel de Organizador */
 .modal-fondo {
   position: fixed;
@@ -515,7 +565,6 @@ button:disabled {
   text-align: center;
 }
 
-/* Isotipo dentro de los modales */
 .isotipo-modal {
   display: block;
   width: 54px;
@@ -556,6 +605,27 @@ button:disabled {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: 6px;
+}
+
+.botones-compartir-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.btn-whatsapp {
+  background: #1D8F4E;
+  color: #FFFFFF;
+  font-size: 13px;
+  padding: 10px 6px;
+  margin-top: 0;
+}
+
+.botones-compartir-3 .btn-secundario {
+  font-size: 13px;
+  padding: 10px 6px;
+  margin-top: 0;
 }
 
 .qr-box {
@@ -612,6 +682,7 @@ button:disabled {
 
 .btn-peligro {
   background: var(--peligro);
+  color: #FFFFFF;
   font-size: 14px;
   margin-top: 14px;
 }
@@ -638,6 +709,24 @@ button:disabled {
   margin-top: 12px;
 }
 
+.lista-exclusiones {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.item-exclusion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #F8FAFC;
+  border: 1px solid var(--borde-suave);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+}
+
 .tabla-admin {
   text-align: left;
   font-size: 13px;
@@ -645,7 +734,7 @@ button:disabled {
   padding: 10px;
   border-radius: 8px;
   border: 1px solid #DDDDDD;
-  max-height: 210px;
+  max-height: 220px;
   overflow-y: auto;
 }
 
@@ -658,8 +747,12 @@ button:disabled {
   gap: 8px;
 }
 
-.fila-admin:last-child {
-  border-bottom: none;
+.fila-admin:last-child { border-bottom: none; }
+
+.acciones-fila {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
 .btn-borrar-mini {
@@ -669,6 +762,16 @@ button:disabled {
   font-size: 12px;
   background: color-mix(in srgb, var(--color-primario) 12%, #FFFFFF);
   color: var(--color-primario);
+  border-radius: 6px;
+}
+
+.btn-editar-mini {
+  width: auto;
+  padding: 4px 8px;
+  margin: 0;
+  font-size: 12px;
+  background: color-mix(in srgb, var(--verde-pino) 12%, #FFFFFF);
+  color: var(--verde-pino);
   border-radius: 6px;
 }
 
@@ -691,7 +794,7 @@ button:disabled {
 
 .btn-refrescar-mini {
   width: auto;
-  padding: 5px 10px;
+  padding: 6px 10px;
   margin: 0;
   font-size: 12px;
   background: var(--verde-pino);
@@ -706,11 +809,8 @@ button:disabled {
   line-height: 1.4;
 }
 
-.fila-pareja:last-child {
-  border-bottom: none;
-}
+.fila-pareja:last-child { border-bottom: none; }
 
-/* Guía corta contextual dentro del panel */
 .guia-organizador {
   margin-top: 10px;
   padding: 10px 12px;
@@ -723,9 +823,7 @@ button:disabled {
   text-align: left;
 }
 
-.guia-organizador b {
-  color: var(--verde-pino);
-}
+.guia-organizador b { color: var(--verde-pino); }
 
 /* Pie de página */
 footer {
@@ -751,9 +849,7 @@ footer {
   opacity: 0.9;
 }
 
-footer p {
-  margin: 0;
-}
+footer p { margin: 0; }
 
 footer a {
   color: var(--dorado-suave);
@@ -767,13 +863,13 @@ footer a:hover {
   border-bottom-style: solid;
 }
 
-/* Aviso flotante (toast) al cambiar de fase */
+/* Toast flotante */
 .toast-aviso {
   position: fixed;
   bottom: 22px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 50;
+  z-index: 60;
   max-width: 92vw;
   width: max-content;
   background: var(--verde-pino);
@@ -806,7 +902,9 @@ footer a:hover {
 
 @media (max-width: 360px) {
   .botones-compartir,
+  .botones-compartir-3,
   .botones-fase {
     grid-template-columns: 1fr;
   }
-}
+  }
+  
