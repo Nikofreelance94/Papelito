@@ -93,6 +93,36 @@ function generarNieve() {
   snow.appendChild(fragment);
 }
 
+
+function aplicarTemaVisual(tema = 'NAVIDAD') {
+  document.body.classList.remove('tema-navidad', 'tema-amor', 'tema-corporativo');
+  const mapa = { NAVIDAD: 'tema-navidad', AMOR_AMISTAD: 'tema-amor', CORPORATIVO: 'tema-corporativo' };
+  document.body.classList.add(mapa[tema] || 'tema-navidad');
+
+  const cont = document.getElementById('snowContainer');
+  cont.innerHTML = '';
+  if (tema === 'CORPORATIVO') return;
+
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 36; i++) {
+    const el = document.createElement('div');
+    if (tema === 'AMOR_AMISTAD') {
+      el.className = 'particula-corazon';
+      el.textContent = i % 2 === 0 ? '❤️' : '✨';
+    } else {
+      el.className = 'snowflake';
+      const s = Math.random() * 6 + 3;
+      el.style.width = `${s}px`;
+      el.style.height = `${s}px`;
+    }
+    el.style.left = `${Math.random() * 100}vw`;
+    el.style.animationDuration = `${Math.random() * 7 + 5}s`;
+    el.style.animationDelay = `${Math.random() * 5}s`;
+    frag.appendChild(el);
+  }
+  cont.appendChild(frag);
+}
+
 // ==========================================
 // 3. SUBIDA DE LOGO Y EXTRACCIÓN DE COLOR
 // ==========================================
@@ -100,25 +130,42 @@ function aplicarColorEnVivo(hexColor) {
   document.documentElement.style.setProperty('--color-primario', hexColor);
 }
 
-function procesarLogo(event) {
-  const file = event.target.files[0];
-  if (!file) return;
+function limpiarFondoCanvas(ctx, width, height, tolerancia = 35) {
+  const imgData = ctx.getImageData(0, 0, width, height);
+  const d = imgData.data;
 
-  const reader = new FileReader();
-  reader.onload = function (e) {
-    const img = new Image();
-    img.onload = function () {
-      const maxDim = 260;
-      let width = img.width;
-      let height = img.height;
+  // Color de referencia tomado de la esquina superior izquierda
+  const r0 = d[0], g0 = d[1], b0 = d[2], a0 = d[3];
+  if (a0 < 20) return; // Ya tiene fondo transparente
 
-      if (width > height && width > maxDim) {
-        height = Math.round((height * maxDim) / width);
-        width = maxDim;
-      } else if (height > maxDim) {
-        width = Math.round((width * maxDim) / height);
-        height = maxDim;
-      }
+  const visitado = new Uint8Array(width * height);
+  const cola = [0, width - 1, (height - 1) * width, width * height - 1];
+
+  const esSimilar = (idx) => {
+    const p = idx * 4;
+    return Math.abs(d[p] - r0) <= tolerancia &&
+           Math.abs(d[p + 1] - g0) <= tolerancia &&
+           Math.abs(d[p + 2] - b0) <= tolerancia;
+  };
+
+  while (cola.length > 0) {
+    const idx = cola.pop();
+    if (visitado[idx]) continue;
+    visitado[idx] = 1;
+    if (!esSimilar(idx)) continue;
+
+    d[idx * 4 + 3] = 0; // Hacer transparente
+
+    const x = idx % width;
+    const y = Math.floor(idx / width);
+    if (x > 0) cola.push(idx - 1);
+    if (x < width - 1) cola.push(idx + 1);
+    if (y > 0) cola.push(idx - width);
+    if (y < height - 1) cola.push(idx + width);
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+}
 
       const canvas = document.createElement('canvas');
       canvas.width = width;
@@ -563,6 +610,78 @@ function mostrarOpcionesConsulta() {
   caja.classList.remove('oculto');
 }
 
+let ultimoPapelitoRevelado = null; // Guárdalo al recibir respuesta de revelar_papelito
+
+function descargarTarjetaPapelito() {
+  if (!ultimoPapelitoRevelado) return;
+  const c = document.createElement('canvas');
+  c.width = 900;
+  c.height = 1120;
+  const ctx = c.getContext('2d');
+
+  // Fondo según tema y color primario
+  const grad = ctx.createLinearGradient(0, 0, 0, c.height);
+  grad.addColorStop(0, salaActual.color_primario || '#B22222');
+  grad.addColorStop(1, '#0F3D2E');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  // Tarjeta crema central con borde dorado
+  ctx.fillStyle = '#FFFDF7';
+  ctx.strokeStyle = '#D4AF37';
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.roundRect(60, 70, 780, 960, 36);
+  ctx.fill();
+  ctx.stroke();
+
+  // Encabezado
+  ctx.fillStyle = '#0F3D2E';
+  ctx.font = 'bold 28px Nunito, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(salaActual.nombre_evento.toUpperCase(), 450, 155);
+
+  ctx.fillStyle = '#666';
+  ctx.font = '600 22px Nunito, sans-serif';
+  ctx.fillText('🕵️ TU AMIGO SECRETO ES:', 450, 230);
+
+  // Nombre Clave destacado
+  ctx.fillStyle = salaActual.color_primario || '#B22222';
+  ctx.font = 'bold 54px Georgia, serif';
+  ctx.fillText(ultimoPapelitoRevelado.nombre_clave, 450, 315);
+
+  // Caja de 3 opciones
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#0F3D2E';
+  ctx.font = 'bold 26px Nunito, sans-serif';
+  ctx.fillText('🎁 Sus 3 opciones de regalo:', 120, 420);
+
+  const ops = [ultimoPapelitoRevelado.opcion_1, ultimoPapelitoRevelado.opcion_2, ultimoPapelitoRevelado.opcion_3];
+  ctx.fillStyle = '#2B2B2B';
+  ctx.font = '26px Nunito, sans-serif';
+  ops.forEach((op, idx) => {
+    ctx.fillText(`${idx + 1}. ${op.slice(0, 44)}`, 125, 490 + idx * 80);
+  });
+
+  if (salaActual.monto_regalo) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0F3D2E';
+    ctx.font = 'bold 24px Nunito, sans-serif';
+    ctx.fillText(`💰 Monto sugerido: ${salaActual.monto_regalo}`, 450, 820);
+  }
+
+  // Firma sutil
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#888';
+  ctx.font = '20px Nunito, sans-serif';
+  ctx.fillText('Creado gratis con Papelito • Desarrollado por Niko Freelance', 450, 965);
+
+  const link = document.createElement('a');
+  link.download = `Papelito-${ultimoPapelitoRevelado.nombre_clave.replace(/\s+/g, '-')}.png`;
+  link.href = c.toDataURL('image/png');
+  link.click();
+  mostrarToast('🖼️ ¡Tarjeta descargada en tu dispositivo!');
+}
 // ==========================================
 // 9. PANEL DEL ORGANIZADOR Y QR
 // ==========================================
@@ -864,4 +983,41 @@ async function reiniciarSorteoAdmin() {
   renderizarVistaFaseActual();
   renderizarResumenAdmin();
   alert('🔄 Sorteo reiniciado correctamente.');
+}
+
+async function compartirWhatsApp() {
+  const url = document.getElementById('urlCompartir').value;
+  const montoTxt = salaActual.monto_regalo ? `\n💰 Monto sugerido: ${salaActual.monto_regalo}` : '';
+  const texto = `🎄 ¡Te invito a *${salaActual.nombre_evento}* en Papelito!${montoTxt}\n\nEntra aquí (sin descargas ni registro):\n${url}`;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: salaActual.nombre_evento, text: texto, url });
+      return;
+    } catch { /* Si cancela, abre WhatsApp directo */ }
+  }
+  window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+}
+
+function descargarRespaldoCSV() {
+  const filas = [['Participante', 'Su Nombre Clave', 'Estado', 'Le regala a', 'Clave asignada']];
+  participantesSala.forEach((p) => {
+    const dest = participantesSala.find((x) => x.id === p.le_toca_a_id);
+    filas.push([
+      p.nombre_real,
+      p.nombre_clave,
+      p.ya_saco ? 'Ya saco' : 'Pendiente',
+      dest ? dest.nombre_real : '',
+      dest ? dest.nombre_clave : ''
+    ]);
+  });
+
+  // \uFEFF asegura que Excel lea tildes y eñes correctamente
+  const csv = '\uFEFF' + filas.map((f) => f.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Control-Entrega-${salaActual.id}.csv`;
+  a.click();
+  mostrarToast('⬇️ Respaldo CSV descargado para usar sin internet.');
 }
