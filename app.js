@@ -22,10 +22,18 @@ const NOMBRES_CLAVE_50 = [
 ];
 
 let salaActual = null;
-let participantesSala = [];
+let participantesPublicos = [];
+let clavesUsadasPublicas = [];
+let participantesAdmin = [];
 let logoBase64Temporal = null;
+let logoEditBase64 = null;
+let ultimoPapelitoRevelado = null;
+let esModoDemo = false;
+let toastTimer = null;
 
-// Utilidad para evitar inyección HTML con comillas o caracteres especiales
+// ==========================================
+// 2. UTILIDADES: ESCAPE, TOAST Y CONFIRMACIÓN
+// ==========================================
 function escapeHTML(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')
@@ -35,11 +43,43 @@ function escapeHTML(str) {
     .replace(/'/g, '&#39;');
 }
 
+function mostrarToast(mensaje, duracion = 4200) {
+  const toast = document.getElementById('toastAviso');
+  if (!toast) return;
+  toast.textContent = mensaje;
+  toast.classList.remove('oculto');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.add('oculto'), duracion);
+}
+
+function mostrarConfirmacion(titulo, mensaje) {
+  return new Promise((resolve) => {
+    const modal = document.getElementById('modalConfirm');
+    document.getElementById('confirmTitulo').innerText = titulo;
+    document.getElementById('confirmMensaje').innerText = mensaje;
+    modal.classList.remove('oculto');
+
+    const cerrar = (valor) => {
+      modal.classList.add('oculto');
+      resolve(valor);
+    };
+
+    document.getElementById('btnConfirmAceptar').onclick = () => cerrar(true);
+    document.getElementById('btnConfirmCancelar').onclick = () => cerrar(false);
+  });
+}
+
+function cerrarSiEsFondo(event, modalId) {
+  if (event.target.id === modalId) {
+    document.getElementById(modalId).classList.add('oculto');
+  }
+}
+
 // ==========================================
-// 2. INICIO, EVENTOS DE TECLADO Y NIEVE
+// 3. INICIO, TEMAS Y SALAS RECIENTES
 // ==========================================
 window.addEventListener('DOMContentLoaded', async () => {
-  generarNieve();
+  aplicarTemaVisual('NAVIDAD');
   configurarAtajosTeclado();
 
   const params = new URLSearchParams(window.location.search);
@@ -47,6 +87,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   if (!salaId) {
     document.getElementById('vistaCrearSala').classList.remove('oculto');
+    mostrarSalasRecientes();
   } else {
     await cargarSala(salaId, params.get('panel') === '1');
   }
@@ -63,43 +104,22 @@ function configurarAtajosTeclado() {
     if (e.key === 'Escape') {
       cerrarModalAdmin();
       cerrarModalAccesoInicio();
+      cerrarModalEditarParticipante();
     }
   });
 }
 
-function cerrarSiEsFondo(event, modalId) {
-  if (event.target.id === modalId) {
-    document.getElementById(modalId).classList.add('oculto');
-  }
-}
-
-function generarNieve() {
-  const snow = document.getElementById('snowContainer');
-  if (!snow) return;
-  const fragment = document.createDocumentFragment();
-
-  for (let i = 0; i < 40; i++) {
-    const flake = document.createElement('div');
-    flake.className = 'snowflake';
-    const size = Math.random() * 6 + 3;
-    flake.style.width = `${size}px`;
-    flake.style.height = `${size}px`;
-    flake.style.left = `${Math.random() * 100}vw`;
-    flake.style.animationDuration = `${Math.random() * 7 + 5}s`;
-    flake.style.animationDelay = `${Math.random() * 5}s`;
-    flake.style.opacity = (Math.random() * 0.7 + 0.3).toFixed(2);
-    fragment.appendChild(flake);
-  }
-  snow.appendChild(fragment);
-}
-
-
 function aplicarTemaVisual(tema = 'NAVIDAD') {
   document.body.classList.remove('tema-navidad', 'tema-amor', 'tema-corporativo');
-  const mapa = { NAVIDAD: 'tema-navidad', AMOR_AMISTAD: 'tema-amor', CORPORATIVO: 'tema-corporativo' };
+  const mapa = {
+    NAVIDAD: 'tema-navidad',
+    AMOR_AMISTAD: 'tema-amor',
+    CORPORATIVO: 'tema-corporativo'
+  };
   document.body.classList.add(mapa[tema] || 'tema-navidad');
 
   const cont = document.getElementById('snowContainer');
+  if (!cont) return;
   cont.innerHTML = '';
   if (tema === 'CORPORATIVO') return;
 
@@ -123,20 +143,44 @@ function aplicarTemaVisual(tema = 'NAVIDAD') {
   cont.appendChild(frag);
 }
 
-// ==========================================
-// 3. SUBIDA DE LOGO Y EXTRACCIÓN DE COLOR
-// ==========================================
 function aplicarColorEnVivo(hexColor) {
   document.documentElement.style.setProperty('--color-primario', hexColor);
 }
 
+function guardarSalaReciente(id, nombre) {
+  try {
+    const lista = JSON.parse(localStorage.getItem('papelito_salas_recientes') || '[]')
+      .filter((s) => s.id !== id);
+    lista.unshift({ id, nombre, fecha: Date.now() });
+    localStorage.setItem('papelito_salas_recientes', JSON.stringify(lista.slice(0, 6)));
+  } catch { /* Ignorar si localStorage está bloqueado */ }
+}
+
+function mostrarSalasRecientes() {
+  const box = document.getElementById('boxSalasRecientes');
+  if (!box) return;
+  let lista = [];
+  try {
+    lista = JSON.parse(localStorage.getItem('papelito_salas_recientes') || '[]');
+  } catch { return; }
+
+  if (lista.length === 0) return;
+  box.innerHTML = `<div class="bloque-label">🕒 Tus salas recientes:</div>` +
+    lista.map((s) =>
+      `<button type="button" class="chip-sala" onclick="window.location.href='?sala=${encodeURIComponent(s.id)}'">🎄 ${escapeHTML(s.nombre)}</button>`
+    ).join('');
+  box.classList.remove('oculto');
+}
+
+// ==========================================
+// 4. SUBIDA DE LOGO, LIMPIEZA DE FONDO Y COLOR
+// ==========================================
 function limpiarFondoCanvas(ctx, width, height, tolerancia = 35) {
   const imgData = ctx.getImageData(0, 0, width, height);
   const d = imgData.data;
 
-  // Color de referencia tomado de la esquina superior izquierda
   const r0 = d[0], g0 = d[1], b0 = d[2], a0 = d[3];
-  if (a0 < 20) return; // Ya tiene fondo transparente
+  if (a0 < 20) return;
 
   const visitado = new Uint8Array(width * height);
   const cola = [0, width - 1, (height - 1) * width, width * height - 1];
@@ -154,7 +198,7 @@ function limpiarFondoCanvas(ctx, width, height, tolerancia = 35) {
     visitado[idx] = 1;
     if (!esSimilar(idx)) continue;
 
-    d[idx * 4 + 3] = 0; // Hacer transparente
+    d[idx * 4 + 3] = 0;
 
     const x = idx % width;
     const y = Math.floor(idx / width);
@@ -165,29 +209,6 @@ function limpiarFondoCanvas(ctx, width, height, tolerancia = 35) {
   }
 
   ctx.putImageData(imgData, 0, 0);
-}
-
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, width, height);
-
-      logoBase64Temporal = canvas.toDataURL('image/webp', 0.82);
-
-      document.getElementById('previewLogoImg').src = logoBase64Temporal;
-      document.getElementById('previewLogoBox').classList.remove('oculto');
-
-      const colorDetectado = extraerColorDominante(ctx, width, height);
-      if (colorDetectado) {
-        document.getElementById('newColor').value = colorDetectado;
-        aplicarColorEnVivo(colorDetectado);
-        document.getElementById('msgColorExtraido').innerText = `🎨 Color detectado del logo: ${colorDetectado}`;
-      }
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
 }
 
 function extraerColorDominante(ctx, width, height) {
@@ -219,8 +240,91 @@ function extraerColorDominante(ctx, width, height) {
   return `#${toHex(colorGanador[0])}${toHex(colorGanador[1])}${toHex(colorGanador[2])}`;
 }
 
+function procesarLogo(event, esEdicion = false) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const img = new Image();
+    img.onload = function () {
+      const maxDim = 260;
+      let width = img.width;
+      let height = img.height;
+
+      if (width > height && width > maxDim) {
+        height = Math.round((height * maxDim) / width);
+        width = maxDim;
+      } else if (height > maxDim) {
+        width = Math.round((width * maxDim) / height);
+        height = maxDim;
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+
+      const chkId = esEdicion ? 'chkLimpiarFondoEdit' : 'chkLimpiarFondo';
+      if (document.getElementById(chkId)?.checked) {
+        limpiarFondoCanvas(ctx, width, height);
+      }
+
+      const dataUrl = canvas.toDataURL('image/webp', 0.85);
+      const colorDetectado = extraerColorDominante(ctx, width, height);
+
+      if (esEdicion) {
+        logoEditBase64 = dataUrl;
+        if (colorDetectado) document.getElementById('editColor').value = colorDetectado;
+        mostrarToast('🖼️ Nuevo logo cargado. Pulsa "Guardar cambios" para aplicarlo.');
+      } else {
+        logoBase64Temporal = dataUrl;
+        document.getElementById('previewLogoImg').src = dataUrl;
+        document.getElementById('previewLogoBox').classList.remove('oculto');
+        if (colorDetectado) {
+          document.getElementById('newColor').value = colorDetectado;
+          aplicarColorEnVivo(colorDetectado);
+          document.getElementById('msgColorExtraido').innerText = `🎨 Color detectado del logo: ${colorDetectado}`;
+        }
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
 // ==========================================
-// 4. ACCESO DE ORGANIZADOR DESDE INICIO
+// 5. MODO DEMO INTERACTIVO
+// ==========================================
+function iniciarModoDemo() {
+  esModoDemo = true;
+  salaActual = {
+    id: 'demo-papelito',
+    nombre_evento: 'Intercambio Demo Oficina',
+    modo: 'INDIVIDUAL',
+    modo_claves: 'JUGADORES',
+    tema: 'NAVIDAD',
+    color_primario: '#B22222',
+    monto_regalo: '$50.000 COP',
+    reglas: 'Entrega el viernes a las 4 PM. ¡Mantén el secreto!',
+    fase: 'SORTEO',
+    total_participantes: 3
+  };
+  participantesPublicos = [
+    { id: 'demo-1', nombre_real: 'Camila Gómez', ya_saco: false },
+    { id: 'demo-2', nombre_real: 'Andrés Ruiz', ya_saco: false },
+    { id: 'demo-3', nombre_real: 'Laura Torres', ya_saco: false }
+  ];
+
+  document.getElementById('vistaCrearSala').classList.add('oculto');
+  aplicarEncabezadoSala(salaActual);
+  renderizarVistaFaseActual();
+  mostrarToast('👀 Modo Demo activo: elige un nombre, saca tu papelito y prueba la tarjeta PNG.');
+}
+
+// ==========================================
+// 6. ACCESO ORGANIZADOR DESDE PORTADA
 // ==========================================
 function abrirModalAccesoInicio() {
   document.getElementById('modalAccesoInicio').classList.remove('oculto');
@@ -235,46 +339,44 @@ async function ingresarComoOrganizadorInicio() {
   const salaId = document.getElementById('loginSalaId').value.trim().toLowerCase();
   const pass = document.getElementById('loginSalaPass').value.trim();
 
-  if (!salaId || !pass) return alert('Ingresa el código de tu sala y tu contraseña.');
+  if (!salaId || !pass) return mostrarToast('⚠️ Ingresa el código de tu sala y tu contraseña.');
 
   const btn = document.getElementById('btnEntrarSalaInicio');
   btn.disabled = true;
   btn.innerText = 'Verificando...';
 
-  const { data: sala, error } = await db
-    .from('salas')
-    .select('id, password_admin')
-    .eq('id', salaId)
-    .single();
+  const { data, error } = await db.rpc('obtener_panel_admin', {
+    p_sala_id: salaId,
+    p_password: pass
+  });
 
   btn.disabled = false;
   btn.innerText = 'Entrar al Panel';
 
-  if (error || !sala) {
-    return alert('No se encontró ninguna sala con ese código. Verifica que esté bien escrito.');
-  }
-  if (sala.password_admin !== pass) {
-    return alert('Contraseña incorrecta.');
+  if (error || data?.error) {
+    return mostrarToast(`⚠️ ${data?.error || 'Error de conexión al verificar la sala.'}`);
   }
 
-  sessionStorage.setItem(`admin_auth_${sala.id}`, pass);
-  window.location.href = `?sala=${encodeURIComponent(sala.id)}&panel=1`;
+  guardarSalaReciente(data.sala.id, data.sala.nombre_evento);
+  sessionStorage.setItem(`admin_auth_${data.sala.id}`, pass);
+  window.location.href = `?sala=${encodeURIComponent(data.sala.id)}&panel=1`;
 }
 
 // ==========================================
-// 5. CREAR Y CARGAR SALA
+// 7. CREAR Y CARGAR SALA (VÍA RPC)
 // ==========================================
 async function crearSala() {
   const nombre = document.getElementById('newNombre').value.trim();
   const modo = document.getElementById('newModo').value;
   const modoClaves = document.getElementById('newModoClaves').value;
+  const tema = document.getElementById('newTema').value;
   const monto = document.getElementById('newMonto').value.trim();
   const reglas = document.getElementById('newReglas').value.trim();
   const color = document.getElementById('newColor').value;
   const pass = document.getElementById('newPass').value.trim();
 
   if (!nombre || !pass) {
-    return alert('Completa el nombre del evento y la contraseña de organizador.');
+    return mostrarToast('⚠️ Completa el nombre del evento y la contraseña de organizador.');
   }
 
   const baseSlug = nombre
@@ -289,86 +391,97 @@ async function crearSala() {
   btn.disabled = true;
   btn.innerText = 'Creando sala...';
 
-  const { error } = await db.from('salas').insert([{
-    id: slug,
-    nombre_evento: nombre,
-    modo,
-    modo_claves: modoClaves,
-    monto_regalo: monto || null,
-    reglas: reglas || null,
-    logo_url: logoBase64Temporal || null,
-    color_primario: color,
-    fase: 'REGISTRO',
-    password_admin: pass
-  }]);
+  const { data, error } = await db.rpc('crear_sala', {
+    p_id: slug,
+    p_nombre_evento: nombre,
+    p_modo: modo,
+    p_modo_claves: modoClaves,
+    p_tema: tema,
+    p_monto_regalo: monto || null,
+    p_reglas: reglas || null,
+    p_logo_url: logoBase64Temporal || null,
+    p_color_primario: color,
+    p_password_admin: pass
+  });
 
-  if (error) {
-    alert(`Error al crear la sala: ${error.message}`);
+  if (error || data?.error) {
+    mostrarToast(`⚠️ Error al crear la sala: ${data?.error || error.message}`);
     btn.disabled = false;
     btn.innerText = '🚀 Crear Sala en Papelito';
     return;
   }
 
+  guardarSalaReciente(slug, nombre);
   sessionStorage.setItem(`admin_auth_${slug}`, pass);
   window.location.href = `?sala=${encodeURIComponent(slug)}&panel=1`;
 }
 
-async function cargarSala(salaId, abrirPanelAuto) {
-  const { data: sala, error } = await db.from('salas').select('*').eq('id', salaId).single();
-
-  if (error || !sala) {
-    alert('Sala no encontrada. Serás redirigido al inicio.');
-    window.location.href = window.location.pathname;
-    return;
-  }
-
-  salaActual = sala;
+function aplicarEncabezadoSala(sala) {
+  aplicarTemaVisual(sala.tema || 'NAVIDAD');
   aplicarColorEnVivo(sala.color_primario || '#B22222');
   document.title = `${sala.nombre_evento} | Papelito`;
   document.getElementById('tituloEvento').innerText = sala.nombre_evento;
   document.getElementById('headerSala').classList.remove('oculto');
-  document.getElementById('btnAbrirAdmin').classList.remove('oculto');
 
+  const img = document.getElementById('logoEvento');
   if (sala.logo_url) {
-    const img = document.getElementById('logoEvento');
     img.src = sala.logo_url;
     img.classList.remove('oculto');
+  } else {
+    img.classList.add('oculto');
   }
 
+  const boxReglas = document.getElementById('infoReglasBox');
+  const m = document.getElementById('mostrarMonto');
+  const r = document.getElementById('mostrarReglas');
+
   if (sala.monto_regalo || sala.reglas) {
-    document.getElementById('infoReglasBox').classList.remove('oculto');
+    boxReglas.classList.remove('oculto');
     if (sala.monto_regalo) {
-      const m = document.getElementById('mostrarMonto');
       m.querySelector('span').innerText = sala.monto_regalo;
       m.classList.remove('oculto');
+    } else {
+      m.classList.add('oculto');
     }
     if (sala.reglas) {
-      const r = document.getElementById('mostrarReglas');
       r.querySelector('span').innerText = sala.reglas;
       r.classList.remove('oculto');
+    } else {
+      r.classList.add('oculto');
     }
+  } else {
+    boxReglas.classList.add('oculto');
   }
 
   const esFamiliar = sala.modo === 'FAMILIAR';
   document.getElementById('lblNombreReal').innerText = esFamiliar
     ? '🏠 Nombre del Núcleo Familiar *'
     : '👤 Tu Nombre Completo *';
-  document.getElementById('regNombre').placeholder = esFamiliar
-    ? 'Ej: Familia Forero'
-    : 'Ej: María Gómez';
-  document.getElementById('manNombre').placeholder = esFamiliar
-    ? 'Nombre de la Familia *'
-    : 'Nombre del Participante *';
+  document.getElementById('regNombre').placeholder = esFamiliar ? 'Ej: Familia Forero' : 'Ej: María Gómez';
+  document.getElementById('manNombre').placeholder = esFamiliar ? 'Nombre de la Familia *' : 'Nombre del Participante *';
 
-  if (sala.modo_claves === 'SOLO_ORGANIZADOR') {
-    document.getElementById('grupoClaveRegistro').classList.add('oculto');
+  document.getElementById('grupoClaveRegistro').classList.toggle('oculto', sala.modo_claves === 'SOLO_ORGANIZADOR');
+}
+
+async function cargarSala(salaId, abrirPanelAuto = false) {
+  const { data, error } = await db.rpc('obtener_sala_publica', { p_sala_id: salaId });
+
+  if (error || data?.error || !data?.sala) {
+    mostrarToast('⚠️ Sala no encontrada. Redirigiendo al inicio...');
+    setTimeout(() => { window.location.href = window.location.pathname; }, 1600);
+    return;
   }
 
-  await recargarParticipantes();
+  salaActual = data.sala;
+  participantesPublicos = data.participantes || [];
+  clavesUsadasPublicas = data.claves_usadas || [];
+
+  document.getElementById('btnAbrirAdmin').classList.remove('oculto');
+  aplicarEncabezadoSala(salaActual);
   renderizarVistaFaseActual();
 
-  if (abrirPanelAuto && estaAutenticadoAdmin()) {
-    history.replaceState(null, '', `?sala=${encodeURIComponent(sala.id)}`);
+  if (abrirPanelAuto && sessionStorage.getItem(`admin_auth_${salaActual.id}`)) {
+    history.replaceState(null, '', `?sala=${encodeURIComponent(salaActual.id)}`);
     abrirModalAdmin();
   }
 }
@@ -393,25 +506,15 @@ function renderizarVistaFaseActual() {
   }
 }
 
-async function recargarParticipantes() {
-  const { data: parts, error } = await db
-    .from('participantes')
-    .select('*')
-    .eq('sala_id', salaActual.id)
-    .order('created_at', { ascending: true });
-
-  if (error) {
-    console.error('Error al cargar participantes:', error);
-    return;
-  }
-  participantesSala = parts || [];
-}
-
 // ==========================================
-// 6. FASE 1: REGISTRO
+// 8. FASE 1: REGISTRO
 // ==========================================
 function obtenerNombreClaveDisponible() {
-  const usados = new Set(participantesSala.map((p) => p.nombre_clave.toLowerCase()));
+  const listaUsadas = participantesAdmin.length > 0
+    ? participantesAdmin.map((p) => p.nombre_clave.toLowerCase())
+    : clavesUsadasPublicas.map((c) => String(c).toLowerCase());
+
+  const usados = new Set(listaUsadas);
   const disponibles = NOMBRES_CLAVE_50.filter((n) => !usados.has(n.toLowerCase()));
   if (disponibles.length > 0) {
     return disponibles[Math.floor(Math.random() * disponibles.length)];
@@ -438,47 +541,47 @@ async function registrarParticipante() {
   const op3 = document.getElementById('regOp3').value.trim();
 
   if (!nombre || !clave || !op1 || !op2 || !op3) {
-    return alert('Todos los campos y las 3 opciones de regalo son obligatorios.');
+    return mostrarToast('⚠️ Todos los campos y las 3 opciones de regalo son obligatorios.');
   }
 
   const btn = document.getElementById('btnRegistrar');
   btn.disabled = true;
   btn.innerText = 'Guardando... 🛷';
 
-  const { error } = await db.from('participantes').insert([{
-    sala_id: salaActual.id,
-    nombre_real: nombre,
-    nombre_clave: clave,
-    opcion_1: op1,
-    opcion_2: op2,
-    opcion_3: op3
-  }]);
+  const { data, error } = await db.rpc('registrar_participante', {
+    p_sala_id: salaActual.id,
+    p_nombre_real: nombre,
+    p_nombre_clave: clave,
+    p_op1: op1,
+    p_op2: op2,
+    p_op3: op3
+  });
 
-  if (error) {
-    alert('Ese nombre o nombre clave ya está registrado en esta sala. Intenta con otro.');
+  if (error || data?.error) {
+    mostrarToast(`⚠️ ${data?.error || 'Error al registrar. Intenta de nuevo.'}`);
     btn.disabled = false;
     btn.innerText = '✨ Completar Registro ✨';
     return;
   }
 
-  await recargarParticipantes();
   document.getElementById('formRegistro').classList.add('oculto');
   document.getElementById('exitoRegistro').classList.remove('oculto');
+  mostrarToast('🎉 ¡Te registraste correctamente!');
 }
 
 // ==========================================
-// 7. FASE 2: SORTEO (CON PREVENCIÓN DE BLOQUEO)
+// 9. FASE 2: SORTEO + TARJETA PNG
 // ==========================================
 function prepararVistaSorteo() {
   const select = document.getElementById('selectParticipante');
   const btn = document.getElementById('btnSacar');
-  const pendientes = participantesSala.filter((p) => !p.ya_saco);
+  const pendientes = participantesPublicos.filter((p) => !p.ya_saco);
 
   document.getElementById('formSorteo').classList.remove('oculto');
   document.getElementById('resultadoSorteo').classList.add('oculto');
   btn.innerText = '🎁 Sacar mi Papelito 🎁';
 
-  if (participantesSala.length < 2) {
+  if (participantesPublicos.length < 2) {
     select.innerHTML = '<option value="">Se necesitan al menos 2 inscritos para sortear</option>';
     btn.disabled = true;
     return;
@@ -502,90 +605,133 @@ function prepararVistaSorteo() {
 
 async function sacarPapelito() {
   const miId = document.getElementById('selectParticipante').value;
-  if (!miId) return alert('Selecciona tu nombre primero.');
+  if (!miId) return mostrarToast('⚠️ Selecciona tu nombre primero.');
+
+  if (esModoDemo) {
+    ultimoPapelitoRevelado = {
+      nombre_clave: 'Natilla Cósmica',
+      opcion_1: 'Café colombiano de origen',
+      opcion_2: 'Libreta de puntos minimalista',
+      opcion_3: 'Termo térmico en acero'
+    };
+    mostrarResultadoSorteo(ultimoPapelitoRevelado);
+    return;
+  }
 
   const btn = document.getElementById('btnSacar');
   btn.disabled = true;
-  btn.innerText = 'Mezclando papelitos... 🎲';
+  btn.innerText = 'Abriendo papelito... 🎲';
 
-  const { data: actualizados, error: errFetch } = await db
-    .from('participantes')
-    .select('*')
-    .eq('sala_id', salaActual.id);
+  const { data, error } = await db.rpc('revelar_papelito', {
+    p_sala_id: salaActual.id,
+    p_participante_id: miId
+  });
 
-  if (errFetch || !actualizados) {
-    alert('Error de conexión. Intenta nuevamente.');
+  if (error || data?.error) {
+    mostrarToast(`⚠️ ${data?.error || 'Error al abrir el papelito.'}`);
     btn.disabled = false;
     btn.innerText = '🎁 Sacar mi Papelito 🎁';
+    await cargarSala(salaActual.id, false);
     return;
   }
 
-  const yo = actualizados.find((p) => p.id === miId);
-  if (!yo || yo.ya_saco) {
-    alert('¡Ya habías sacado tu papelito anteriormente!');
-    await recargarParticipantes();
-    prepararVistaSorteo();
-    return;
-  }
+  ultimoPapelitoRevelado = data;
+  mostrarResultadoSorteo(data);
+}
 
-  const yaAsignadosIds = new Set(actualizados.filter((p) => p.le_toca_a_id).map((p) => p.le_toca_a_id));
-  const disponibles = actualizados.filter((p) => p.id !== miId && !yaAsignadosIds.has(p.id));
-
-  if (disponibles.length === 0) {
-    alert('Hubo un bloqueo en el último papelito. Pide al organizador reiniciar el sorteo.');
-    btn.disabled = false;
-    btn.innerText = '🎁 Sacar mi Papelito 🎁';
-    return;
-  }
-
-  // Prevención de bloqueo cuando quedan exactamente 2 personas por sacar papelito
-  let elegido = null;
-  const sinSacar = actualizados.filter((p) => !p.ya_saco);
-  if (sinSacar.length === 2) {
-    const otroPendiente = sinSacar.find((p) => p.id !== miId);
-    if (otroPendiente && disponibles.some((d) => d.id === otroPendiente.id)) {
-      elegido = otroPendiente;
-    }
-  }
-
-  if (!elegido) {
-    elegido = disponibles[Math.floor(Math.random() * disponibles.length)];
-  }
-
-  const { error } = await db
-    .from('participantes')
-    .update({ le_toca_a_id: elegido.id, ya_saco: true })
-    .eq('id', miId);
-
-  if (error) {
-    alert('Error al guardar el sorteo. Intenta de nuevo.');
-    btn.disabled = false;
-    btn.innerText = '🎁 Sacar mi Papelito 🎁';
-    return;
-  }
-
-  await recargarParticipantes();
+function mostrarResultadoSorteo(res) {
   document.getElementById('formSorteo').classList.add('oculto');
   document.getElementById('resultadoSorteo').classList.remove('oculto');
-  document.getElementById('sorteoNombreClave').innerText = elegido.nombre_clave;
+  document.getElementById('sorteoNombreClave').innerText = res.nombre_clave;
   document.getElementById('sorteoListaOpciones').innerHTML = `
-    <li>${escapeHTML(elegido.opcion_1)}</li>
-    <li>${escapeHTML(elegido.opcion_2)}</li>
-    <li>${escapeHTML(elegido.opcion_3)}</li>
+    <li>${escapeHTML(res.opcion_1)}</li>
+    <li>${escapeHTML(res.opcion_2)}</li>
+    <li>${escapeHTML(res.opcion_3)}</li>
   `;
 }
 
+function descargarTarjetaPapelito() {
+  if (!ultimoPapelitoRevelado) return mostrarToast('⚠️ Primero saca tu papelito.');
+
+  const c = document.createElement('canvas');
+  c.width = 900;
+  c.height = 1120;
+  const ctx = c.getContext('2d');
+
+  const styles = getComputedStyle(document.body);
+  const fondo2 = styles.getPropertyValue('--fondo-2').trim() || '#0F3D2E';
+  const dorado = styles.getPropertyValue('--dorado').trim() || '#D4AF37';
+  const primario = salaActual.color_primario || '#B22222';
+
+  const grad = ctx.createLinearGradient(0, 0, 0, c.height);
+  grad.addColorStop(0, primario);
+  grad.addColorStop(1, fondo2);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  ctx.fillStyle = '#FFFDF7';
+  ctx.strokeStyle = dorado;
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.roundRect(60, 70, 780, 960, 36);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = fondo2;
+  ctx.font = 'bold 28px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(salaActual.nombre_evento.toUpperCase().slice(0, 34), 450, 155);
+
+  ctx.fillStyle = '#666666';
+  ctx.font = '600 22px Inter, sans-serif';
+  ctx.fillText('🕵️ TU AMIGO SECRETO ES:', 450, 235);
+
+  ctx.fillStyle = primario;
+  ctx.font = 'bold 52px Georgia, serif';
+  ctx.fillText(ultimoPapelitoRevelado.nombre_clave, 450, 320);
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = fondo2;
+  ctx.font = 'bold 26px Inter, sans-serif';
+  ctx.fillText('🎁 Sus 3 opciones de regalo:', 120, 425);
+
+  const ops = [ultimoPapelitoRevelado.opcion_1, ultimoPapelitoRevelado.opcion_2, ultimoPapelitoRevelado.opcion_3];
+  ctx.fillStyle = '#2B2B2B';
+  ctx.font = '26px Inter, sans-serif';
+  ops.forEach((op, idx) => {
+    const texto = String(op || '');
+    const corto = texto.length > 44 ? `${texto.slice(0, 42)}…` : texto;
+    ctx.fillText(`${idx + 1}. ${corto}`, 125, 495 + idx * 80);
+  });
+
+  if (salaActual.monto_regalo) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = fondo2;
+    ctx.font = 'bold 24px Inter, sans-serif';
+    ctx.fillText(`💰 Monto sugerido: ${salaActual.monto_regalo}`, 450, 825);
+  }
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#888888';
+  ctx.font = '20px Inter, sans-serif';
+  ctx.fillText('Creado gratis con Papelito • Desarrollado por Niko Freelance', 450, 965);
+
+  const link = document.createElement('a');
+  link.download = `Papelito-${ultimoPapelitoRevelado.nombre_clave.replace(/\s+/g, '-')}.png`;
+  link.href = c.toDataURL('image/png');
+  link.click();
+  mostrarToast('🖼️ ¡Tarjeta PNG descargada en tu dispositivo!');
+}
+
 // ==========================================
-// 8. FASE 3: CONSULTA
+// 10. FASE 3: CONSULTA
 // ==========================================
 function prepararVistaConsulta() {
   const select = document.getElementById('selectConsulta');
-  const ordenados = [...participantesSala].sort((a, b) => a.nombre_clave.localeCompare(b.nombre_clave));
-
   document.getElementById('resultadoConsulta').classList.add('oculto');
   select.innerHTML = '<option value="">-- Elige un Nombre Clave --</option>';
 
-  ordenados.forEach((p) => {
+  participantesPublicos.forEach((p) => {
     const opt = document.createElement('option');
     opt.value = p.id;
     opt.textContent = `🕵️ ${p.nombre_clave}`;
@@ -598,7 +744,7 @@ function mostrarOpcionesConsulta() {
   const caja = document.getElementById('resultadoConsulta');
   if (!id) return caja.classList.add('oculto');
 
-  const p = participantesSala.find((x) => x.id === id);
+  const p = participantesPublicos.find((x) => x.id === id);
   if (!p) return;
 
   document.getElementById('consultaTitulo').innerText = p.nombre_clave;
@@ -610,96 +756,24 @@ function mostrarOpcionesConsulta() {
   caja.classList.remove('oculto');
 }
 
-let ultimoPapelitoRevelado = null; // Guárdalo al recibir respuesta de revelar_papelito
-
-function descargarTarjetaPapelito() {
-  if (!ultimoPapelitoRevelado) return;
-  const c = document.createElement('canvas');
-  c.width = 900;
-  c.height = 1120;
-  const ctx = c.getContext('2d');
-
-  // Fondo según tema y color primario
-  const grad = ctx.createLinearGradient(0, 0, 0, c.height);
-  grad.addColorStop(0, salaActual.color_primario || '#B22222');
-  grad.addColorStop(1, '#0F3D2E');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, c.width, c.height);
-
-  // Tarjeta crema central con borde dorado
-  ctx.fillStyle = '#FFFDF7';
-  ctx.strokeStyle = '#D4AF37';
-  ctx.lineWidth = 8;
-  ctx.beginPath();
-  ctx.roundRect(60, 70, 780, 960, 36);
-  ctx.fill();
-  ctx.stroke();
-
-  // Encabezado
-  ctx.fillStyle = '#0F3D2E';
-  ctx.font = 'bold 28px Nunito, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(salaActual.nombre_evento.toUpperCase(), 450, 155);
-
-  ctx.fillStyle = '#666';
-  ctx.font = '600 22px Nunito, sans-serif';
-  ctx.fillText('🕵️ TU AMIGO SECRETO ES:', 450, 230);
-
-  // Nombre Clave destacado
-  ctx.fillStyle = salaActual.color_primario || '#B22222';
-  ctx.font = 'bold 54px Georgia, serif';
-  ctx.fillText(ultimoPapelitoRevelado.nombre_clave, 450, 315);
-
-  // Caja de 3 opciones
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#0F3D2E';
-  ctx.font = 'bold 26px Nunito, sans-serif';
-  ctx.fillText('🎁 Sus 3 opciones de regalo:', 120, 420);
-
-  const ops = [ultimoPapelitoRevelado.opcion_1, ultimoPapelitoRevelado.opcion_2, ultimoPapelitoRevelado.opcion_3];
-  ctx.fillStyle = '#2B2B2B';
-  ctx.font = '26px Nunito, sans-serif';
-  ops.forEach((op, idx) => {
-    ctx.fillText(`${idx + 1}. ${op.slice(0, 44)}`, 125, 490 + idx * 80);
-  });
-
-  if (salaActual.monto_regalo) {
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#0F3D2E';
-    ctx.font = 'bold 24px Nunito, sans-serif';
-    ctx.fillText(`💰 Monto sugerido: ${salaActual.monto_regalo}`, 450, 820);
-  }
-
-  // Firma sutil
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#888';
-  ctx.font = '20px Nunito, sans-serif';
-  ctx.fillText('Creado gratis con Papelito • Desarrollado por Niko Freelance', 450, 965);
-
-  const link = document.createElement('a');
-  link.download = `Papelito-${ultimoPapelitoRevelado.nombre_clave.replace(/\s+/g, '-')}.png`;
-  link.href = c.toDataURL('image/png');
-  link.click();
-  mostrarToast('🖼️ ¡Tarjeta descargada en tu dispositivo!');
-}
 // ==========================================
-// 9. PANEL DEL ORGANIZADOR Y QR
+// 11. PANEL DE ORGANIZADOR (100% RPC)
 // ==========================================
-function estaAutenticadoAdmin() {
-  return salaActual && sessionStorage.getItem(`admin_auth_${salaActual.id}`) === salaActual.password_admin;
+function getAdminPass() {
+  return salaActual ? sessionStorage.getItem(`admin_auth_${salaActual.id}`) : null;
 }
 
 async function abrirModalAdmin() {
   document.getElementById('modalAdmin').classList.remove('oculto');
-  if (estaAutenticadoAdmin()) {
-    await recargarParticipantes();
-    mostrarControlesAdmin();
-  } else {
-    document.getElementById('adminLogin').classList.remove('oculto');
-    document.getElementById('adminControles').classList.add('oculto');
-    document.getElementById('inputPassAdmin').value = '';
-    document.getElementById('inputPassAdmin').focus();
+  const pass = getAdminPass();
+  if (pass) {
+    const ok = await cargarDatosPanelAdmin(pass, true);
+    if (ok) return;
   }
+  document.getElementById('adminLogin').classList.remove('oculto');
+  document.getElementById('adminControles').classList.add('oculto');
+  document.getElementById('inputPassAdmin').value = '';
+  document.getElementById('inputPassAdmin').focus();
 }
 
 function cerrarModalAdmin() {
@@ -708,11 +782,38 @@ function cerrarModalAdmin() {
 
 async function validarAdmin() {
   const pass = document.getElementById('inputPassAdmin').value.trim();
-  if (pass !== salaActual.password_admin) return alert('Contraseña incorrecta.');
+  if (!pass) return mostrarToast('⚠️ Ingresa tu contraseña.');
 
-  sessionStorage.setItem(`admin_auth_${salaActual.id}`, pass);
-  await recargarParticipantes();
+  const btn = document.getElementById('btnValidarAdmin');
+  btn.disabled = true;
+  btn.innerText = 'Verificando...';
+
+  const ok = await cargarDatosPanelAdmin(pass, false);
+  btn.disabled = false;
+  btn.innerText = 'Ingresar';
+
+  if (ok) {
+    sessionStorage.setItem(`admin_auth_${salaActual.id}`, pass);
+    guardarSalaReciente(salaActual.id, salaActual.nombre_evento);
+  }
+}
+
+async function cargarDatosPanelAdmin(pass, silencioso = false) {
+  const { data, error } = await db.rpc('obtener_panel_admin', {
+    p_sala_id: salaActual.id,
+    p_password: pass
+  });
+
+  if (error || data?.error) {
+    if (!silencioso) mostrarToast(`⚠️ ${data?.error || 'Error de conexión.'}`);
+    return false;
+  }
+
+  salaActual = { ...salaActual, ...data.sala };
+  participantesAdmin = data.participantes || [];
+  aplicarEncabezadoSala(salaActual);
   mostrarControlesAdmin();
+  return true;
 }
 
 function mostrarControlesAdmin() {
@@ -727,147 +828,53 @@ function mostrarControlesAdmin() {
     document.getElementById(`btnFase${f}`).classList.toggle('activa', salaActual.fase === f);
   });
 
+  // Precargar formulario de edición de sala
+  document.getElementById('editNombre').value = salaActual.nombre_evento || '';
+  document.getElementById('editTema').value = salaActual.tema || 'NAVIDAD';
+  document.getElementById('editColor').value = salaActual.color_primario || '#B22222';
+  document.getElementById('editMonto').value = salaActual.monto_regalo || '';
+  document.getElementById('editReglas').value = salaActual.reglas || '';
+  logoEditBase64 = null;
+
   renderizarResumenAdmin();
-}
-
-async function copiarEnlace() {
-  const input = document.getElementById('urlCompartir');
-  const btn = document.getElementById('btnCopiarEnlace');
-  const textoOriginal = btn.innerText;
-
-  try {
-    await navigator.clipboard.writeText(input.value);
-  } catch {
-    input.select();
-    input.setSelectionRange(0, 99999);
-    document.execCommand('copy');
-  }
-
-  btn.innerText = '✅ ¡Copiado!';
-  setTimeout(() => {
-    btn.innerText = textoOriginal;
-  }, 2000);
-}
-
-function generarQR() {
-  if (typeof QRious === 'undefined') {
-    return alert('No se pudo cargar el generador de QR. Recarga la página e intenta de nuevo.');
-  }
-
-  const url = document.getElementById('urlCompartir').value;
-  const qrBox = document.getElementById('qrBox');
-
-  new QRious({
-    element: document.getElementById('qrCanvas'),
-    value: url,
-    size: 240,
-    padding: 16,
-    background: '#FFFFFF',
-    foreground: salaActual.color_primario || '#0F3D2E'
-  });
-
-  qrBox.classList.remove('oculto');
-}
-
-function descargarQR() {
-  const canvas = document.getElementById('qrCanvas');
-  const enlace = document.createElement('a');
-  enlace.download = `QR-Papelito-${salaActual.id}.png`;
-  enlace.href = canvas.toDataURL('image/png');
-  enlace.click();
-}
-
-async function agregarParticipanteManual() {
-  const nombre = document.getElementById('manNombre').value.trim();
-  const claveInput = document.getElementById('manClave').value.trim();
-  const clave = claveInput || obtenerNombreClaveDisponible();
-  const op1 = document.getElementById('manOp1').value.trim();
-  const op2 = document.getElementById('manOp2').value.trim();
-  const op3 = document.getElementById('manOp3').value.trim();
-
-  if (!nombre || !op1 || !op2 || !op3) {
-    return alert('Completa el nombre y las 3 opciones de regalo.');
-  }
-
-  const btn = document.getElementById('btnAgregarManual');
-  btn.disabled = true;
-  btn.innerText = 'Guardando...';
-
-  const { error } = await db.from('participantes').insert([{
-    sala_id: salaActual.id,
-    nombre_real: nombre,
-    nombre_clave: clave,
-    opcion_1: op1,
-    opcion_2: op2,
-    opcion_3: op3
-  }]);
-
-  btn.disabled = false;
-  btn.innerText = 'Guardar Participante';
-
-  if (error) {
-    return alert('No se pudo guardar: ese nombre o nombre clave ya existe en esta sala.');
-  }
-
-  ['manNombre', 'manClave', 'manOp1', 'manOp2', 'manOp3'].forEach((id) => {
-    document.getElementById(id).value = '';
-  });
-
-  await recargarParticipantes();
-  renderizarVistaFaseActual();
-  renderizarResumenAdmin();
-  alert(`✅ ${nombre} inscrito con nombre clave "${clave}".`);
-}
-
-let toastTimer = null;
-
-function mostrarToast(mensaje, duracion = 4500) {
-  const toast = document.getElementById('toastAviso');
-  if (!toast) return;
-  toast.textContent = mensaje;
-  toast.classList.remove('oculto');
-
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    toast.classList.add('oculto');
-  }, duracion);
+  renderizarExclusiones();
 }
 
 function actualizarGuiaOrganizador() {
   const guia = document.getElementById('guiaFaseAdmin');
   if (!guia || !salaActual) return;
 
-  const total = participantesSala.length;
-  const listos = participantesSala.filter((p) => p.ya_saco).length;
+  const total = participantesAdmin.length;
+  const listos = participantesAdmin.filter((p) => p.ya_saco).length;
 
   if (salaActual.fase === 'REGISTRO') {
     if (total < 2) {
-      guia.innerHTML = `💡 <b>Paso 1 (Registro):</b> Comparte el enlace o QR para que se inscriban (o agrégalos manualmente). Necesitas mínimo <b>2 inscritos</b> para activar el sorteo.`;
+      guia.innerHTML = `💡 <b>Paso 1 (Registro):</b> Comparte el enlace, WhatsApp o QR (o agrega personas manualmente). Necesitas mínimo <b>2 inscritos</b> para activar el sorteo.`;
     } else {
-      guia.innerHTML = `💡 <b>Paso 1 (Registro):</b> Ya hay <b>${total} inscritos</b>. Cuando estén todos completos, pulsa <b>"2. Sorteo"</b> para cerrar inscripciones y abrir los papelitos.`;
+      guia.innerHTML = `💡 <b>Paso 1 (Registro):</b> Ya hay <b>${total} inscritos</b>. Si necesitas exclusiones, configúralas abajo y luego pulsa <b>"2. Sorteo"</b>.`;
     }
   } else if (salaActual.fase === 'SORTEO') {
     if (total > 0 && listos === total) {
-      guia.innerHTML = `✅ <b>¡Sorteo completo (${listos}/${total})!</b> Ya puedes activar <b>"3. Consulta"</b> para que revisen ideas de regalo por Nombre Clave.`;
+      guia.innerHTML = `✅ <b>¡Sorteo completo (${listos}/${total})!</b> Ya puedes activar <b>"3. Consulta"</b> para que revisen regalos por Nombre Clave.`;
     } else {
-      guia.innerHTML = `💡 <b>Paso 2 (Sorteo — ${listos}/${total} listos):</b> Con el mismo enlace ya pueden sacar papelito. Cuando todos terminen, pasa a <b>"3. Consulta"</b>.`;
+      guia.innerHTML = `💡 <b>Paso 2 (Sorteo — ${listos}/${total} listos):</b> Con el mismo enlace ya pueden sacar papelito. El sorteo ya está calculado sin bloqueos.`;
     }
   } else {
-    guia.innerHTML = `💡 <b>Paso 3 (Consulta):</b> El enlace ahora muestra las 3 opciones de regalo por Nombre Clave sin revelar identidades. Usa tu <b>Control de Entrega</b> el día del evento.`;
+    guia.innerHTML = `💡 <b>Paso 3 (Consulta):</b> El enlace ahora muestra las 3 opciones de regalo por Nombre Clave sin revelar identidades. Descarga el CSV para tu entrega.`;
   }
 }
 
 function renderizarResumenAdmin() {
-  const contenedorResumen = document.getElementById('resumenAdmin');
+  const contenedor = document.getElementById('resumenAdmin');
 
-  if (participantesSala.length === 0) {
-    contenedorResumen.innerHTML = `
+  if (participantesAdmin.length === 0) {
+    contenedor.innerHTML = `
       <div style="margin-bottom:6px;"><b>Total inscritos: 0</b></div>
       <small style="color:#666;">Aún no hay participantes. Comparte el enlace o agrégalos manualmente arriba.</small>
     `;
   } else {
-    let html = `<div style="margin-bottom:8px;"><b>Total inscritos: ${participantesSala.length}</b></div>`;
-    participantesSala.forEach((p) => {
+    let html = `<div style="margin-bottom:8px;"><b>Total inscritos: ${participantesAdmin.length}</b></div>`;
+    participantesAdmin.forEach((p) => {
       const estado = p.ya_saco ? '✅ Ya sacó' : '⏳ Pendiente';
       html += `
         <div class="fila-admin">
@@ -875,114 +882,62 @@ function renderizarResumenAdmin() {
             <b>${escapeHTML(p.nombre_real)}</b> <span style="color:#666;">(${escapeHTML(p.nombre_clave)})</span><br>
             <small>${estado}</small>
           </div>
-          <button type="button" class="btn-borrar-mini" data-id="${p.id}" onclick="eliminarParticipante('${p.id}')" title="Eliminar">🗑️</button>
+          <div class="acciones-fila">
+            <button type="button" class="btn-editar-mini" onclick="abrirModalEditarParticipante('${p.id}')" title="Editar">✏️</button>
+            <button type="button" class="btn-borrar-mini" onclick="eliminarParticipante('${p.id}')" title="Eliminar">🗑️</button>
+          </div>
         </div>
       `;
     });
-    contenedorResumen.innerHTML = html;
-    actualizarGuiaOrganizador();
-
+    contenedor.innerHTML = html;
   }
+
+  actualizarGuiaOrganizador();
 
   const cajaParejas = document.getElementById('seccionEmparejamientos');
   if (salaActual.fase === 'SORTEO' || salaActual.fase === 'CONSULTA') {
     cajaParejas.classList.remove('oculto');
-    const sorteados = participantesSala.filter((p) => p.ya_saco && p.le_toca_a_id);
+    const emparejados = participantesAdmin.filter((p) => p.le_toca_a_id);
 
-    if (sorteados.length === 0) {
+    if (emparejados.length === 0) {
       document.getElementById('listaEmparejamientos').innerHTML =
-        `<small style="color:#666;">Todavía nadie ha sacado su papelito. Presiona "🔄 Actualizar" para ver el avance.</small>`;
+        `<small style="color:#666;">Activa la fase de Sorteo para generar las parejas.</small>`;
     } else {
-      let htmlParejas = '';
-      sorteados.forEach((p) => {
-        const asignado = participantesSala.find((x) => x.id === p.le_toca_a_id);
-        if (asignado) {
-          htmlParejas += `
-            <div class="fila-pareja">
-              🎅 <b>${escapeHTML(p.nombre_real)}</b> ➡️ le regala a <b>${escapeHTML(asignado.nombre_real)}</b><br>
-              <small style="color:#555;">🕵️ Clave en papelito: <i>${escapeHTML(asignado.nombre_clave)}</i></small>
-            </div>
-          `;
-        }
-      });
-      document.getElementById('listaEmparejamientos').innerHTML = htmlParejas;
+      document.getElementById('listaEmparejamientos').innerHTML = emparejados.map((p) => {
+        const dest = participantesAdmin.find((x) => x.id === p.le_toca_a_id);
+        if (!dest) return '';
+        const icono = p.ya_saco ? '✅' : '⏳';
+        return `
+          <div class="fila-pareja">
+            ${icono} <b>${escapeHTML(p.nombre_real)}</b> ➡️ le regala a <b>${escapeHTML(dest.nombre_real)}</b><br>
+            <small style="color:#555;">🕵️ Clave en papelito: <i>${escapeHTML(dest.nombre_clave)}</i></small>
+          </div>
+        `;
+      }).join('');
     }
   } else {
     cajaParejas.classList.add('oculto');
   }
 }
 
-async function eliminarParticipante(id) {
-  const persona = participantesSala.find((p) => p.id === id);
-  if (!persona) return;
+// ==========================================
+// 12. COMPARTIR, QR Y RESPALDO OFFLINE
+// ==========================================
+async function copiarEnlace() {
+  const input = document.getElementById('urlCompartir');
+  const btn = document.getElementById('btnCopiarEnlace');
+  const original = btn.innerText;
 
-  const asignador = participantesSala.find((p) => p.le_toca_a_id === id);
-  const avisoExtra = asignador
-    ? `\n\n⚠️ Nota: "${asignador.nombre_real}" ya había sacado a esta persona. Su turno quedará pendiente para volver a sortear.`
-    : '';
-
-  if (!confirm(`¿Seguro que quieres eliminar a "${persona.nombre_real}" de la sala?${avisoExtra}`)) return;
-
-  // Liberar referencia FK si alguien ya había sacado a esta persona
-  if (asignador) {
-    await db
-      .from('participantes')
-      .update({ le_toca_a_id: null, ya_saco: false })
-      .eq('le_toca_a_id', id);
+  try {
+    await navigator.clipboard.writeText(input.value);
+  } catch {
+    input.select();
+    document.execCommand('copy');
   }
 
-  const { error } = await db.from('participantes').delete().eq('id', id);
-  if (error) return alert(`Error al eliminar participante: ${error.message}`);
-
-  await recargarParticipantes();
-  renderizarVistaFaseActual();
-  renderizarResumenAdmin();
-}
-
-async function refrescarPanelAdmin() {
-  await recargarParticipantes();
-  renderizarVistaFaseActual();
-  renderizarResumenAdmin();
-}
-
-async function cambiarFase(nuevaFase) {
-  if (nuevaFase === salaActual.fase) return;
-
-  if (nuevaFase === 'SORTEO' && participantesSala.length < 2) {
-    mostrarToast('⚠️ Necesitas al menos 2 participantes inscritos antes de iniciar el sorteo.');
-    return;
-  }
-
-  const { error } = await db.from('salas').update({ fase: nuevaFase }).eq('id', salaActual.id);
-  if (error) return alert(`Error al cambiar fase: ${error.message}`);
-
-  salaActual.fase = nuevaFase;
-  await recargarParticipantes();
-  renderizarVistaFaseActual();
-  mostrarControlesAdmin();
-
-  const avisosFase = {
-    REGISTRO: '📝 Fase 1 activa: El enlace ahora muestra el formulario de inscripción.',
-    SORTEO: '🎲 Fase 2 activa: Registro cerrado. Los jugadores ya pueden sacar papelito en el mismo enlace.',
-    CONSULTA: '🎁 Fase 3 activa: El enlace ahora permite consultar regalos por Nombre Clave.'
-  };
-  mostrarToast(avisosFase[nuevaFase]);
-}
-
-async function reiniciarSorteoAdmin() {
-  if (!confirm('¿Seguro que quieres borrar los resultados del sorteo actual? Los inscritos se mantendrán.')) return;
-
-  const { error } = await db
-    .from('participantes')
-    .update({ le_toca_a_id: null, ya_saco: false })
-    .eq('sala_id', salaActual.id);
-
-  if (error) return alert(`Error al reiniciar sorteo: ${error.message}`);
-
-  await recargarParticipantes();
-  renderizarVistaFaseActual();
-  renderizarResumenAdmin();
-  alert('🔄 Sorteo reiniciado correctamente.');
+  btn.innerText = '✅ ¡Listo!';
+  mostrarToast('📋 Enlace copiado al portapapeles.');
+  setTimeout(() => { btn.innerText = original; }, 2000);
 }
 
 async function compartirWhatsApp() {
@@ -994,25 +949,64 @@ async function compartirWhatsApp() {
     try {
       await navigator.share({ title: salaActual.nombre_evento, text: texto, url });
       return;
-    } catch { /* Si cancela, abre WhatsApp directo */ }
+    } catch { /* Continúa a WhatsApp directo */ }
   }
   window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
 }
 
+function generarQR() {
+  if (typeof QRious === 'undefined') {
+    return mostrarToast('⚠️ No se pudo cargar el generador de QR. Recarga la página.');
+  }
+  const url = document.getElementById('urlCompartir').value;
+  new QRious({
+    element: document.getElementById('qrCanvas'),
+    value: url,
+    size: 240,
+    padding: 16,
+    background: '#FFFFFF',
+    foreground: salaActual.color_primario || '#0F3D2E'
+  });
+  document.getElementById('qrBox').classList.remove('oculto');
+}
+
+function descargarQR() {
+  const canvas = document.getElementById('qrCanvas');
+  const enlace = document.createElement('a');
+  enlace.download = `QR-Papelito-${salaActual.id}.png`;
+  enlace.href = canvas.toDataURL('image/png');
+  enlace.click();
+}
+
+async function copiarRespaldoTexto() {
+  const lineas = [`CONTROL DE ENTREGA - ${salaActual.nombre_evento}`, ''];
+  participantesAdmin.forEach((p) => {
+    const dest = participantesAdmin.find((x) => x.id === p.le_toca_a_id);
+    if (dest) {
+      lineas.push(`• ${p.nombre_real} -> le regala a ${dest.nombre_real} (Clave: ${dest.nombre_clave})`);
+    }
+  });
+  try {
+    await navigator.clipboard.writeText(lineas.join('\n'));
+    mostrarToast('📋 Lista de entrega copiada. ¡Pégala en tus notas para respaldo!');
+  } catch {
+    mostrarToast('⚠️ No se pudo copiar. Usa el botón Descargar CSV.');
+  }
+}
+
 function descargarRespaldoCSV() {
-  const filas = [['Participante', 'Su Nombre Clave', 'Estado', 'Le regala a', 'Clave asignada']];
-  participantesSala.forEach((p) => {
-    const dest = participantesSala.find((x) => x.id === p.le_toca_a_id);
+  const filas = [['Participante', 'Su Nombre Clave', 'Ya Saco', 'Le Regala A', 'Clave Asignada']];
+  participantesAdmin.forEach((p) => {
+    const dest = participantesAdmin.find((x) => x.id === p.le_toca_a_id);
     filas.push([
       p.nombre_real,
       p.nombre_clave,
-      p.ya_saco ? 'Ya saco' : 'Pendiente',
+      p.ya_saco ? 'Si' : 'No',
       dest ? dest.nombre_real : '',
       dest ? dest.nombre_clave : ''
     ]);
   });
 
-  // \uFEFF asegura que Excel lea tildes y eñes correctamente
   const csv = '\uFEFF' + filas.map((f) => f.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
@@ -1020,4 +1014,266 @@ function descargarRespaldoCSV() {
   a.download = `Control-Entrega-${salaActual.id}.csv`;
   a.click();
   mostrarToast('⬇️ Respaldo CSV descargado para usar sin internet.');
+}
+
+// ==========================================
+// 13. EDICIÓN DE SALA, EXCLUSIONES Y PARTICIPANTES
+// ==========================================
+async function guardarEdicionSala() {
+  const btn = document.getElementById('btnGuardarSala');
+  btn.disabled = true;
+  btn.innerText = 'Guardando...';
+
+  const { data, error } = await db.rpc('actualizar_sala_admin', {
+    p_sala_id: salaActual.id,
+    p_password: getAdminPass(),
+    p_nombre_evento: document.getElementById('editNombre').value.trim(),
+    p_tema: document.getElementById('editTema').value,
+    p_color_primario: document.getElementById('editColor').value,
+    p_monto_regalo: document.getElementById('editMonto').value.trim() || null,
+    p_reglas: document.getElementById('editReglas').value.trim() || null,
+    p_logo_url: logoEditBase64 || null,
+    p_exclusiones: salaActual.exclusiones || []
+  });
+
+  btn.disabled = false;
+  btn.innerText = '💾 Guardar cambios del evento';
+
+  if (error || data?.error) {
+    return mostrarToast(`⚠️ ${data?.error || error.message}`);
+  }
+
+  await cargarDatosPanelAdmin(getAdminPass(), true);
+  guardarSalaReciente(salaActual.id, salaActual.nombre_evento);
+  mostrarToast('✅ Configuración del evento actualizada.');
+}
+
+function renderizarExclusiones() {
+  const selA = document.getElementById('excA');
+  const selB = document.getElementById('excB');
+  const lista = document.getElementById('listaExclusiones');
+
+  const opts = '<option value="">-- Selecciona participante --</option>' +
+    participantesAdmin.map((p) => `<option value="${p.id}">${escapeHTML(p.nombre_real)}</option>`).join('');
+  selA.innerHTML = opts;
+  selB.innerHTML = opts;
+
+  const excs = Array.isArray(salaActual.exclusiones) ? salaActual.exclusiones : [];
+  if (excs.length === 0) {
+    lista.innerHTML = `<small style="color:#666;">Sin restricciones activas.</small>`;
+    return;
+  }
+
+  lista.innerHTML = excs.map((ex, idx) => {
+    const pA = participantesAdmin.find((p) => p.id === ex.a);
+    const pB = participantesAdmin.find((p) => p.id === ex.b);
+    if (!pA || !pB) return '';
+    return `
+      <div class="item-exclusion">
+        <span>🚫 <b>${escapeHTML(pA.nombre_real)}</b> ↔ <b>${escapeHTML(pB.nombre_real)}</b></span>
+        <button type="button" class="btn-borrar-mini" onclick="eliminarExclusion(${idx})">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+
+async function agregarExclusion() {
+  const a = document.getElementById('excA').value;
+  const b = document.getElementById('excB').value;
+  if (!a || !b) return mostrarToast('⚠️ Selecciona dos participantes.');
+  if (a === b) return mostrarToast('⚠️ Debes elegir dos personas diferentes.');
+
+  const excs = Array.isArray(salaActual.exclusiones) ? [...salaActual.exclusiones] : [];
+  const yaExiste = excs.some((ex) => (ex.a === a && ex.b === b) || (ex.a === b && ex.b === a));
+  if (yaExiste) return mostrarToast('⚠️ Esa restricción ya existe.');
+
+  excs.push({ a, b });
+  await guardarExclusionesRPC(excs);
+}
+
+async function eliminarExclusion(index) {
+  const excs = Array.isArray(salaActual.exclusiones) ? [...salaActual.exclusiones] : [];
+  excs.splice(index, 1);
+  await guardarExclusionesRPC(excs);
+}
+
+async function guardarExclusionesRPC(nuevasExcs) {
+  const { data, error } = await db.rpc('actualizar_sala_admin', {
+    p_sala_id: salaActual.id,
+    p_password: getAdminPass(),
+    p_nombre_evento: salaActual.nombre_evento,
+    p_tema: salaActual.tema || 'NAVIDAD',
+    p_color_primario: salaActual.color_primario,
+    p_monto_regalo: salaActual.monto_regalo,
+    p_reglas: salaActual.reglas,
+    p_logo_url: null,
+    p_exclusiones: nuevasExcs
+  });
+
+  if (error || data?.error) return mostrarToast(`⚠️ ${data?.error || error.message}`);
+  salaActual.exclusiones = nuevasExcs;
+  renderizarExclusiones();
+  mostrarToast('✅ Exclusiones actualizadas.');
+}
+
+async function agregarParticipanteManual() {
+  const nombre = document.getElementById('manNombre').value.trim();
+  const clave = document.getElementById('manClave').value.trim() || obtenerNombreClaveDisponible();
+  const op1 = document.getElementById('manOp1').value.trim();
+  const op2 = document.getElementById('manOp2').value.trim();
+  const op3 = document.getElementById('manOp3').value.trim();
+
+  if (!nombre || !op1 || !op2 || !op3) {
+    return mostrarToast('⚠️ Completa el nombre y las 3 opciones de regalo.');
+  }
+
+  const btn = document.getElementById('btnAgregarManual');
+  btn.disabled = true;
+  btn.innerText = 'Guardando...';
+
+  const { data, error } = await db.rpc('gestionar_participante_admin', {
+    p_sala_id: salaActual.id,
+    p_password: getAdminPass(),
+    p_accion: 'CREAR',
+    p_nombre_real: nombre,
+    p_nombre_clave: clave,
+    p_op1: op1,
+    p_op2: op2,
+    p_op3: op3
+  });
+
+  btn.disabled = false;
+  btn.innerText = 'Guardar Participante';
+
+  if (error || data?.error) {
+    return mostrarToast(`⚠️ ${data?.error || error.message}`);
+  }
+
+  ['manNombre', 'manClave', 'manOp1', 'manOp2', 'manOp3'].forEach((id) => {
+    document.getElementById(id).value = '';
+  });
+
+  await refrescarPanelAdmin();
+  mostrarToast(`✅ ${nombre} inscrito con clave "${clave}".`);
+}
+
+function abrirModalEditarParticipante(id) {
+  const p = participantesAdmin.find((x) => x.id === id);
+  if (!p) return;
+  document.getElementById('editPartId').value = p.id;
+  document.getElementById('editPartNombre').value = p.nombre_real;
+  document.getElementById('editPartClave').value = p.nombre_clave;
+  document.getElementById('editPartOp1').value = p.opcion_1;
+  document.getElementById('editPartOp2').value = p.opcion_2;
+  document.getElementById('editPartOp3').value = p.opcion_3;
+  document.getElementById('modalEditarParticipante').classList.remove('oculto');
+}
+
+function cerrarModalEditarParticipante() {
+  document.getElementById('modalEditarParticipante').classList.add('oculto');
+}
+
+async function guardarEdicionParticipante() {
+  const id = document.getElementById('editPartId').value;
+  const nombre = document.getElementById('editPartNombre').value.trim();
+  const clave = document.getElementById('editPartClave').value.trim();
+  const op1 = document.getElementById('editPartOp1').value.trim();
+  const op2 = document.getElementById('editPartOp2').value.trim();
+  const op3 = document.getElementById('editPartOp3').value.trim();
+
+  if (!nombre || !clave || !op1 || !op2 || !op3) {
+    return mostrarToast('⚠️ Todos los campos son obligatorios.');
+  }
+
+  const btn = document.getElementById('btnGuardarPart');
+  btn.disabled = true;
+
+  const { data, error } = await db.rpc('gestionar_participante_admin', {
+    p_sala_id: salaActual.id,
+    p_password: getAdminPass(),
+    p_accion: 'EDITAR',
+    p_participante_id: id,
+    p_nombre_real: nombre,
+    p_nombre_clave: clave,
+    p_op1: op1,
+    p_op2: op2,
+    p_op3: op3
+  });
+
+  btn.disabled = false;
+  if (error || data?.error) return mostrarToast(`⚠️ ${data?.error || error.message}`);
+
+  cerrarModalEditarParticipante();
+  await refrescarPanelAdmin();
+  mostrarToast('✅ Participante actualizado.');
+}
+
+async function eliminarParticipante(id) {
+  const p = participantesAdmin.find((x) => x.id === id);
+  if (!p) return;
+
+  const confirmado = await mostrarConfirmacion(
+    '🗑️ Eliminar participante',
+    `¿Seguro que deseas eliminar a "${p.nombre_real}" de la sala?`
+  );
+  if (!confirmado) return;
+
+  const { data, error } = await db.rpc('gestionar_participante_admin', {
+    p_sala_id: salaActual.id,
+    p_password: getAdminPass(),
+    p_accion: 'ELIMINAR',
+    p_participante_id: id
+  });
+
+  if (error || data?.error) return mostrarToast(`⚠️ ${data?.error || error.message}`);
+
+  await refrescarPanelAdmin();
+  mostrarToast(`✅ ${p.nombre_real} fue eliminado.`);
+}
+
+async function refrescarPanelAdmin() {
+  await cargarSala(salaActual.id, false);
+  await cargarDatosPanelAdmin(getAdminPass(), true);
+}
+
+async function cambiarFase(nuevaFase) {
+  if (nuevaFase === salaActual.fase) return;
+
+  const { data, error } = await db.rpc('cambiar_fase_admin', {
+    p_sala_id: salaActual.id,
+    p_password: getAdminPass(),
+    p_nueva_fase: nuevaFase
+  });
+
+  if (error || data?.error) {
+    return mostrarToast(`⚠️ ${data?.error || error.message}`);
+  }
+
+  await refrescarPanelAdmin();
+
+  const avisos = {
+    REGISTRO: '📝 Fase 1 activa: El enlace muestra el formulario de inscripción.',
+    SORTEO: '🎲 Fase 2 activa: Parejas calculadas sin bloqueos. ¡Ya pueden sacar papelito!',
+    CONSULTA: '🎁 Fase 3 activa: El enlace muestra ideas de regalo por Nombre Clave.'
+  };
+  mostrarToast(avisos[nuevaFase]);
+}
+
+async function reiniciarSorteoAdmin() {
+  const confirmado = await mostrarConfirmacion(
+    '🔄 Reiniciar Sorteo',
+    'Se borrarán las parejas actuales y la sala volverá a Fase 1 (los inscritos se conservan). ¿Continuar?'
+  );
+  if (!confirmado) return;
+
+  const { data, error } = await db.rpc('gestionar_participante_admin', {
+    p_sala_id: salaActual.id,
+    p_password: getAdminPass(),
+    p_accion: 'REINICIAR_SORTEO'
+  });
+
+  if (error || data?.error) return mostrarToast(`⚠️ ${data?.error || error.message}`);
+
+  await refrescarPanelAdmin();
+  mostrarToast('🔄 Sorteo reiniciado correctamente.');
 }
