@@ -1,37 +1,101 @@
-:root {
-  --verde-pino: #15523E;
-  --verde-pino-claro: #008767;
-  --color-primario: #E73B26;
-  --dorado: #D6AD55;
-  --dorado-suave: #FCE9A8;
-  --crema: #FEFBE3;
-  --texto: #2B2B2B;
-  --borde-suave: #C8D6CE;
-}
-  /* Tipografías del brandboard */
-  --font-display: 'Anton', sans-serif;
-  --font-body: 'Inter', sans-serif;
+/* Temáticas visuales dinámicas */
+body.tema-navidad {
+  --fondo-1: #185A43;
+  --fondo-2: #0F3D2E;
+  --acento: #D4AF37;
+  --acento-suave: #FCE9A8;
+  --superficie-suave: #F4F9F6;
 }
 
-* {
-  box-sizing: border-box;
+body.tema-amor {
+  --fondo-1: #9B2242;
+  --fondo-2: #590D22;
+  --acento: #FF8FA3;
+  --acento-suave: #FFE5EC;
+  --superficie-suave: #FFF0F3;
+}
+
+body.tema-corporativo {
+  --fondo-1: #334155;
+  --fondo-2: #0F172A;
+  --acento: #94A3B8;
+  --acento-suave: #E2E8F0;
+  --superficie-suave: #F8FAFC;
 }
 
 body {
-  font-family: var(--font-body);
-  background: radial-gradient(circle at top, var(--verde-pino-claro) 0%, var(--verde-pino) 75%);
-  color: var(--texto);
-  margin: 0;
-  padding: 24px 20px;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  overflow-x: hidden;
-  position: relative;
+  background: radial-gradient(circle at top, var(--fondo-1, #185A43) 0%, var(--fondo-2, #0F3D2E) 75%);
 }
 
+/* Corazones flotantes para Amor y Amistad */
+.particula-corazon {
+  position: absolute;
+  top: -20px;
+  font-size: 16px;
+  opacity: 0.75;
+  animation: fall linear infinite;
+  user-select: none;
+}
+
+/* Pastilla limpia para logos (evita bordes bruscos) */
+.logo-evento {
+  max-height: 78px;
+  max-width: 210px;
+  object-fit: contain;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* Botón WhatsApp y bucle viral */
+.btn-whatsapp { background: #1D8F4E; color: #FFF; }
+.btn-demo {
+  background: transparent;
+  color: var(--color-primario);
+  border: 1.5px solid var(--color-primario);
+  font-size: 14px;
+  padding: 10px;
+}
+.cta-viral {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed #D9CEB2;
+  font-size: 13px;
+  color: #555;
+}
+.cta-viral a {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--color-primario);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Lista de salas recientes (localStorage) */
+.salas-recientes {
+  margin-top: 10px;
+  text-align: left;
+  background: #FFF9E6;
+  border: 1px dashed var(--dorado);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.chip-sala {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #FFF;
+  border: 1px solid #D8C998;
+  border-radius: 20px;
+  padding: 5px 11px;
+  margin: 4px 4px 0 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--verde-pino);
+  cursor: pointer;
+}
 /* Utilidades */
 .oculto {
   display: none !important;
