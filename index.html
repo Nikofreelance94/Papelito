@@ -399,4 +399,56 @@
           </div>
           <div class="botones-compartir" style="margin-bottom:8px;">
             <button type="button" class="btn-refrescar-mini" style="width:100%;" onclick="copiarRespaldoTexto()">📋 Copiar lista</button>
-            <button type="button" class="btn-refrescar-mini" style="w
+            <button type="button" class="btn-refrescar-mini" style="width:100%;" onclick="descargarRespaldoCSV()">⬇️ Descargar CSV</button>
+          </div>
+          <div id="listaEmparejamientos" class="tabla-admin"></div>
+        </div>
+
+        <button type="button" class="btn-peligro" onclick="reiniciarSorteoAdmin()">🔄 Reiniciar Sorteo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR PARTICIPANTE -->
+  <div id="modalEditarParticipante" class="modal-fondo oculto" onclick="cerrarSiEsFondo(event, 'modalEditarParticipante')">
+    <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="tituloEditPart" style="max-width:400px;">
+      <button type="button" class="btn-cerrar" onclick="cerrarModalEditarParticipante()" aria-label="Cerrar">✕</button>
+      <h2 id="tituloEditPart">✏️ Editar Participante</h2>
+      <input type="hidden" id="editPartId">
+      <div class="form-manual">
+        <label for="editPartNombre">Nombre real</label>
+        <input type="text" id="editPartNombre" autocomplete="off">
+        <label for="editPartClave">Nombre clave</label>
+        <input type="text" id="editPartClave" autocomplete="off">
+        <label for="editPartOp1">Opción #1</label>
+        <input type="text" id="editPartOp1" autocomplete="off">
+        <label for="editPartOp2">Opción #2</label>
+        <input type="text" id="editPartOp2" autocomplete="off">
+        <label for="editPartOp3">Opción #3</label>
+        <input type="text" id="editPartOp3" autocomplete="off">
+        <button type="button" id="btnGuardarPart" onclick="guardarEdicionParticipante()">💾 Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN PROPIO -->
+  <div id="modalConfirm" class="modal-fondo oculto">
+    <div class="modal-caja" role="alertdialog" aria-modal="true" style="max-width:360px;">
+      <h2 id="confirmTitulo">Confirmar</h2>
+      <p id="confirmMensaje" class="desc"></p>
+      <div class="botones-compartir">
+        <button type="button" class="btn-secundario" id="btnConfirmCancelar" style="background:#6B7280;">Cancelar</button>
+        <button type="button" id="btnConfirmAceptar">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <img src="logo-papelito-footer.webp" alt="Papelito" class="logo-footer">
+    <p>Desarrollado por <a href="https://niko-freelance.vercel.app/" target="_blank" rel="noopener noreferrer">Niko Freelance</a></p>
+  </footer>
+
+  <div id="toastAviso" class="toast-aviso oculto" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
