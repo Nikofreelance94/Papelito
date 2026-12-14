@@ -889,6 +889,56 @@ footer a:hover {
   to { opacity: 1; transform: translate(-50%, 0); }
 }
 
+<!-- MODAL MODO PRESENCIAL: PASA EL CELULAR -->
+  <div id="modalPresencial" class="modal-fondo oculto">
+    <div class="modal-caja" role="dialog" aria-modal="true" style="max-width:420px;">
+      <button type="button" class="btn-cerrar" onclick="cerrarModoPresencial()" aria-label="Salir">✕</button>
+      <img src="isotipo-papelito.webp" alt="Papelito" class="isotipo-modal">
+
+      <!-- Pantalla 1: Escudo de privacidad -->
+      <div id="presencialEspera">
+        <div class="badge" id="presencialProgresoBadge">Turno 1 de 5</div>
+        <h2>📱 Pásale el celular a:</h2>
+        <div id="presencialNombreTurno" class="nombre-grande"></div>
+        <p class="desc">Asegúrate de que nadie más esté mirando la pantalla antes de abrir tu papelito.</p>
+        <button type="button" onclick="revelarTurnoPresencial()">👀 Soy yo, ver mi Papelito</button>
+        <button type="button" class="btn-secundario" style="background:#6B7280;" onclick="saltarTurnoPresencial()">⏭️ No está ahora (saltar)</button>
+      </div>
+
+      <!-- Pantalla 2: Animación de suspenso presencial -->
+      <div id="presencialAnimacion" class="animacion-papelito oculto">
+        <div class="sobre-animado" aria-hidden="true">
+          <div class="sobre-solapa"></div>
+          <div class="sobre-hoja">🎁</div>
+          <div class="sobre-cuerpo"></div>
+        </div>
+        <div class="texto-suspenso">Desdoblando tu papelito...</div>
+      </div>
+
+      <!-- Pantalla 3: Resultado secreto -->
+      <div id="presencialResultado" class="oculto">
+        <div class="etiqueta-clave">🕵️ Te tocó regalarle a:</div>
+        <div id="presencialClave" class="nombre-grande"></div>
+        <div class="opciones-box">
+          <b>🎁 Sus 3 opciones de regalo:</b>
+          <ul id="presencialOpciones"></ul>
+        </div>
+        <div class="alerta-captura">🤫 Memorízalo o anótalo y oculta la pantalla antes de pasar el celular.</div>
+        <button type="button" style="margin-top:12px;" onclick="siguienteTurnoPresencial()">🙈 Ocultar y pasar al siguiente</button>
+      </div>
+
+      <!-- Pantalla 4: Fin del sorteo presencial -->
+      <div id="presencialFin" class="oculto">
+        <h2>🎉 ¡Todos listos!</h2>
+        <p class="desc">Todos los turnos presenciales fueron completados. Ya puedes activar la Fase 3 (Consulta) desde tu panel.</p>
+        <button type="button" onclick="cerrarModoPresencial()">✅ Volver al Panel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CANVAS DE CONFETI -->
+  <canvas id="confettiCanvas" class="confetti-canvas oculto" aria-hidden="true"></canvas>
+
 /* Responsive */
 @media (max-width: 480px) {
   body { padding: 16px 12px; }
