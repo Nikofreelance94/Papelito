@@ -83,8 +83,7 @@
 
       <hr class="divider">
 
-      <!-- Identidad del Evento -->
-      <!-- Identidad del Evento -->
+     <!-- Identidad del Evento -->
       <div class="bloque-identidad">
         <div class="bloque-titulo">🎨 Identidad del Evento</div>
 
@@ -93,7 +92,7 @@
           <select id="newTema" onchange="aplicarTemaVisual(this.value)">
             <option value="NAVIDAD">🎄 Amigo Navideño (Nieve y ambiente decembrino)</option>
             <option value="AMOR_AMISTAD">❤️ Amigo Secreto / Amor y Amistad (Corazones y tonos cálidos)</option>
-            <option value="CORPORATIVO">🏢 Corporativo / Empresas (Sobrio + Logo de marca)</option>
+            <option value="CORPORATIVO">🏢 Corporativo / Empresas (Logo y color de marca)</option>
           </select>
         </div>
 
@@ -105,47 +104,25 @@
           <input type="text" id="newNombre" placeholder="Ej: Amigo Navideño Familia Forero" autocomplete="off">
         </div>
 
-        <!-- Subida de Logo: VISIBLE SOLO EN MODO CORPORATIVO -->
-        <div id="bloqueLogoCrear" class="form-group oculto">
-          <label for="newLogoFile">🖼️ Sube el Logo de tu empresa (extrae el color automáticamente)</label>
-          <input type="file" id="newLogoFile" accept="image/*" onchange="procesarLogo(event, false)">
-          <label class="check-inline">
-            <input type="checkbox" id="chkLimpiarFondo" checked>
-            Limpiar fondo blanco/sólido del logo automáticamente
-          </label>
-          <div id="previewLogoBox" class="preview-logo-box oculto">
-            <img id="previewLogoImg" src="" alt="Vista previa del logo">
-            <small id="msgColorExtraido">🎨 Color detectado automáticamente</small>
+        <!-- Personalización de Marca (Logo + Color): VISIBLE SOLO EN MODO CORPORATIVO -->
+        <div id="bloqueCorpCrear" class="oculto">
+          <div class="form-group">
+            <label for="newLogoFile">🖼️ Sube el Logo de tu empresa (extrae el color automáticamente)</label>
+            <input type="file" id="newLogoFile" accept="image/*" onchange="procesarLogo(event, false)">
+            <label class="check-inline">
+              <input type="checkbox" id="chkLimpiarFondo" checked>
+              Limpiar fondo blanco/sólido del logo automáticamente
+            </label>
+            <div id="previewLogoBox" class="preview-logo-box oculto">
+              <img id="previewLogoImg" src="" alt="Vista previa del logo">
+              <small id="msgColorExtraido">🎨 Color detectado automáticamente</small>
+            </div>
           </div>
-        </div>
 
-        <div class="form-group sin-margen">
-          <label for="newColor">🎨 Color principal</label>
-          <input type="color" id="newColor" class="input-color" value="#B22222" oninput="aplicarColorEnVivo(this.value)">
-        </div>
-      </div>
-
-        <div class="form-group">
-          <label for="newNombre">🎄 Nombre del evento o empresa *</label>
-          <input type="text" id="newNombre" placeholder="Ej: Navidad Familia Forero / Acme S.A." autocomplete="off">
-        </div>
-
-        <div class="form-group">
-          <label for="newLogoFile">🖼️ Sube tu Logo (personaliza los colores automáticamente)</label>
-          <input type="file" id="newLogoFile" accept="image/*" onchange="procesarLogo(event, false)">
-          <label class="check-inline">
-            <input type="checkbox" id="chkLimpiarFondo" checked>
-            Limpiar fondo blanco/sólido del logo automáticamente
-          </label>
-          <div id="previewLogoBox" class="preview-logo-box oculto">
-            <img id="previewLogoImg" src="" alt="Vista previa del logo">
-            <small id="msgColorExtraido">🎨 Color detectado automáticamente</small>
+          <div class="form-group sin-margen">
+            <label for="newColor">🎨 Color principal de marca</label>
+            <input type="color" id="newColor" class="input-color" value="#1D4ED8" oninput="aplicarColorEnVivo(this.value)">
           </div>
-        </div>
-
-        <div class="form-group sin-margen">
-          <label for="newColor">🎨 Color principal</label>
-          <input type="color" id="newColor" class="input-color" value="#B22222" oninput="aplicarColorEnVivo(this.value)">
         </div>
       </div>
 
@@ -412,30 +389,39 @@
         </button>
         <hr class="divider">
 
-        <details class="acordeon-admin" id="acordeonManual">
-          <summary>➕ Agregar participante manualmente</summary>
+        <details class="acordeon-admin" style="margin-top:8px;">
+          <summary>✏️ Editar evento, reglas o modalidad</summary>
           <div class="form-manual">
-            <label for="manNombre" class="sr-only">Nombre real o Familia</label>
-            <input type="text" id="manNombre" placeholder="Nombre real o Familia *" autocomplete="off">
+            <label for="editNombre">Nombre del evento</label>
+            <input type="text" id="editNombre" placeholder="Nombre del evento" autocomplete="off">
 
-            <div class="input-con-boton">
-              <label for="manClave" class="sr-only">Nombre clave</label>
-              <input type="text" id="manClave" placeholder="Nombre clave (opcional: si está vacío se asigna uno)" autocomplete="off">
-              <button type="button" class="btn-mini" onclick="sugerirNombreClave('manClave')" title="Sugerir aleatorio" aria-label="Sugerir nombre clave aleatorio">🎲</button>
+            <label for="editTema">Modalidad y temática</label>
+            <select id="editTema" onchange="actualizarVisibilidadCorpEdit(this.value)">
+              <option value="NAVIDAD">🎄 Amigo Navideño</option>
+              <option value="AMOR_AMISTAD">❤️ Amigo Secreto / Amor y Amistad</option>
+              <option value="CORPORATIVO">🏢 Corporativo / Empresas (Logo y color)</option>
+            </select>
+
+            <label for="editMonto">Monto sugerido</label>
+            <input type="text" id="editMonto" placeholder="Ej: $50.000 COP" autocomplete="off">
+
+            <label for="editReglas">Reglas adicionales</label>
+            <textarea id="editReglas" rows="2" placeholder="Reglas adicionales"></textarea>
+
+            <!-- Logo y Color personalizados: VISIBLES SOLO EN MODO CORPORATIVO -->
+            <div id="bloqueCorpEditar" class="oculto">
+              <label for="editColor">Color principal de marca</label>
+              <input type="color" id="editColor" class="input-color" value="#1D4ED8">
+
+              <label for="editLogoFile" style="margin-top:8px;">Cambiar logo corporativo (opcional)</label>
+              <input type="file" id="editLogoFile" accept="image/*" onchange="procesarLogo(event, true)">
+              <label class="check-inline">
+                <input type="checkbox" id="chkLimpiarFondoEdit" checked>
+                Limpiar fondo blanco/sólido del nuevo logo
+              </label>
             </div>
 
-            <label for="manOp1" class="sr-only">Opción de regalo 1</label>
-            <input type="text" id="manOp1" placeholder="Opción de regalo #1 *" autocomplete="off">
-
-            <label for="manOp2" class="sr-only">Opción de regalo 2</label>
-            <input type="text" id="manOp2" placeholder="Opción de regalo #2 *" autocomplete="off">
-
-            <label for="manOp3" class="sr-only">Opción de regalo 3</label>
-            <input type="text" id="manOp3" placeholder="Opción de regalo #3 *" autocomplete="off">
-            <label for="manPin" class="sr-only">PIN de 4 dígitos</label>
-            <input type="text" id="manPin" inputmode="numeric" maxlength="4" placeholder="PIN 4 dígitos (opcional: vacío = aleatorio)" autocomplete="off">
-
-            <button type="button" class="btn-secundario" id="btnAgregarManual" onclick="agregarParticipanteManual()">Guardar Participante</button>
+            <button type="button" class="btn-secundario" id="btnGuardarSala" onclick="guardarEdicionSala()">💾 Guardar cambios del evento</button>
           </div>
         </details>
 
