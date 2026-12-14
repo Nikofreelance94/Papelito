@@ -84,17 +84,46 @@
       <hr class="divider">
 
       <!-- Identidad del Evento -->
+      <!-- Identidad del Evento -->
       <div class="bloque-identidad">
         <div class="bloque-titulo">🎨 Identidad del Evento</div>
 
         <div class="form-group">
-          <label for="newTema">✨ Temática visual *</label>
+          <label for="newTema">✨ Modalidad y temática *</label>
           <select id="newTema" onchange="aplicarTemaVisual(this.value)">
-            <option value="NAVIDAD">🎄 Navidad (Nieve y verde pino)</option>
-            <option value="AMOR_AMISTAD">❤️ Amor y Amistad (Corazones y tonos cálidos)</option>
-            <option value="CORPORATIVO">🏢 Corporativo / Neutro (Limpio, sin partículas)</option>
+            <option value="NAVIDAD">🎄 Amigo Navideño (Nieve y ambiente decembrino)</option>
+            <option value="AMOR_AMISTAD">❤️ Amigo Secreto / Amor y Amistad (Corazones y tonos cálidos)</option>
+            <option value="CORPORATIVO">🏢 Corporativo / Empresas (Sobrio + Logo de marca)</option>
           </select>
         </div>
+
+        <!-- Información dinámica acorde a la modalidad elegida -->
+        <div id="infoTematicaCrear" class="info-tematica-box"></div>
+
+        <div class="form-group">
+          <label id="lblNewNombre" for="newNombre">🎄 Nombre del evento o familia *</label>
+          <input type="text" id="newNombre" placeholder="Ej: Amigo Navideño Familia Forero" autocomplete="off">
+        </div>
+
+        <!-- Subida de Logo: VISIBLE SOLO EN MODO CORPORATIVO -->
+        <div id="bloqueLogoCrear" class="form-group oculto">
+          <label for="newLogoFile">🖼️ Sube el Logo de tu empresa (extrae el color automáticamente)</label>
+          <input type="file" id="newLogoFile" accept="image/*" onchange="procesarLogo(event, false)">
+          <label class="check-inline">
+            <input type="checkbox" id="chkLimpiarFondo" checked>
+            Limpiar fondo blanco/sólido del logo automáticamente
+          </label>
+          <div id="previewLogoBox" class="preview-logo-box oculto">
+            <img id="previewLogoImg" src="" alt="Vista previa del logo">
+            <small id="msgColorExtraido">🎨 Color detectado automáticamente</small>
+          </div>
+        </div>
+
+        <div class="form-group sin-margen">
+          <label for="newColor">🎨 Color principal</label>
+          <input type="color" id="newColor" class="input-color" value="#B22222" oninput="aplicarColorEnVivo(this.value)">
+        </div>
+      </div>
 
         <div class="form-group">
           <label for="newNombre">🎄 Nombre del evento o empresa *</label>
@@ -151,6 +180,14 @@
         <input type="password" id="newPass" placeholder="Para gestionar tu sala y ver resultados" autocomplete="new-password">
       </div>
 
+<hr class="divider">
+
+        <div class="form-group">
+          <label for="regPin">🔢 Crea tu PIN secreto de 4 dígitos *</label>
+          <input type="password" id="regPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Ej: 1234 (para abrir o recuperar tu papelito)" autocomplete="off">
+          <small class="ayuda-campo">Solo tú lo sabrás. Evita suplantaciones y te permite volver a ver tu papelito si lo pierdes.</small>
+        </div>
+      
       <button type="button" id="btnCrearSala" onclick="crearSala()">🚀 Crear Sala en Papelito</button>
     </section>
 
@@ -200,28 +237,54 @@
       </div>
     </section>
 
-    <!-- FASE 2: SORTEO -->
+   <!-- FASE 2: SORTEO -->
     <section id="vistaSorteo" class="oculto">
       <div id="formSorteo">
-        <p class="desc">Selecciona tu nombre para descubrir tu papelito secreto:</p>
+        <p class="desc">Selecciona tu nombre e ingresa tu PIN para descubrir (o recuperar) tu papelito secreto:</p>
         <label for="selectParticipante" class="sr-only">Selecciona tu nombre</label>
-        <select id="selectParticipante">
+        <select id="selectParticipante" onchange="actualizarEstadoPinSorteo()">
           <option value="">Cargando participantes...</option>
         </select>
+
+        <div id="grupoPinSorteo" class="form-group" style="margin-top: 12px;">
+          <label for="sorteoPin">🔢 Tu PIN personal de 4 dígitos *</label>
+          <input type="password" id="sorteoPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Ej: 1234" autocomplete="off">
+          <small id="hintReapertura" class="ayuda-campo oculto"></small>
+        </div>
+
         <button type="button" id="btnSacar" onclick="sacarPapelito()">🎁 Sacar mi Papelito 🎁</button>
       </div>
 
+      <!-- Animación de suspenso de ~2 segundos -->
+      <div id="animacionPapelito" class="animacion-papelito oculto">
+        <div class="sobre-animado" aria-hidden="true">
+          <div class="sobre-solapa"></div>
+          <div class="sobre-hoja">🎁</div>
+          <div class="sobre-cuerpo"></div>
+        </div>
+        <div class="texto-suspenso">Desdoblando tu papelito secreto...</div>
+      </div>
+
       <div id="resultadoSorteo" class="caja-destacada oculto">
+        <div id="bannerMagico" class="banner-magico oculto"></div>
         <div class="etiqueta-clave">🕵️ Nombre Clave Asignado</div>
         <div id="sorteoNombreClave" class="nombre-grande"></div>
         <div class="opciones-box">
           <b>🎁 Sus 3 opciones de regalo:</b>
           <ul id="sorteoListaOpciones"></ul>
         </div>
+
         <button type="button" class="btn-secundario" style="margin-top:12px;" onclick="descargarTarjetaPapelito()">
           🖼️ Descargar Tarjeta de mi Papelito (PNG)
         </button>
-        <div class="alerta-captura">📸 Guarda tu tarjeta o toma captura ahora; tu nombre saldrá de la lista.</div>
+
+        <div id="boxCheckRegaloResultado" class="box-check-inline oculto">
+          <button type="button" id="btnCheckRegaloResultado" class="btn-checklist" onclick="alternarRegaloDesdeResultado()">
+            🛍️ Marcar "Ya tengo mi regalo listo"
+          </button>
+        </div>
+
+        <div class="alerta-captura">📸 Guarda tu tarjeta o vuelve a entrar cuando quieras usando tu PIN de 4 dígitos.</div>
         <div class="cta-viral">
           ¿Organizas otro intercambio en tu oficina o con amigos?<br>
           <a href="./">✨ Crea tu propia sala gratis en Papelito →</a>
@@ -243,6 +306,36 @@
           <ul id="consultaListaOpciones"></ul>
         </div>
       </div>
+
+      <hr class="divider">
+
+      <!-- Checklist anónimo de regalos listos -->
+      <div id="boxChecklistFase3" class="caja-checklist">
+        <div class="bloque-label">🛍️ ¿Ya compraste o preparaste tu regalo?</div>
+        <div class="progreso-wrap">
+          <div class="progreso-track">
+            <div id="progresoFillPublico" class="progreso-fill" style="width: 0%;"></div>
+          </div>
+          <small id="textoProgresoPublico" class="progreso-texto">0 de 0 regalos listos</small>
+        </div>
+
+        <p class="desc" style="margin: 10px 0 10px 0; font-size: 12.5px;">
+          Confirma tu avance de forma anónima con tu PIN para ayudar al organizador:
+        </p>
+
+        <div class="form-manual" style="margin-top: 0;">
+          <label for="selectCheckJugador" class="sr-only">Tu nombre</label>
+          <select id="selectCheckJugador">
+            <option value="">-- Selecciona tu nombre --</option>
+          </select>
+          <label for="pinCheckJugador" class="sr-only">Tu PIN de 4 dígitos</label>
+          <input type="password" id="pinCheckJugador" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Tu PIN de 4 dígitos" autocomplete="off">
+          <button type="button" id="btnMarcarRegaloFase3" class="btn-checklist" onclick="marcarRegaloDesdeFase3()">
+            ✅ ¡Ya tengo mi regalo listo!
+          </button>
+        </div>
+      </div>
+      
     </section>
   </main>
 
@@ -292,11 +385,15 @@
             <button type="button" class="btn-secundario" id="btnCopiarEnlace" onclick="copiarEnlace()">📋 Copiar</button>
             <button type="button" class="btn-whatsapp" onclick="compartirWhatsApp()">💬 WhatsApp</button>
             <button type="button" class="btn-secundario" onclick="generarQR()">📱 QR</button>
+            <button type="button" class="btn-afiche" onclick="descargarAficheInvitacion()">
+            🎨 Descargar Afiche con QR (1080×1920)
+          </button>
           </div>
 
           <div id="qrBox" class="qr-box oculto">
             <canvas id="qrCanvas"></canvas>
             <button type="button" class="btn-descargar-qr" onclick="descargarQR()">⬇️ Descargar QR (PNG)</button>
+            
           </div>
         </div>
 
@@ -310,7 +407,9 @@
         </div>
 
         <div id="guiaFaseAdmin" class="guia-organizador"></div>
-
+<button type="button" id="btnModoPresencial" class="btn-presencial oculto" onclick="iniciarModoPresencial()">
+          📱 Modo Presencial: Pasa el Celular
+        </button>
         <hr class="divider">
 
         <details class="acordeon-admin" id="acordeonManual">
@@ -333,6 +432,8 @@
 
             <label for="manOp3" class="sr-only">Opción de regalo 3</label>
             <input type="text" id="manOp3" placeholder="Opción de regalo #3 *" autocomplete="off">
+            <label for="manPin" class="sr-only">PIN de 4 dígitos</label>
+            <input type="text" id="manPin" inputmode="numeric" maxlength="4" placeholder="PIN 4 dígitos (opcional: vacío = aleatorio)" autocomplete="off">
 
             <button type="button" class="btn-secundario" id="btnAgregarManual" onclick="agregarParticipanteManual()">Guardar Participante</button>
           </div>
@@ -344,11 +445,12 @@
             <label for="editNombre">Nombre del evento</label>
             <input type="text" id="editNombre" placeholder="Nombre del evento" autocomplete="off">
 
-            <label for="editTema">Temática visual</label>
-            <select id="editTema">
-              <option value="NAVIDAD">🎄 Navidad</option>
-              <option value="AMOR_AMISTAD">❤️ Amor y Amistad</option>
-              <option value="CORPORATIVO">🏢 Corporativo / Neutro</option>
+           
+            <label for="editTema">Modalidad y temática</label>
+            <select id="editTema" onchange="actualizarVisibilidadLogoEdit(this.value)">
+              <option value="NAVIDAD">🎄 Amigo Navideño</option>
+              <option value="AMOR_AMISTAD">❤️ Amigo Secreto / Amor y Amistad</option>
+              <option value="CORPORATIVO">🏢 Corporativo / Empresas (con Logo)</option>
             </select>
 
             <label for="editColor">Color principal</label>
@@ -360,12 +462,14 @@
             <label for="editReglas">Reglas adicionales</label>
             <textarea id="editReglas" rows="2" placeholder="Reglas adicionales"></textarea>
 
-            <label for="editLogoFile">Cambiar logo (opcional)</label>
-            <input type="file" id="editLogoFile" accept="image/*" onchange="procesarLogo(event, true)">
-            <label class="check-inline">
-              <input type="checkbox" id="chkLimpiarFondoEdit" checked>
-              Limpiar fondo blanco/sólido del nuevo logo
-            </label>
+           <div id="bloqueLogoEditar" class="oculto">
+              <label for="editLogoFile">Cambiar logo corporativo (opcional)</label>
+              <input type="file" id="editLogoFile" accept="image/*" onchange="procesarLogo(event, true)">
+              <label class="check-inline">
+                <input type="checkbox" id="chkLimpiarFondoEdit" checked>
+                Limpiar fondo blanco/sólido del nuevo logo
+              </label>
+            </div>
 
             <button type="button" class="btn-secundario" id="btnGuardarSala" onclick="guardarEdicionSala()">💾 Guardar cambios del evento</button>
           </div>
@@ -385,6 +489,16 @@
         </details>
 
         <hr class="divider">
+        
+        <div id="progresoRegalosAdmin" class="progreso-admin oculto">
+          <div class="progreso-admin-head">
+            <span>🛍️ Avance de regalos listos</span>
+            <b id="progresoTextoAdmin">0 / 0</b>
+          </div>
+          <div class="progreso-track">
+            <div id="progresoBarAdmin" class="progreso-fill" style="width: 0%;"></div>
+          </div>
+        </div>
 
         <div class="header-emparejamientos">
           <div class="bloque-label sin-margen">📋 Participantes inscritos:</div>
@@ -426,6 +540,8 @@
         <input type="text" id="editPartOp2" autocomplete="off">
         <label for="editPartOp3">Opción #3</label>
         <input type="text" id="editPartOp3" autocomplete="off">
+        <label for="editPartPin">PIN secreto (4 dígitos)</label>
+        <input type="text" id="editPartPin" inputmode="numeric" maxlength="4" placeholder="Ej: 1234" autocomplete="off">
         <button type="button" id="btnGuardarPart" onclick="guardarEdicionParticipante()">💾 Guardar cambios</button>
       </div>
     </div>
@@ -443,6 +559,55 @@
     </div>
   </div>
 
+  <!-- MODAL MODO PRESENCIAL: PASA EL CELULAR -->
+  <div id="modalPresencial" class="modal-fondo oculto">
+    <div class="modal-caja" role="dialog" aria-modal="true" style="max-width:420px;">
+      <button type="button" class="btn-cerrar" onclick="cerrarModoPresencial()" aria-label="Salir">✕</button>
+      <img src="isotipo-papelito.webp" alt="Papelito" class="isotipo-modal">
+
+      <!-- Pantalla 1: Escudo de privacidad -->
+      <div id="presencialEspera">
+        <div class="badge" id="presencialProgresoBadge">Turno 1 de 5</div>
+        <h2>📱 Pásale el celular a:</h2>
+        <div id="presencialNombreTurno" class="nombre-grande"></div>
+        <p class="desc">Asegúrate de que nadie más esté mirando la pantalla antes de abrir tu papelito.</p>
+        <button type="button" onclick="revelarTurnoPresencial()">👀 Soy yo, ver mi Papelito</button>
+        <button type="button" class="btn-secundario" style="background:#6B7280;" onclick="saltarTurnoPresencial()">⏭️ No está ahora (saltar)</button>
+      </div>
+
+      <!-- Pantalla 2: Animación de suspenso presencial -->
+      <div id="presencialAnimacion" class="animacion-papelito oculto">
+        <div class="sobre-animado" aria-hidden="true">
+          <div class="sobre-solapa"></div>
+          <div class="sobre-hoja">🎁</div>
+          <div class="sobre-cuerpo"></div>
+        </div>
+        <div class="texto-suspenso">Desdoblando tu papelito...</div>
+      </div>
+
+      <!-- Pantalla 3: Resultado secreto -->
+      <div id="presencialResultado" class="oculto">
+        <div class="etiqueta-clave">🕵️ Te tocó regalarle a:</div>
+        <div id="presencialClave" class="nombre-grande"></div>
+        <div class="opciones-box">
+          <b>🎁 Sus 3 opciones de regalo:</b>
+          <ul id="presencialOpciones"></ul>
+        </div>
+        <div class="alerta-captura">🤫 Memorízalo o anótalo y oculta la pantalla antes de pasar el celular.</div>
+        <button type="button" style="margin-top:12px;" onclick="siguienteTurnoPresencial()">🙈 Ocultar y pasar al siguiente</button>
+      </div>
+
+      <!-- Pantalla 4: Fin del sorteo presencial -->
+      <div id="presencialFin" class="oculto">
+        <h2>🎉 ¡Todos listos!</h2>
+        <p class="desc">Todos los turnos presenciales fueron completados. Ya puedes activar la Fase 3 (Consulta) desde tu panel.</p>
+        <button type="button" onclick="cerrarModoPresencial()">✅ Volver al Panel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CANVAS DE CONFETI -->
+  <canvas id="confettiCanvas" class="confetti-canvas oculto" aria-hidden="true"></canvas>
   <footer>
     <img src="logo-papelito-footer.webp" alt="Papelito" class="logo-footer">
     <p>Desarrollado por <a href="https://niko-freelance.vercel.app/" target="_blank" rel="noopener noreferrer">Niko Freelance</a></p>
