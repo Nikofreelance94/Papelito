@@ -16,7 +16,8 @@ const CONFIG_TEMAS = {
     placeholderClave: 'Ej: Escuadrón Buñuelo',
     colorSugerido: '#B22222',
     permiteLogo: false,
-    infoHtml: '<b>🎄 Modalidad Amigo Navideño</b>Pensado para familias, novenas y reuniones decembrinas. Incluye nieve animada, ambientación festiva y un banco exclusivo de 30 nombres clave navideños.',
+    permiteColor: false,
+    infoHtml: '<b>🎄 Modalidad Amigo Navideño</b>Pensado para familias, novenas y reuniones decembrinas. Incluye paleta navideña oficial, nieve animada y un banco exclusivo de 30 nombres clave navideños.',
     nombresClave: [
       'Escuadrón Buñuelo', 'Natilla Cósmica', 'Reno Rebelde', 'Duende Cafetero',
       'Galleta Ninja', 'Trineo Turbo', 'Estrella Fugaz', 'Muñeco de Nieve 3000',
@@ -38,7 +39,8 @@ const CONFIG_TEMAS = {
     placeholderClave: 'Ej: Cupido Ninja',
     colorSugerido: '#C9184A',
     permiteLogo: false,
-    infoHtml: '<b>❤️ Modalidad Amigo Secreto (Amor y Amistad)</b>Ideal para grupos de amigos, colegios y celebraciones de cariño. Incluye lluvia de corazones, paleta cálida y un banco exclusivo de 30 nombres clave de amistad.',
+    permiteColor: false,
+    infoHtml: '<b>❤️ Modalidad Amigo Secreto (Amor y Amistad)</b>Ideal para grupos de amigos, colegios y celebraciones de cariño. Incluye paleta cálida oficial, lluvia de corazones y un banco exclusivo de 30 nombres clave de amistad.',
     nombresClave: [
       'Cupido Ninja', 'Corazón Eléctrico', 'Endulzada Secreta', 'Flechazo Cósmico',
       'Dulce Misterio', 'Cómplice Estelar', 'Abrazo Turbo', 'Chispa de Cariño',
@@ -60,7 +62,8 @@ const CONFIG_TEMAS = {
     placeholderClave: 'Ej: Maestro del Excel',
     colorSugerido: '#1D4ED8',
     permiteLogo: true,
-    infoHtml: '<b>🏢 Modalidad Corporativa (Personalización con Logo)</b>Diseño sobrio sin partículas para oficinas y áreas de bienestar. Sube el logotipo de tu empresa para extraer su color institucional y usa un banco de 30 nombres clave de oficina.',
+    permiteColor: true,
+    infoHtml: '<b>🏢 Modalidad Corporativa (Logo + Color de Marca)</b>Diseño sobrio sin partículas para oficinas y áreas de bienestar. Sube el logotipo de tu empresa para extraer su color institucional o ajústalo manualmente, con un banco de 30 nombres clave de oficina.',
     nombresClave: [
       'Café de las 8 AM', 'Maestro del Excel', 'Reunión que Era un Mail', 'Teclado Turbo',
       'Ninja del Calendario', 'Modo Avión', 'Enlace en el Chat', 'Micrófono Silenciado',
@@ -76,6 +79,11 @@ const CONFIG_TEMAS = {
 
 function getConfigTema(tema) {
   return CONFIG_TEMAS[tema] || CONFIG_TEMAS.NAVIDAD;
+}
+
+function getColorEfectivoSala(sala) {
+  const cfg = getConfigTema(sala?.tema);
+  return cfg.permiteColor ? (sala?.color_primario || cfg.colorSugerido) : cfg.colorSugerido;
 }
 
 let salaActual = null;
@@ -225,16 +233,16 @@ function aplicarTemaVisual(tema = 'NAVIDAD', actualizarFormularioCrear = true) {
   document.body.classList.remove('tema-navidad', 'tema-amor', 'tema-corporativo');
   document.body.classList.add(cfg.claseBody);
 
-  // Actualizar formulario de creación (logo solo en Corporativo + info contextual)
+  // Actualizar formulario de creación (Logo + Color solo en Corporativo)
   if (actualizarFormularioCrear) {
     const infoBox = document.getElementById('infoTematicaCrear');
-    const bloqueLogo = document.getElementById('bloqueLogoCrear');
+    const bloqueCorp = document.getElementById('bloqueCorpCrear') || document.getElementById('bloqueLogoCrear');
     const lblNombre = document.getElementById('lblNewNombre');
     const inpNombre = document.getElementById('newNombre');
     const inpColor = document.getElementById('newColor');
 
     if (infoBox) infoBox.innerHTML = cfg.infoHtml;
-    if (bloqueLogo) bloqueLogo.classList.toggle('oculto', !cfg.permiteLogo);
+    if (bloqueCorp) bloqueCorp.classList.toggle('oculto', !cfg.permiteColor);
     if (lblNombre) lblNombre.innerText = cfg.labelNombre;
     if (inpNombre) inpNombre.placeholder = cfg.placeholderNombre;
 
@@ -243,8 +251,8 @@ function aplicarTemaVisual(tema = 'NAVIDAD', actualizarFormularioCrear = true) {
       document.getElementById('previewLogoBox')?.classList.add('oculto');
     }
 
-    if (inpColor && !salaActual) {
-      inpColor.value = cfg.colorSugerido;
+    if (!salaActual) {
+      if (inpColor) inpColor.value = cfg.colorSugerido;
       aplicarColorEnVivo(cfg.colorSugerido);
     }
   }
@@ -275,12 +283,22 @@ function aplicarTemaVisual(tema = 'NAVIDAD', actualizarFormularioCrear = true) {
   cont.appendChild(frag);
 }
 
-function actualizarVisibilidadLogoEdit(tema) {
+function actualizarVisibilidadCorpEdit(tema) {
   const cfg = getConfigTema(tema);
-  const bloqueEdit = document.getElementById('bloqueLogoEditar');
-  if (bloqueEdit) bloqueEdit.classList.toggle('oculto', !cfg.permiteLogo);
-  if (!cfg.permiteLogo) logoEditBase64 = null;
+  const bloqueEdit = document.getElementById('bloqueCorpEditar') || document.getElementById('bloqueLogoEditar');
+  if (bloqueEdit) bloqueEdit.classList.toggle('oculto', !cfg.permiteColor);
+
+  if (!cfg.permiteLogo) {
+    logoEditBase64 = null;
+  }
+  if (!cfg.permiteColor) {
+    const inpColor = document.getElementById('editColor');
+    if (inpColor) inpColor.value = cfg.colorSugerido;
+  }
 }
+
+// Alias de compatibilidad si el HTML antiguo llama al nombre previo
+const actualizarVisibilidadLogoEdit = actualizarVisibilidadCorpEdit;
 
 function aplicarColorEnVivo(hexColor) {
   document.documentElement.style.setProperty('--color-primario', hexColor);
@@ -406,7 +424,7 @@ function ejecutarSecuenciaSuspenso(idContenedorAnimacion, onTerminar) {
 }
 
 // ==========================================
-// 5. SUBIDA DE LOGO (SOLO MODO CORPORATIVO), LIMPIEZA Y COLOR
+// 5. SUBIDA DE LOGO (SOLO CORPORATIVO), LIMPIEZA Y COLOR
 // ==========================================
 function limpiarFondoCanvas(ctx, width, height, tolerancia = 35) {
   const imgData = ctx.getImageData(0, 0, width, height);
@@ -509,14 +527,18 @@ function procesarLogo(event, esEdicion = false) {
 
       if (esEdicion) {
         logoEditBase64 = dataUrl;
-        if (colorDetectado) document.getElementById('editColor').value = colorDetectado;
+        if (colorDetectado) {
+          const inpEditColor = document.getElementById('editColor');
+          if (inpEditColor) inpEditColor.value = colorDetectado;
+        }
         mostrarToast('🖼️ Nuevo logo cargado. Pulsa "Guardar cambios" para aplicarlo.');
       } else {
         logoBase64Temporal = dataUrl;
         document.getElementById('previewLogoImg').src = dataUrl;
         document.getElementById('previewLogoBox').classList.remove('oculto');
         if (colorDetectado) {
-          document.getElementById('newColor').value = colorDetectado;
+          const inpColor = document.getElementById('newColor');
+          if (inpColor) inpColor.value = colorDetectado;
           aplicarColorEnVivo(colorDetectado);
           document.getElementById('msgColorExtraido').innerText = `🎨 Color detectado del logo: ${colorDetectado}`;
         }
@@ -534,6 +556,9 @@ function iniciarModoDemo() {
   esModoDemo = true;
   const temaSeleccionado = document.getElementById('newTema')?.value || 'NAVIDAD';
   const cfg = getConfigTema(temaSeleccionado);
+  const colorDemo = cfg.permiteColor
+    ? (document.getElementById('newColor')?.value || cfg.colorSugerido)
+    : cfg.colorSugerido;
 
   salaActual = {
     id: 'demo-papelito',
@@ -541,7 +566,7 @@ function iniciarModoDemo() {
     modo: 'INDIVIDUAL',
     modo_claves: 'JUGADORES',
     tema: temaSeleccionado,
-    color_primario: cfg.colorSugerido,
+    color_primario: colorDemo,
     monto_regalo: '$50.000 COP',
     reglas: 'Entrega el viernes a las 4 PM. ¡Mantén el secreto!',
     fase: 'SORTEO',
@@ -610,9 +635,14 @@ async function crearSala() {
   const tema = document.getElementById('newTema').value;
   const monto = document.getElementById('newMonto').value.trim();
   const reglas = document.getElementById('newReglas').value.trim();
-  const color = document.getElementById('newColor').value;
   const pass = document.getElementById('newPass').value.trim();
   const cfg = getConfigTema(tema);
+
+  // Color personalizado y logo se guardan únicamente en modo Corporativo
+  const colorFinal = cfg.permiteColor
+    ? (document.getElementById('newColor')?.value || cfg.colorSugerido)
+    : cfg.colorSugerido;
+  const logoFinal = cfg.permiteLogo ? (logoBase64Temporal || null) : null;
 
   if (!nombre || !pass) {
     return mostrarToast('⚠️ Completa el nombre del evento y la contraseña de organizador.');
@@ -638,8 +668,8 @@ async function crearSala() {
     p_tema: tema,
     p_monto_regalo: monto || null,
     p_reglas: reglas || null,
-    p_logo_url: cfg.permiteLogo ? (logoBase64Temporal || null) : null,
-    p_color_primario: color,
+    p_logo_url: logoFinal,
+    p_color_primario: colorFinal,
     p_password_admin: pass
   });
 
@@ -657,8 +687,10 @@ async function crearSala() {
 
 function aplicarEncabezadoSala(sala) {
   const cfg = getConfigTema(sala.tema || 'NAVIDAD');
+  const colorEfectivo = getColorEfectivoSala(sala);
+
   aplicarTemaVisual(sala.tema || 'NAVIDAD', false);
-  aplicarColorEnVivo(sala.color_primario || cfg.colorSugerido);
+  aplicarColorEnVivo(colorEfectivo);
   document.title = `${sala.nombre_evento} | ${cfg.nombreCorto} - Papelito`;
   document.getElementById('tituloEvento').innerText = sala.nombre_evento;
   document.getElementById('headerSala').classList.remove('oculto');
@@ -1042,6 +1074,7 @@ async function descargarTarjetaPapelito() {
   if (!ultimoPapelitoRevelado) return mostrarToast('⚠️ Primero saca tu papelito.');
 
   const cfg = getConfigTema(salaActual.tema);
+  const primario = getColorEfectivoSala(salaActual);
   const c = document.createElement('canvas');
   c.width = 900;
   c.height = 1120;
@@ -1050,7 +1083,6 @@ async function descargarTarjetaPapelito() {
   const styles = getComputedStyle(document.body);
   const fondo2 = styles.getPropertyValue('--fondo-2').trim() || '#0F3D2E';
   const dorado = styles.getPropertyValue('--dorado').trim() || '#D4AF37';
-  const primario = salaActual.color_primario || cfg.colorSugerido;
 
   const grad = ctx.createLinearGradient(0, 0, 0, c.height);
   grad.addColorStop(0, primario);
@@ -1289,11 +1321,11 @@ function mostrarControlesAdmin() {
   const temaActual = salaActual.tema || 'NAVIDAD';
   document.getElementById('editNombre').value = salaActual.nombre_evento || '';
   document.getElementById('editTema').value = temaActual;
-  document.getElementById('editColor').value = salaActual.color_primario || '#B22222';
+  document.getElementById('editColor').value = getColorEfectivoSala(salaActual);
   document.getElementById('editMonto').value = salaActual.monto_regalo || '';
   document.getElementById('editReglas').value = salaActual.reglas || '';
   logoEditBase64 = null;
-  actualizarVisibilidadLogoEdit(temaActual);
+  actualizarVisibilidadCorpEdit(temaActual);
 
   renderizarResumenAdmin();
   renderizarExclusiones();
@@ -1424,6 +1456,7 @@ async function descargarAficheInvitacion() {
   mostrarToast('🎨 Generando afiche 1080×1920...', 2500);
 
   const cfg = getConfigTema(salaActual.tema);
+  const primario = getColorEfectivoSala(salaActual);
   const c = document.createElement('canvas');
   c.width = 1080;
   c.height = 1920;
@@ -1434,7 +1467,6 @@ async function descargarAficheInvitacion() {
   const fondo2 = css.getPropertyValue('--fondo-2').trim() || '#0F3D2E';
   const dorado = css.getPropertyValue('--dorado').trim() || '#D4AF37';
   const doradoSuave = css.getPropertyValue('--dorado-suave').trim() || '#FCE9A8';
-  const primario = salaActual.color_primario || cfg.colorSugerido;
 
   // 1. Fondo degradado temático
   const grad = ctx.createLinearGradient(0, 0, 0, c.height);
@@ -1605,7 +1637,7 @@ function generarQR() {
     size: 240,
     padding: 16,
     background: '#FFFFFF',
-    foreground: salaActual.color_primario || '#0F3D2E'
+    foreground: getColorEfectivoSala(salaActual)
   });
   document.getElementById('qrBox').classList.remove('oculto');
 }
@@ -1740,6 +1772,10 @@ async function cerrarModoPresencial() {
 async function guardarEdicionSala() {
   const temaEdit = document.getElementById('editTema').value;
   const cfg = getConfigTema(temaEdit);
+  const colorFinal = cfg.permiteColor
+    ? (document.getElementById('editColor')?.value || cfg.colorSugerido)
+    : cfg.colorSugerido;
+
   const btn = document.getElementById('btnGuardarSala');
   btn.disabled = true;
   btn.innerText = 'Guardando...';
@@ -1749,7 +1785,7 @@ async function guardarEdicionSala() {
     p_password: getAdminPass(),
     p_nombre_evento: document.getElementById('editNombre').value.trim(),
     p_tema: temaEdit,
-    p_color_primario: document.getElementById('editColor').value,
+    p_color_primario: colorFinal,
     p_monto_regalo: document.getElementById('editMonto').value.trim() || null,
     p_reglas: document.getElementById('editReglas').value.trim() || null,
     p_logo_url: cfg.permiteLogo ? (logoEditBase64 || null) : null,
@@ -1821,7 +1857,7 @@ async function guardarExclusionesRPC(nuevasExcs) {
     p_password: getAdminPass(),
     p_nombre_evento: salaActual.nombre_evento,
     p_tema: salaActual.tema || 'NAVIDAD',
-    p_color_primario: salaActual.color_primario,
+    p_color_primario: getColorEfectivoSala(salaActual),
     p_monto_regalo: salaActual.monto_regalo,
     p_reglas: salaActual.reglas,
     p_logo_url: null,
