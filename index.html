@@ -6,29 +6,29 @@
 
   <!-- SEO Principal -->
   <title>Papelito | Amigo Secreto y Amigo Navideño Virtual Sin Registro</title>
-  <meta name="description" content="Organiza tu sorteo de Amigo Secreto, Amigo Navideño o intercambio de regalos 100% virtual y sin registro. Personalízalo fácil para familias, empresas, colegios y amigos en Latinoamérica.">
-  <meta name="keywords" content="amigo secreto virtual, amigo navideño online, sorteo amigo secreto sin registro, amigo invisible, intercambio de regalos, sorteo navideño empresas, juego amigo secreto colegios, papelito">
+  <meta name="description" content="Organiza tu sorteo de Amigo Secreto, Amigo Navideño o intercambio corporativo 100% virtual y sin registro. Personalízalo fácil para familias, empresas, colegios y amigos.">
+  <meta name="keywords" content="amigo secreto virtual, amigo navideño online, sorteo amigo secreto sin registro, amigo invisible, intercambio de regalos, sorteo navideño empresas, papelito">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Papelito">
   <link rel="canonical" href="https://papelito-orcin.vercel.app/">
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/webp" href="isotipo-papelito.webp">
-  <link rel="apple-touch-icon" href="isotipo-papelito.webp">
+  <!-- Favicon e Icono Móvil desde /assets -->
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
 
   <!-- Open Graph (WhatsApp, Facebook y LinkedIn) -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://papelito-orcin.vercel.app/">
   <meta property="og:site_name" content="Papelito">
   <meta property="og:title" content="Papelito | Sortea tu Amigo Secreto Virtual Sin Registro">
-  <meta property="og:description" content="Crea tu sorteo de Amigo Secreto o Amigo Navideño en segundos. 100% online, personalizable e ideal para oficinas, colegios, familias y grupos de amigos.">
-  <meta property="og:image" content="https://papelito-orcin.vercel.app/assets/og-papelito.png">
+  <meta property="og:description" content="Crea tu sorteo de Amigo Secreto, Amigo Navideño o Corporativo en segundos. 100% online y sin registros.">
+  <meta property="og:image" content="https://papelito-orcin.vercel.app/assets/og-papelito.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:locale" content="es_LA">
 
-  <!-- Color de tema móvil -->
-  <meta name="theme-color" content="#B22222">
+  <!-- Color de tema móvil (Identidad Principal) -->
+  <meta name="theme-color" id="metaThemeColor" content="#1F242D">
 
   <!-- Tipografías del Brandboard: Anton + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,27 +36,30 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 
-  <!-- Librerías -->
+  <!-- Librerías (Supabase, QRious y Lottie para isotipo .json) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
 </head>
-<body class="tema-navidad">
+<body class="tema-principal">
+  <!-- Contenedor dinámico de partículas según modalidad -->
   <div class="snow-container" id="snowContainer" aria-hidden="true"></div>
 
   <button type="button" id="btnAbrirAdmin" class="btn-admin-float oculto" onclick="abrirModalAdmin()">🔒 Organizador</button>
 
-  <!-- ENCABEZADO PRINCIPAL DEL SITIO -->
+  <!-- ENCABEZADO PRINCIPAL CON ISOTIPO ANIMADO (.json) + LOGOTIPO DINÁMICO -->
   <header class="site-header">
     <a href="./" class="brand-link" aria-label="Inicio de Papelito">
-      <img src="logo-papelito.webp" alt="Papelito" class="logo-principal">
+      <div id="lottieIsotipo" class="lottie-isotipo" aria-hidden="true"></div>
+      <img id="logoPrincipalImg" src="assets/logo-papelito.webp" alt="Papelito" class="logo-principal">
     </a>
   </header>
 
   <main class="card">
-    <!-- Encabezado dinámico de la sala -->
+    <!-- Encabezado dinámico dentro de una sala -->
     <div id="headerSala" class="oculto">
-      <img id="logoEvento" class="logo-evento oculto" src="" alt="Logo del evento">
-      <div id="badgeFase" class="badge">🎄 Papelito 🎅</div>
+      <img id="logoEvento" class="logo-evento oculto" src="" alt="Logo de la empresa">
+      <div id="badgeFase" class="badge">🎁 Papelito</div>
       <h1 id="tituloEvento">Papelito</h1>
 
       <div id="infoReglasBox" class="info-reglas oculto">
@@ -67,9 +70,9 @@
 
     <!-- PANTALLA 0: INICIO / CREAR NUEVA SALA -->
     <section id="vistaCrearSala" class="oculto">
-      <div class="badge">✨ Tu Amigo Secreto Virtual ✨</div>
+      <div class="badge">✨ Tu Intercambio de Regalos Virtual ✨</div>
       <h1 class="sr-only">Papelito - Amigo Secreto Virtual</h1>
-      <p class="desc">Crea una sala privada para tu familia o empresa en segundos.</p>
+      <p class="desc">Crea una sala privada para tu familia, amigos o empresa en segundos y sin registros.</p>
 
       <button type="button" class="btn-acceso-destacado" onclick="abrirModalAccesoInicio()">
         🔑 Ingresar a un Evento Activo (Organizador)
@@ -83,25 +86,29 @@
 
       <hr class="divider">
 
-     <!-- Identidad del Evento -->
+      <!-- Identidad del Evento -->
       <div class="bloque-identidad">
         <div class="bloque-titulo">🎨 Identidad del Evento</div>
 
         <div class="form-group">
-          <label for="newTema">✨ Modalidad y temática *</label>
-          <select id="newTema" onchange="aplicarTemaVisual(this.value)">
-            <option value="NAVIDAD">🎄 Amigo Navideño (Nieve y ambiente decembrino)</option>
-            <option value="AMOR_AMISTAD">❤️ Amigo Secreto / Amor y Amistad (Corazones y tonos cálidos)</option>
-            <option value="CORPORATIVO">🏢 Corporativo / Empresas (Logo y color de marca)</option>
+          <label for="newTema">✨ Elige la modalidad de tu evento *</label>
+          <select id="newTema" onchange="alCambiarModalidadCrear(this.value)">
+            <option value="" selected>-- Selecciona una modalidad --</option>
+            <option value="NAVIDAD">🎄 Papelito Navideño (Nieve y ambiente decembrino)</option>
+            <option value="AMOR_AMISTAD">❤️ Papelito Secreto (Amor y Amistad)</option>
+            <option value="CORPORATIVO">🏢 Papelito Corporativo (Empresas + Logo de marca)</option>
           </select>
         </div>
 
-        <!-- Información dinámica acorde a la modalidad elegida -->
-        <div id="infoTematicaCrear" class="info-tematica-box"></div>
+        <!-- Ficha informativa dinámica según modalidad -->
+        <div id="infoTematicaCrear" class="info-tematica-box">
+          <b>✨ Personaliza tu experiencia</b>
+          Selecciona arriba si tu evento es <b>Navideño</b>, <b>Secreto (Amor y Amistad)</b> o <b>Corporativo</b> para adaptar los colores, el logotipo y la animación.
+        </div>
 
         <div class="form-group">
-          <label id="lblNewNombre" for="newNombre">🎄 Nombre del evento o familia *</label>
-          <input type="text" id="newNombre" placeholder="Ej: Amigo Navideño Familia Forero" autocomplete="off">
+          <label id="lblNewNombre" for="newNombre">🏷️ Nombre del evento, familia o empresa *</label>
+          <input type="text" id="newNombre" placeholder="Ej: Intercambio Familia Forero / Equipo Acme" autocomplete="off">
         </div>
 
         <!-- Personalización de Marca (Logo + Color): VISIBLE SOLO EN MODO CORPORATIVO -->
@@ -121,7 +128,7 @@
 
           <div class="form-group sin-margen">
             <label for="newColor">🎨 Color principal de marca</label>
-            <input type="color" id="newColor" class="input-color" value="#1D4ED8" oninput="aplicarColorEnVivo(this.value)">
+            <input type="color" id="newColor" class="input-color" value="#2E3E5D" oninput="aplicarColorEnVivo(this.value)">
           </div>
         </div>
       </div>
@@ -157,14 +164,6 @@
         <input type="password" id="newPass" placeholder="Para gestionar tu sala y ver resultados" autocomplete="new-password">
       </div>
 
-<hr class="divider">
-
-        <div class="form-group">
-          <label for="regPin">🔢 Crea tu PIN secreto de 4 dígitos *</label>
-          <input type="password" id="regPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Ej: 1234 (para abrir o recuperar tu papelito)" autocomplete="off">
-          <small class="ayuda-campo">Solo tú lo sabrás. Evita suplantaciones y te permite volver a ver tu papelito si lo pierdes.</small>
-        </div>
-      
       <button type="button" id="btnCrearSala" onclick="crearSala()">🚀 Crear Sala en Papelito</button>
     </section>
 
@@ -201,6 +200,14 @@
           <input type="text" id="regOp3" placeholder="Tercera idea de regalo" autocomplete="off">
         </div>
 
+        <hr class="divider">
+
+        <div class="form-group">
+          <label for="regPin">🔢 Crea tu PIN secreto de 4 dígitos *</label>
+          <input type="password" id="regPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Ej: 1234 (para abrir o recuperar tu papelito)" autocomplete="off">
+          <small class="ayuda-campo">Solo tú lo sabrás. Evita suplantaciones y te permite volver a ver tu papelito si lo pierdes.</small>
+        </div>
+
         <button type="button" id="btnRegistrar" onclick="registrarParticipante()">✨ Completar Registro ✨</button>
       </div>
 
@@ -214,7 +221,7 @@
       </div>
     </section>
 
-   <!-- FASE 2: SORTEO -->
+    <!-- FASE 2: SORTEO -->
     <section id="vistaSorteo" class="oculto">
       <div id="formSorteo">
         <p class="desc">Selecciona tu nombre e ingresa tu PIN para descubrir (o recuperar) tu papelito secreto:</p>
@@ -232,7 +239,7 @@
         <button type="button" id="btnSacar" onclick="sacarPapelito()">🎁 Sacar mi Papelito 🎁</button>
       </div>
 
-      <!-- Animación de suspenso de ~2 segundos -->
+      <!-- Animación de suspenso -->
       <div id="animacionPapelito" class="animacion-papelito oculto">
         <div class="sobre-animado" aria-hidden="true">
           <div class="sobre-solapa"></div>
@@ -312,7 +319,6 @@
           </button>
         </div>
       </div>
-      
     </section>
   </main>
 
@@ -320,7 +326,7 @@
   <div id="modalAccesoInicio" class="modal-fondo oculto" onclick="cerrarSiEsFondo(event, 'modalAccesoInicio')">
     <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="tituloModalInicio">
       <button type="button" class="btn-cerrar" onclick="cerrarModalAccesoInicio()" aria-label="Cerrar">✕</button>
-      <img src="isotipo-papelito.webp" alt="Papelito" class="isotipo-modal">
+      <img src="assets/isotipo-papelito.webp" alt="Papelito" class="isotipo-modal">
       <h2 id="tituloModalInicio">🔑 Ingresar a mi Sala</h2>
       <p class="desc">Ingresa el código de tu sala y tu contraseña de organizador.</p>
 
@@ -340,7 +346,7 @@
   <div id="modalAdmin" class="modal-fondo oculto" onclick="cerrarSiEsFondo(event, 'modalAdmin')">
     <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="tituloModalAdmin">
       <button type="button" class="btn-cerrar" onclick="cerrarModalAdmin()" aria-label="Cerrar">✕</button>
-      <img src="isotipo-papelito.webp" alt="Papelito" class="isotipo-modal">
+      <img src="assets/isotipo-papelito.webp" alt="Papelito" class="isotipo-modal">
       <h2 id="tituloModalAdmin">🔒 Panel de Organizador</h2>
 
       <div id="adminLogin">
@@ -362,15 +368,15 @@
             <button type="button" class="btn-secundario" id="btnCopiarEnlace" onclick="copiarEnlace()">📋 Copiar</button>
             <button type="button" class="btn-whatsapp" onclick="compartirWhatsApp()">💬 WhatsApp</button>
             <button type="button" class="btn-secundario" onclick="generarQR()">📱 QR</button>
-            <button type="button" class="btn-afiche" onclick="descargarAficheInvitacion()">
+          </div>
+
+          <button type="button" class="btn-afiche" onclick="descargarAficheInvitacion()">
             🎨 Descargar Afiche con QR (1080×1920)
           </button>
-          </div>
 
           <div id="qrBox" class="qr-box oculto">
             <canvas id="qrCanvas"></canvas>
             <button type="button" class="btn-descargar-qr" onclick="descargarQR()">⬇️ Descargar QR (PNG)</button>
-            
           </div>
         </div>
 
@@ -384,10 +390,40 @@
         </div>
 
         <div id="guiaFaseAdmin" class="guia-organizador"></div>
-<button type="button" id="btnModoPresencial" class="btn-presencial oculto" onclick="iniciarModoPresencial()">
+
+        <button type="button" id="btnModoPresencial" class="btn-presencial oculto" onclick="iniciarModoPresencial()">
           📱 Modo Presencial: Pasa el Celular
         </button>
+
         <hr class="divider">
+
+        <details class="acordeon-admin" id="acordeonManual">
+          <summary>➕ Agregar participante manualmente</summary>
+          <div class="form-manual">
+            <label for="manNombre" class="sr-only">Nombre real o Familia</label>
+            <input type="text" id="manNombre" placeholder="Nombre real o Familia *" autocomplete="off">
+
+            <div class="input-con-boton">
+              <label for="manClave" class="sr-only">Nombre clave</label>
+              <input type="text" id="manClave" placeholder="Nombre clave (opcional: vacío = aleatorio)" autocomplete="off">
+              <button type="button" class="btn-mini" onclick="sugerirNombreClave('manClave')" title="Sugerir aleatorio" aria-label="Sugerir nombre clave aleatorio">🎲</button>
+            </div>
+
+            <label for="manOp1" class="sr-only">Opción de regalo 1</label>
+            <input type="text" id="manOp1" placeholder="Opción de regalo #1 *" autocomplete="off">
+
+            <label for="manOp2" class="sr-only">Opción de regalo 2</label>
+            <input type="text" id="manOp2" placeholder="Opción de regalo #2 *" autocomplete="off">
+
+            <label for="manOp3" class="sr-only">Opción de regalo 3</label>
+            <input type="text" id="manOp3" placeholder="Opción de regalo #3 *" autocomplete="off">
+
+            <label for="manPin" class="sr-only">PIN de 4 dígitos</label>
+            <input type="text" id="manPin" inputmode="numeric" maxlength="4" placeholder="PIN 4 dígitos (opcional: vacío = aleatorio)" autocomplete="off">
+
+            <button type="button" class="btn-secundario" id="btnAgregarManual" onclick="agregarParticipanteManual()">Guardar Participante</button>
+          </div>
+        </details>
 
         <details class="acordeon-admin" style="margin-top:8px;">
           <summary>✏️ Editar evento, reglas o modalidad</summary>
@@ -397,9 +433,9 @@
 
             <label for="editTema">Modalidad y temática</label>
             <select id="editTema" onchange="actualizarVisibilidadCorpEdit(this.value)">
-              <option value="NAVIDAD">🎄 Amigo Navideño</option>
-              <option value="AMOR_AMISTAD">❤️ Amigo Secreto / Amor y Amistad</option>
-              <option value="CORPORATIVO">🏢 Corporativo / Empresas (Logo y color)</option>
+              <option value="NAVIDAD">🎄 Papelito Navideño</option>
+              <option value="AMOR_AMISTAD">❤️ Papelito Secreto (Amor y Amistad)</option>
+              <option value="CORPORATIVO">🏢 Papelito Corporativo (Logo y color)</option>
             </select>
 
             <label for="editMonto">Monto sugerido</label>
@@ -411,45 +447,9 @@
             <!-- Logo y Color personalizados: VISIBLES SOLO EN MODO CORPORATIVO -->
             <div id="bloqueCorpEditar" class="oculto">
               <label for="editColor">Color principal de marca</label>
-              <input type="color" id="editColor" class="input-color" value="#1D4ED8">
+              <input type="color" id="editColor" class="input-color" value="#2E3E5D">
 
               <label for="editLogoFile" style="margin-top:8px;">Cambiar logo corporativo (opcional)</label>
-              <input type="file" id="editLogoFile" accept="image/*" onchange="procesarLogo(event, true)">
-              <label class="check-inline">
-                <input type="checkbox" id="chkLimpiarFondoEdit" checked>
-                Limpiar fondo blanco/sólido del nuevo logo
-              </label>
-            </div>
-
-            <button type="button" class="btn-secundario" id="btnGuardarSala" onclick="guardarEdicionSala()">💾 Guardar cambios del evento</button>
-          </div>
-        </details>
-
-        <details class="acordeon-admin" style="margin-top:8px;">
-          <summary>✏️ Editar evento, reglas, tema o logo</summary>
-          <div class="form-manual">
-            <label for="editNombre">Nombre del evento</label>
-            <input type="text" id="editNombre" placeholder="Nombre del evento" autocomplete="off">
-
-           
-            <label for="editTema">Modalidad y temática</label>
-            <select id="editTema" onchange="actualizarVisibilidadLogoEdit(this.value)">
-              <option value="NAVIDAD">🎄 Amigo Navideño</option>
-              <option value="AMOR_AMISTAD">❤️ Amigo Secreto / Amor y Amistad</option>
-              <option value="CORPORATIVO">🏢 Corporativo / Empresas (con Logo)</option>
-            </select>
-
-            <label for="editColor">Color principal</label>
-            <input type="color" id="editColor" class="input-color">
-
-            <label for="editMonto">Monto sugerido</label>
-            <input type="text" id="editMonto" placeholder="Ej: $50.000 COP" autocomplete="off">
-
-            <label for="editReglas">Reglas adicionales</label>
-            <textarea id="editReglas" rows="2" placeholder="Reglas adicionales"></textarea>
-
-           <div id="bloqueLogoEditar" class="oculto">
-              <label for="editLogoFile">Cambiar logo corporativo (opcional)</label>
               <input type="file" id="editLogoFile" accept="image/*" onchange="procesarLogo(event, true)">
               <label class="check-inline">
                 <input type="checkbox" id="chkLimpiarFondoEdit" checked>
@@ -475,7 +475,7 @@
         </details>
 
         <hr class="divider">
-        
+
         <div id="progresoRegalosAdmin" class="progreso-admin oculto">
           <div class="progreso-admin-head">
             <span>🛍️ Avance de regalos listos</span>
@@ -549,9 +549,8 @@
   <div id="modalPresencial" class="modal-fondo oculto">
     <div class="modal-caja" role="dialog" aria-modal="true" style="max-width:420px;">
       <button type="button" class="btn-cerrar" onclick="cerrarModoPresencial()" aria-label="Salir">✕</button>
-      <img src="isotipo-papelito.webp" alt="Papelito" class="isotipo-modal">
+      <img src="assets/isotipo-papelito.webp" alt="Papelito" class="isotipo-modal">
 
-      <!-- Pantalla 1: Escudo de privacidad -->
       <div id="presencialEspera">
         <div class="badge" id="presencialProgresoBadge">Turno 1 de 5</div>
         <h2>📱 Pásale el celular a:</h2>
@@ -561,7 +560,6 @@
         <button type="button" class="btn-secundario" style="background:#6B7280;" onclick="saltarTurnoPresencial()">⏭️ No está ahora (saltar)</button>
       </div>
 
-      <!-- Pantalla 2: Animación de suspenso presencial -->
       <div id="presencialAnimacion" class="animacion-papelito oculto">
         <div class="sobre-animado" aria-hidden="true">
           <div class="sobre-solapa"></div>
@@ -571,7 +569,6 @@
         <div class="texto-suspenso">Desdoblando tu papelito...</div>
       </div>
 
-      <!-- Pantalla 3: Resultado secreto -->
       <div id="presencialResultado" class="oculto">
         <div class="etiqueta-clave">🕵️ Te tocó regalarle a:</div>
         <div id="presencialClave" class="nombre-grande"></div>
@@ -583,7 +580,6 @@
         <button type="button" style="margin-top:12px;" onclick="siguienteTurnoPresencial()">🙈 Ocultar y pasar al siguiente</button>
       </div>
 
-      <!-- Pantalla 4: Fin del sorteo presencial -->
       <div id="presencialFin" class="oculto">
         <h2>🎉 ¡Todos listos!</h2>
         <p class="desc">Todos los turnos presenciales fueron completados. Ya puedes activar la Fase 3 (Consulta) desde tu panel.</p>
@@ -594,8 +590,9 @@
 
   <!-- CANVAS DE CONFETI -->
   <canvas id="confettiCanvas" class="confetti-canvas oculto" aria-hidden="true"></canvas>
+
   <footer>
-    <img src="logo-papelito-footer.webp" alt="Papelito" class="logo-footer">
+    <img src="assets/logo-papelito-footer.webp" alt="Papelito" class="logo-footer">
     <p>Desarrollado por <a href="https://niko-freelance.vercel.app/" target="_blank" rel="noopener noreferrer">Niko Freelance</a></p>
   </footer>
 
