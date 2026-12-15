@@ -6,18 +6,36 @@ const SUPABASE_KEY = 'sb_publishable_xJBQ5IaggAso3ss8P1TasQ_9hNVPc4v';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const CONFIG_TEMAS = {
+  PRINCIPAL: {
+    claseBody: 'tema-principal',
+    logoHeader: 'assets/logo-papelito.webp',
+    themeMeta: '#1F242D',
+    icono: '🎁',
+    nombreCorto: 'Papelito',
+    etiquetaAfiche: '🎁 INTERCAMBIO DE REGALOS VIRTUAL',
+    labelNombre: '🏷️ Nombre del evento, familia o empresa *',
+    placeholderNombre: 'Ej: Intercambio Familia Forero / Equipo Acme',
+    placeholderClave: 'Ej: Escuadrón Buñuelo',
+    colorSugerido: '#C88A2E',
+    permiteLogo: false,
+    permiteColor: false,
+    infoHtml: '<b>✨ Personaliza tu experiencia</b>Selecciona arriba si tu evento es <b>Navideño</b>, <b>Secreto (Amor y Amistad)</b> o <b>Corporativo</b> para adaptar los colores, el logotipo y la animación.',
+    nombresClave: []
+  },
   NAVIDAD: {
     claseBody: 'tema-navidad',
+    logoHeader: 'assets/logo-navideno.webp',
+    themeMeta: '#14523E',
     icono: '🎄',
-    nombreCorto: 'Amigo Navideño',
-    etiquetaAfiche: '🎄 AMIGO NAVIDEÑO VIRTUAL',
+    nombreCorto: 'Papelito Navideño',
+    etiquetaAfiche: '🎄 PAPELITO NAVIDEÑO VIRTUAL',
     labelNombre: '🎄 Nombre del evento o familia *',
     placeholderNombre: 'Ej: Amigo Navideño Familia Forero',
     placeholderClave: 'Ej: Escuadrón Buñuelo',
-    colorSugerido: '#B22222',
+    colorSugerido: '#E63A26',
     permiteLogo: false,
     permiteColor: false,
-    infoHtml: '<b>🎄 Modalidad Amigo Navideño</b>Pensado para familias, novenas y reuniones decembrinas. Incluye paleta navideña oficial, nieve animada y un banco exclusivo de 30 nombres clave navideños.',
+    infoHtml: '<b>🎄 Modalidad Papelito Navideño</b>Pensado para familias, novenas y reuniones decembrinas. Activa la paleta navideña oficial, nieve animada y un banco exclusivo de 30 nombres clave navideños.',
     nombresClave: [
       'Escuadrón Buñuelo', 'Natilla Cósmica', 'Reno Rebelde', 'Duende Cafetero',
       'Galleta Ninja', 'Trineo Turbo', 'Estrella Fugaz', 'Muñeco de Nieve 3000',
@@ -30,17 +48,19 @@ const CONFIG_TEMAS = {
     ]
   },
   AMOR_AMISTAD: {
-    claseBody: 'tema-amor',
+    claseBody: 'tema-secreto',
+    logoHeader: 'assets/logo-secreto.webp',
+    themeMeta: '#C03A45',
     icono: '❤️',
-    nombreCorto: 'Amigo Secreto',
-    etiquetaAfiche: '❤️ AMIGO SECRETO • AMOR Y AMISTAD',
+    nombreCorto: 'Papelito Secreto',
+    etiquetaAfiche: '❤️ PAPELITO SECRETO • AMOR Y AMISTAD',
     labelNombre: '❤️ Nombre del grupo o celebración *',
     placeholderNombre: 'Ej: Amor y Amistad Grupo Universidad',
     placeholderClave: 'Ej: Cupido Ninja',
-    colorSugerido: '#C9184A',
+    colorSugerido: '#C03A45',
     permiteLogo: false,
     permiteColor: false,
-    infoHtml: '<b>❤️ Modalidad Amigo Secreto (Amor y Amistad)</b>Ideal para grupos de amigos, colegios y celebraciones de cariño. Incluye paleta cálida oficial, lluvia de corazones y un banco exclusivo de 30 nombres clave de amistad.',
+    infoHtml: '<b>❤️ Modalidad Papelito Secreto (Amor y Amistad)</b>Ideal para grupos de amigos, colegios y celebraciones de cariño. Activa la paleta carmesí y rosa suave, lluvia de corazones y 30 nombres clave de amistad.',
     nombresClave: [
       'Cupido Ninja', 'Corazón Eléctrico', 'Endulzada Secreta', 'Flechazo Cósmico',
       'Dulce Misterio', 'Cómplice Estelar', 'Abrazo Turbo', 'Chispa de Cariño',
@@ -54,16 +74,18 @@ const CONFIG_TEMAS = {
   },
   CORPORATIVO: {
     claseBody: 'tema-corporativo',
+    logoHeader: 'assets/logo-corporativo.webp',
+    themeMeta: '#2E3E5D',
     icono: '🏢',
-    nombreCorto: 'Intercambio Corporativo',
-    etiquetaAfiche: '🏢 INTERCAMBIO DE REGALOS',
+    nombreCorto: 'Papelito Corporativo',
+    etiquetaAfiche: '🏢 PAPELITO CORPORATIVO',
     labelNombre: '🏢 Nombre de la empresa o equipo *',
     placeholderNombre: 'Ej: Intercambio Equipo Marketing / Acme S.A.',
     placeholderClave: 'Ej: Maestro del Excel',
-    colorSugerido: '#1D4ED8',
+    colorSugerido: '#2E3E5D',
     permiteLogo: true,
     permiteColor: true,
-    infoHtml: '<b>🏢 Modalidad Corporativa (Logo + Color de Marca)</b>Diseño sobrio sin partículas para oficinas y áreas de bienestar. Sube el logotipo de tu empresa para extraer su color institucional o ajústalo manualmente, con un banco de 30 nombres clave de oficina.',
+    infoHtml: '<b>🏢 Modalidad Papelito Corporativo (Logo + Color de Marca)</b>Diseño ejecutivo con partículas geométricas sutiles. Sube el logotipo de tu empresa para extraer su color institucional o ajústalo manualmente, con 30 nombres clave de oficina.',
     nombresClave: [
       'Café de las 8 AM', 'Maestro del Excel', 'Reunión que Era un Mail', 'Teclado Turbo',
       'Ninja del Calendario', 'Modo Avión', 'Enlace en el Chat', 'Micrófono Silenciado',
@@ -78,11 +100,11 @@ const CONFIG_TEMAS = {
 };
 
 function getConfigTema(tema) {
-  return CONFIG_TEMAS[tema] || CONFIG_TEMAS.NAVIDAD;
+  return CONFIG_TEMAS[tema] || CONFIG_TEMAS.PRINCIPAL;
 }
 
 function getColorEfectivoSala(sala) {
-  const cfg = getConfigTema(sala?.tema);
+  const cfg = getConfigTema(sala?.tema || 'NAVIDAD');
   return cfg.permiteColor ? (sala?.color_primario || cfg.colorSugerido) : cfg.colorSugerido;
 }
 
@@ -94,10 +116,11 @@ let participantesAdmin = [];
 let logoBase64Temporal = null;
 let logoEditBase64 = null;
 let ultimoPapelitoRevelado = null;
-let contextoJugadorActivo = null; // { id, pin, token, regalo_listo }
+let contextoJugadorActivo = null;
 let colaPresencial = [];
 let indicePresencial = 0;
 let esModoDemo = false;
+let animacionLottie = null;
 let toastTimer = null;
 
 // ==========================================
@@ -187,10 +210,10 @@ function dibujarTextoMultilinea(ctx, texto, x, y, maxWidth, lineHeight, maxLines
 }
 
 // ==========================================
-// 3. INICIO, TEMAS Y SALAS RECIENTES
+// 3. INICIO, LOTTIE AUTOPLAY (.json) Y CAMBIO DE MODALIDAD
 // ==========================================
 window.addEventListener('DOMContentLoaded', async () => {
-  aplicarTemaVisual('NAVIDAD', true);
+  iniciarAnimacionLottie();
   configurarAtajosTeclado();
 
   const params = new URLSearchParams(window.location.search);
@@ -198,6 +221,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   const ticket = params.get('ticket');
 
   if (!salaId) {
+    // Pantalla principal carga con los colores originales de la app (#1F242D + #C88A2E + #F6F2E9)
+    aplicarTemaVisual('PRINCIPAL', true);
     document.getElementById('vistaCrearSala').classList.remove('oculto');
     mostrarSalasRecientes();
   } else {
@@ -207,6 +232,27 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   }
 });
+
+function iniciarAnimacionLottie() {
+  const contenedor = document.getElementById('lottieIsotipo');
+  if (!contenedor || typeof lottie === 'undefined') {
+    if (contenedor) contenedor.classList.add('oculto');
+    return;
+  }
+
+  animacionLottie = lottie.loadAnimation({
+    container: contenedor,
+    renderer: 'svg',
+    loop: true,
+    autoplay: true,
+    path: 'assets/isotipo-animacion.json'
+  });
+
+  // Si aún no has subido el archivo .json a assets/, oculta el contenedor sin dejar hueco
+  animacionLottie.addEventListener('data_failed', () => {
+    contenedor.classList.add('oculto');
+  });
+}
 
 function configurarAtajosTeclado() {
   document.getElementById('loginSalaPass')?.addEventListener('keydown', (e) => {
@@ -227,16 +273,40 @@ function configurarAtajosTeclado() {
   });
 }
 
-function aplicarTemaVisual(tema = 'NAVIDAD', actualizarFormularioCrear = true) {
+function alCambiarModalidadCrear(valor) {
+  const tema = valor || 'PRINCIPAL';
+  aplicarTemaVisual(tema, true);
+}
+
+function aplicarTemaVisual(tema = 'PRINCIPAL', actualizarFormularioCrear = true) {
   const cfg = getConfigTema(tema);
 
-  document.body.classList.remove('tema-navidad', 'tema-amor', 'tema-corporativo');
+  // 1. Cambiar paleta CSS en <body>
+  document.body.classList.remove('tema-principal', 'tema-navidad', 'tema-secreto', 'tema-corporativo');
   document.body.classList.add(cfg.claseBody);
 
-  // Actualizar formulario de creación (Logo + Color solo en Corporativo)
+  // Limpiar sobrescrituras inline de color antes de aplicar el tema
+  document.documentElement.style.removeProperty('--color-primario');
+  document.documentElement.style.removeProperty('--btn-texto');
+
+  // 2. Cambiar logotipo principal del header y color de barra móvil
+  const logoHeader = document.getElementById('logoPrincipalImg');
+  if (logoHeader) {
+    logoHeader.src = cfg.logoHeader;
+    logoHeader.alt = cfg.nombreCorto;
+  }
+  const metaTheme = document.getElementById('metaThemeColor');
+  if (metaTheme) metaTheme.setAttribute('content', cfg.themeMeta);
+
+  // 3. Reiniciar reproducción de la animación Lottie del isotipo al cambiar modalidad
+  if (animacionLottie && !document.getElementById('lottieIsotipo')?.classList.contains('oculto')) {
+    animacionLottie.goToAndPlay(0, true);
+  }
+
+  // 4. Actualizar formulario de creación (Logo + Color solo en Corporativo)
   if (actualizarFormularioCrear) {
     const infoBox = document.getElementById('infoTematicaCrear');
-    const bloqueCorp = document.getElementById('bloqueCorpCrear') || document.getElementById('bloqueLogoCrear');
+    const bloqueCorp = document.getElementById('bloqueCorpCrear');
     const lblNombre = document.getElementById('lblNewNombre');
     const inpNombre = document.getElementById('newNombre');
     const inpColor = document.getElementById('newColor');
@@ -251,24 +321,36 @@ function aplicarTemaVisual(tema = 'NAVIDAD', actualizarFormularioCrear = true) {
       document.getElementById('previewLogoBox')?.classList.add('oculto');
     }
 
-    if (!salaActual) {
-      if (inpColor) inpColor.value = cfg.colorSugerido;
-      aplicarColorEnVivo(cfg.colorSugerido);
+    if (!salaActual && inpColor) {
+      inpColor.value = cfg.colorSugerido;
     }
   }
 
-  // Partículas dinámicas según modalidad
+  // 5. Cambiar animación de partículas de fondo según modalidad
+  renderizarAnimacionFondo(tema);
+}
+
+function renderizarAnimacionFondo(tema) {
   const cont = document.getElementById('snowContainer');
   if (!cont) return;
   cont.innerHTML = '';
-  if (tema === 'CORPORATIVO') return;
+
+  // En pantalla principal sin modalidad seleccionada no hay partículas (fondo limpio original)
+  if (tema === 'PRINCIPAL') return;
 
   const frag = document.createDocumentFragment();
-  for (let i = 0; i < 36; i++) {
+  const cantidad = tema === 'CORPORATIVO' ? 22 : 36;
+
+  for (let i = 0; i < cantidad; i++) {
     const el = document.createElement('div');
     if (tema === 'AMOR_AMISTAD') {
       el.className = 'particula-corazon';
       el.textContent = i % 2 === 0 ? '❤️' : '✨';
+    } else if (tema === 'CORPORATIVO') {
+      el.className = 'particula-corp';
+      const s = Math.random() * 8 + 6;
+      el.style.width = `${s}px`;
+      el.style.height = `${s}px`;
     } else {
       el.className = 'snowflake';
       const s = Math.random() * 6 + 3;
@@ -285,23 +367,19 @@ function aplicarTemaVisual(tema = 'NAVIDAD', actualizarFormularioCrear = true) {
 
 function actualizarVisibilidadCorpEdit(tema) {
   const cfg = getConfigTema(tema);
-  const bloqueEdit = document.getElementById('bloqueCorpEditar') || document.getElementById('bloqueLogoEditar');
+  const bloqueEdit = document.getElementById('bloqueCorpEditar');
   if (bloqueEdit) bloqueEdit.classList.toggle('oculto', !cfg.permiteColor);
 
-  if (!cfg.permiteLogo) {
-    logoEditBase64 = null;
-  }
+  if (!cfg.permiteLogo) logoEditBase64 = null;
   if (!cfg.permiteColor) {
     const inpColor = document.getElementById('editColor');
     if (inpColor) inpColor.value = cfg.colorSugerido;
   }
 }
 
-// Alias de compatibilidad si el HTML antiguo llama al nombre previo
-const actualizarVisibilidadLogoEdit = actualizarVisibilidadCorpEdit;
-
 function aplicarColorEnVivo(hexColor) {
   document.documentElement.style.setProperty('--color-primario', hexColor);
+  document.documentElement.style.setProperty('--btn-texto', '#FFFFFF');
 }
 
 function guardarSalaReciente(id, nombre) {
@@ -344,10 +422,10 @@ function lanzarConfeti() {
 
   const css = getComputedStyle(document.body);
   const paleta = [
-    css.getPropertyValue('--color-primario').trim() || '#B22222',
-    css.getPropertyValue('--dorado').trim() || '#D4AF37',
-    css.getPropertyValue('--dorado-suave').trim() || '#FCE9A8',
-    css.getPropertyValue('--fondo-1').trim() || '#185A43',
+    css.getPropertyValue('--color-primario').trim() || '#C88A2E',
+    css.getPropertyValue('--dorado').trim() || '#C88A2E',
+    css.getPropertyValue('--dorado-suave').trim() || '#F6F2E9',
+    css.getPropertyValue('--fondo-2').trim() || '#1F242D',
     '#FFFFFF'
   ];
 
@@ -554,8 +632,8 @@ function procesarLogo(event, esEdicion = false) {
 // ==========================================
 function iniciarModoDemo() {
   esModoDemo = true;
-  const temaSeleccionado = document.getElementById('newTema')?.value || 'NAVIDAD';
-  const cfg = getConfigTema(temaSeleccionado);
+  const temaElegido = document.getElementById('newTema')?.value || 'NAVIDAD';
+  const cfg = getConfigTema(temaElegido);
   const colorDemo = cfg.permiteColor
     ? (document.getElementById('newColor')?.value || cfg.colorSugerido)
     : cfg.colorSugerido;
@@ -565,7 +643,7 @@ function iniciarModoDemo() {
     nombre_evento: `Demo ${cfg.nombreCorto}`,
     modo: 'INDIVIDUAL',
     modo_claves: 'JUGADORES',
-    tema: temaSeleccionado,
+    tema: temaElegido,
     color_primario: colorDemo,
     monto_regalo: '$50.000 COP',
     reglas: 'Entrega el viernes a las 4 PM. ¡Mantén el secreto!',
@@ -629,24 +707,27 @@ async function ingresarComoOrganizadorInicio() {
 // 8. CREAR Y CARGAR SALA (VÍA RPC)
 // ==========================================
 async function crearSala() {
+  const tema = document.getElementById('newTema').value;
   const nombre = document.getElementById('newNombre').value.trim();
   const modo = document.getElementById('newModo').value;
   const modoClaves = document.getElementById('newModoClaves').value;
-  const tema = document.getElementById('newTema').value;
   const monto = document.getElementById('newMonto').value.trim();
   const reglas = document.getElementById('newReglas').value.trim();
   const pass = document.getElementById('newPass').value.trim();
-  const cfg = getConfigTema(tema);
 
-  // Color personalizado y logo se guardan únicamente en modo Corporativo
+  if (!tema) {
+    document.getElementById('newTema').focus();
+    return mostrarToast('⚠️ Selecciona primero la modalidad de tu evento (Navideño, Secreto o Corporativo).');
+  }
+  if (!nombre || !pass) {
+    return mostrarToast('⚠️ Completa el nombre del evento y la contraseña de organizador.');
+  }
+
+  const cfg = getConfigTema(tema);
   const colorFinal = cfg.permiteColor
     ? (document.getElementById('newColor')?.value || cfg.colorSugerido)
     : cfg.colorSugerido;
   const logoFinal = cfg.permiteLogo ? (logoBase64Temporal || null) : null;
-
-  if (!nombre || !pass) {
-    return mostrarToast('⚠️ Completa el nombre del evento y la contraseña de organizador.');
-  }
 
   const baseSlug = nombre
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -686,16 +767,20 @@ async function crearSala() {
 }
 
 function aplicarEncabezadoSala(sala) {
-  const cfg = getConfigTema(sala.tema || 'NAVIDAD');
+  const temaSala = sala.tema || 'NAVIDAD';
+  const cfg = getConfigTema(temaSala);
   const colorEfectivo = getColorEfectivoSala(sala);
 
-  aplicarTemaVisual(sala.tema || 'NAVIDAD', false);
-  aplicarColorEnVivo(colorEfectivo);
-  document.title = `${sala.nombre_evento} | ${cfg.nombreCorto} - Papelito`;
+  aplicarTemaVisual(temaSala, false);
+  if (cfg.permiteColor && sala.color_primario && sala.color_primario !== cfg.colorSugerido) {
+    aplicarColorEnVivo(colorEfectivo);
+  }
+
+  document.title = `${sala.nombre_evento} | ${cfg.nombreCorto}`;
   document.getElementById('tituloEvento').innerText = sala.nombre_evento;
   document.getElementById('headerSala').classList.remove('oculto');
 
-  // Logo visible únicamente en modalidad Corporativa
+  // Logo de empresa visible únicamente en modalidad Corporativa
   const img = document.getElementById('logoEvento');
   if (cfg.permiteLogo && sala.logo_url) {
     img.src = sala.logo_url;
@@ -767,7 +852,7 @@ function renderizarVistaFaseActual() {
     document.getElementById(id).classList.add('oculto');
   });
 
-  const cfg = getConfigTema(salaActual.tema);
+  const cfg = getConfigTema(salaActual.tema || 'NAVIDAD');
   const badge = document.getElementById('badgeFase');
   if (salaActual.fase === 'REGISTRO') {
     badge.innerText = `${cfg.icono} ${cfg.nombreCorto} • Fase 1: Inscripción`;
@@ -926,7 +1011,7 @@ async function sacarPapelito() {
   const pin = soloDigitos(document.getElementById('sorteoPin').value);
 
   if (esModoDemo) {
-    const cfg = getConfigTema(salaActual.tema);
+    const cfg = getConfigTema(salaActual.tema || 'NAVIDAD');
     ultimoPapelitoRevelado = {
       nombre_clave: cfg.nombresClave[Math.floor(Math.random() * cfg.nombresClave.length)],
       opcion_1: 'Café colombiano de origen',
@@ -1073,7 +1158,7 @@ async function alternarRegaloDesdeResultado() {
 async function descargarTarjetaPapelito() {
   if (!ultimoPapelitoRevelado) return mostrarToast('⚠️ Primero saca tu papelito.');
 
-  const cfg = getConfigTema(salaActual.tema);
+  const cfg = getConfigTema(salaActual.tema || 'NAVIDAD');
   const primario = getColorEfectivoSala(salaActual);
   const c = document.createElement('canvas');
   c.width = 900;
@@ -1081,8 +1166,8 @@ async function descargarTarjetaPapelito() {
   const ctx = c.getContext('2d');
 
   const styles = getComputedStyle(document.body);
-  const fondo2 = styles.getPropertyValue('--fondo-2').trim() || '#0F3D2E';
-  const dorado = styles.getPropertyValue('--dorado').trim() || '#D4AF37';
+  const fondo2 = styles.getPropertyValue('--fondo-2').trim() || '#1F242D';
+  const dorado = styles.getPropertyValue('--dorado').trim() || '#C88A2E';
 
   const grad = ctx.createLinearGradient(0, 0, 0, c.height);
   grad.addColorStop(0, primario);
@@ -1090,7 +1175,7 @@ async function descargarTarjetaPapelito() {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, c.width, c.height);
 
-  ctx.fillStyle = '#FFFDF7';
+  ctx.fillStyle = '#F6F2E9';
   ctx.strokeStyle = dorado;
   ctx.lineWidth = 8;
   ctx.beginPath();
@@ -1118,12 +1203,12 @@ async function descargarTarjetaPapelito() {
   ctx.textAlign = 'center';
   ctx.fillText(salaActual.nombre_evento.toUpperCase().slice(0, 34), 450, yCursor);
 
-  ctx.fillStyle = '#666666';
+  ctx.fillStyle = '#4B5563';
   ctx.font = '600 22px Inter, sans-serif';
   ctx.fillText(`🕵️ TU ${cfg.nombreCorto.toUpperCase()} ES:`, 450, yCursor + 60);
 
   ctx.fillStyle = primario;
-  ctx.font = 'bold 50px Georgia, serif';
+  ctx.font = 'bold 50px Anton, Georgia, serif';
   ctx.fillText(ultimoPapelitoRevelado.nombre_clave, 450, yCursor + 140);
 
   ctx.textAlign = 'left';
@@ -1132,7 +1217,7 @@ async function descargarTarjetaPapelito() {
   ctx.fillText('🎁 Sus 3 opciones de regalo:', 120, yCursor + 235);
 
   const ops = [ultimoPapelitoRevelado.opcion_1, ultimoPapelitoRevelado.opcion_2, ultimoPapelitoRevelado.opcion_3];
-  ctx.fillStyle = '#2B2B2B';
+  ctx.fillStyle = '#1F242D';
   ctx.font = '25px Inter, sans-serif';
   let yOp = yCursor + 295;
   ops.forEach((op, idx) => {
@@ -1147,7 +1232,7 @@ async function descargarTarjetaPapelito() {
   }
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#888888';
+  ctx.fillStyle = '#6B7280';
   ctx.font = '20px Inter, sans-serif';
   ctx.fillText('Creado gratis con Papelito • Desarrollado por Niko Freelance', 450, 970);
 
@@ -1439,11 +1524,11 @@ function enviarEnlaceMagicoWhatsApp(participanteId) {
   const p = participantesAdmin.find((x) => x.id === participanteId);
   if (!p || !p.token_magico) return mostrarToast('⚠️ No se encontró el enlace mágico de este jugador.');
 
-  const cfg = getConfigTema(salaActual.tema);
+  const cfg = getConfigTema(salaActual.tema || 'NAVIDAD');
   const base = `${window.location.origin}${window.location.pathname}`;
   const urlMagica = `${base}?sala=${encodeURIComponent(salaActual.id)}&ticket=${encodeURIComponent(p.token_magico)}`;
   const montoTxt = salaActual.monto_regalo ? `\n💰 Monto sugerido: ${salaActual.monto_regalo}` : '';
-  const mensaje = `${cfg.icono} ¡Hola ${p.nombre_real}! Ya está listo tu papelito secreto de ${cfg.nombreCorto} para *${salaActual.nombre_evento}*.${montoTxt}\n\n🔒 Abre tu enlace privado (no lo compartas con nadie):\n${urlMagica}`;
+  const mensaje = `${cfg.icono} ¡Hola ${p.nombre_real}! Ya está listo tu papelito secreto de *${cfg.nombreCorto}* para *${salaActual.nombre_evento}*.${montoTxt}\n\n🔒 Abre tu enlace privado (no lo compartas con nadie):\n${urlMagica}`;
 
   window.open(`https://wa.me/?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
 }
@@ -1455,7 +1540,7 @@ async function descargarAficheInvitacion() {
 
   mostrarToast('🎨 Generando afiche 1080×1920...', 2500);
 
-  const cfg = getConfigTema(salaActual.tema);
+  const cfg = getConfigTema(salaActual.tema || 'NAVIDAD');
   const primario = getColorEfectivoSala(salaActual);
   const c = document.createElement('canvas');
   c.width = 1080;
@@ -1463,10 +1548,10 @@ async function descargarAficheInvitacion() {
   const ctx = c.getContext('2d');
 
   const css = getComputedStyle(document.body);
-  const fondo1 = css.getPropertyValue('--fondo-1').trim() || '#185A43';
-  const fondo2 = css.getPropertyValue('--fondo-2').trim() || '#0F3D2E';
-  const dorado = css.getPropertyValue('--dorado').trim() || '#D4AF37';
-  const doradoSuave = css.getPropertyValue('--dorado-suave').trim() || '#FCE9A8';
+  const fondo1 = css.getPropertyValue('--fondo-1').trim() || '#2B323E';
+  const fondo2 = css.getPropertyValue('--fondo-2').trim() || '#1F242D';
+  const dorado = css.getPropertyValue('--dorado').trim() || '#C88A2E';
+  const doradoSuave = css.getPropertyValue('--dorado-suave').trim() || '#F6F2E9';
 
   // 1. Fondo degradado temático
   const grad = ctx.createLinearGradient(0, 0, 0, c.height);
@@ -1475,18 +1560,16 @@ async function descargarAficheInvitacion() {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, c.width, c.height);
 
-  // Destellos sutiles (solo en Navidad y Amor y Amistad)
-  if (salaActual.tema !== 'CORPORATIVO') {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-    for (let i = 0; i < 45; i++) {
-      ctx.beginPath();
-      ctx.arc(Math.random() * 1080, Math.random() * 1920, Math.random() * 12 + 3, 0, Math.PI * 2);
-      ctx.fill();
-    }
+  // Destellos sutiles
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+  for (let i = 0; i < 45; i++) {
+    ctx.beginPath();
+    ctx.arc(Math.random() * 1080, Math.random() * 1920, Math.random() * 12 + 3, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   // 2. Tarjeta crema central
-  ctx.fillStyle = '#FFFDF7';
+  ctx.fillStyle = '#F6F2E9';
   ctx.strokeStyle = dorado;
   ctx.lineWidth = 10;
   ctx.beginPath();
@@ -1529,8 +1612,8 @@ async function descargarAficheInvitacion() {
   // 6. Caja de presupuesto y reglas
   const tieneDetalles = salaActual.monto_regalo || salaActual.reglas;
   if (tieneDetalles) {
-    ctx.fillStyle = '#F4F9F6';
-    ctx.strokeStyle = '#C8D6CE';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = dorado;
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.roundRect(140, y, 800, salaActual.reglas ? 240 : 115, 24);
@@ -1545,7 +1628,7 @@ async function descargarAficheInvitacion() {
       yBox += 58;
     }
     if (salaActual.reglas) {
-      ctx.fillStyle = '#334155';
+      ctx.fillStyle = '#1F242D';
       ctx.font = '28px Inter, sans-serif';
       dibujarTextoMultilinea(ctx, `📜 ${salaActual.reglas}`, 540, yBox, 730, 38, 3);
     }
@@ -1579,7 +1662,7 @@ async function descargarAficheInvitacion() {
   ctx.font = 'bold 34px Inter, sans-serif';
   ctx.fillText('📱 Escanea el QR para inscribirte', 540, qrY + 565);
 
-  ctx.fillStyle = '#555555';
+  ctx.fillStyle = '#4B5563';
   ctx.font = '26px Inter, sans-serif';
   ctx.fillText('Sin descargas • Sin registros • 100% virtual', 540, qrY + 612);
 
@@ -1612,10 +1695,10 @@ async function copiarEnlace() {
 }
 
 async function compartirWhatsApp() {
-  const cfg = getConfigTema(salaActual.tema);
+  const cfg = getConfigTema(salaActual.tema || 'NAVIDAD');
   const url = document.getElementById('urlCompartir').value;
   const montoTxt = salaActual.monto_regalo ? `\n💰 Monto sugerido: ${salaActual.monto_regalo}` : '';
-  const texto = `${cfg.icono} ¡Te invito a *${salaActual.nombre_evento}* (${cfg.nombreCorto}) en Papelito!${montoTxt}\n\nEntra aquí (sin descargas ni registro):\n${url}`;
+  const texto = `${cfg.icono} ¡Te invito a *${salaActual.nombre_evento}* (${cfg.nombreCorto})!${montoTxt}\n\nEntra aquí (sin descargas ni registro):\n${url}`;
 
   if (navigator.share) {
     try {
