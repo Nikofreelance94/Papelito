@@ -1,56 +1,81 @@
 /* ==========================================
-   VARIABLES BASE Y TEMÁTICAS VISUALES
+   VARIABLES BASE Y PALETAS DEL BRANDBOARD
    ========================================== */
 :root {
   --font-display: 'Anton', sans-serif;
   --font-body: 'Inter', sans-serif;
-  --fondo-1: #185A43;
-  --fondo-2: #0F3D2E;
-  --verde-pino: #0F3D2E;
-  --verde-pino-claro: #14523E;
-  --color-primario: #B22222;
-  --dorado: #D4AF37;
-  --dorado-suave: #FCE9A8;
-  --crema: #FFFDF7;
-  --texto: #2B2B2B;
-  --texto-secundario: #555555;
-  --borde-suave: #C8D6CE;
-  --peligro: #8B0000;
+  --fondo-1: #2B323E;
+  --fondo-2: #1F242D;
+  --verde-pino: #1F242D;
+  --verde-pino-claro: #2D3542;
+  --color-primario: #C88A2E;
+  --btn-texto: #1F242D;
+  --dorado: #C88A2E;
+  --dorado-suave: #F6F2E9;
+  --crema: #F6F2E9;
+  --texto: #1F242D;
+  --texto-secundario: #4B5563;
+  --borde-suave: #D6CFC2;
+  --peligro: #991B1B;
 }
 
+/* Identidad Original / Principal (#1F242D + #C88A2E + #F6F2E9) */
+body.tema-principal {
+  --fondo-1: #2B323E;
+  --fondo-2: #1F242D;
+  --verde-pino: #1F242D;
+  --verde-pino-claro: #2D3542;
+  --color-primario: #C88A2E;
+  --btn-texto: #1F242D;
+  --dorado: #C88A2E;
+  --dorado-suave: #F6F2E9;
+  --crema: #F6F2E9;
+  --borde-suave: #D6CFC2;
+}
+
+/* Modalidad 1: Papelito Navideño (#14523E + #E63A26 + #C88A2E) */
 body.tema-navidad {
-  --fondo-1: #185A43;
-  --fondo-2: #0F3D2E;
-  --verde-pino: #0F3D2E;
-  --verde-pino-claro: #14523E;
-  --dorado: #D4AF37;
-  --dorado-suave: #FCE9A8;
+  --fondo-1: #1B6B51;
+  --fondo-2: #14523E;
+  --verde-pino: #14523E;
+  --verde-pino-claro: #1C6E54;
+  --color-primario: #E63A26;
+  --btn-texto: #FFFFFF;
+  --dorado: #C88A2E;
+  --dorado-suave: #F6F2E9;
+  --crema: #F6F2E9;
   --borde-suave: #C8D6CE;
 }
 
-body.tema-amor {
-  --fondo-1: #9B2242;
-  --fondo-2: #590D22;
-  --verde-pino: #6D142C;
-  --verde-pino-claro: #8F1D3B;
-  --dorado: #E07A96;
-  --dorado-suave: #FFE5EC;
-  --borde-suave: #E8C5CF;
+/* Modalidad 2: Papelito Secreto (#C03A45 + #1F242D + #F8D7D8) */
+body.tema-secreto {
+  --fondo-1: #D64552;
+  --fondo-2: #C03A45;
+  --verde-pino: #1F242D;
+  --verde-pino-claro: #2D3542;
+  --color-primario: #C03A45;
+  --btn-texto: #F8D7D8;
+  --dorado: #1F242D;
+  --dorado-suave: #F8D7D8;
+  --crema: #FFF7F8;
+  --borde-suave: #EABEC2;
 }
 
+/* Modalidad 3: Papelito Corporativo (#2E3E5D + #1F242D + #E1EBF2) */
 body.tema-corporativo {
-  --fondo-1: #334155;
-  --fondo-2: #0F172A;
-  --verde-pino: #1E293B;
-  --verde-pino-claro: #334155;
-  --dorado: #94A3B8;
-  --dorado-suave: #E2E8F0;
-  --borde-suave: #CBD5E1;
+  --fondo-1: #3B4F75;
+  --fondo-2: #2E3E5D;
+  --verde-pino: #1F242D;
+  --verde-pino-claro: #2D3542;
+  --color-primario: #2E3E5D;
+  --btn-texto: #E1EBF2;
+  --dorado: #2E3E5D;
+  --dorado-suave: #E1EBF2;
+  --crema: #F7FAFC;
+  --borde-suave: #C5D4E2;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   font-family: var(--font-body);
@@ -66,6 +91,7 @@ body {
   align-items: center;
   overflow-x: hidden;
   position: relative;
+  transition: background 0.4s ease;
 }
 
 /* Utilidades */
@@ -84,7 +110,7 @@ body {
   border: 0;
 }
 
-/* Encabezado principal del sitio */
+/* Encabezado principal con Isotipo Lottie + Wordmark */
 .site-header {
   position: relative;
   z-index: 2;
@@ -99,22 +125,30 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 10px;
   text-decoration: none;
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
 .brand-link:hover {
   transform: scale(1.02);
-  opacity: 0.95;
+  opacity: 0.96;
+}
+
+.lottie-isotipo {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
 }
 
 .logo-principal {
   display: block;
   width: auto;
-  max-width: 230px;
+  max-width: 220px;
   max-height: 82px;
   height: auto;
   object-fit: contain;
+  transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
 /* Tipografía y controles base */
@@ -199,7 +233,7 @@ select:focus,
 textarea:focus {
   outline: none;
   border-color: var(--dorado);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dorado) 28%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dorado) 25%, transparent);
 }
 
 button {
@@ -207,23 +241,24 @@ button {
   padding: 13px;
   margin-top: 6px;
   background: var(--color-primario);
-  color: #FFFFFF;
+  color: var(--btn-texto);
   border: none;
   border-radius: 12px;
   font-family: var(--font-body);
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.2s, filter 0.2s, background-color 0.2s;
+  transition: transform 0.2s, filter 0.2s, background-color 0.25s, color 0.25s;
 }
 
 button:hover {
-  filter: brightness(0.92);
+  filter: brightness(0.94);
   transform: translateY(-1px);
 }
 
 button:disabled {
-  background: #AAAAAA;
+  background: #9CA3AF;
+  color: #FFFFFF;
   cursor: not-allowed;
   transform: none;
   filter: none;
@@ -236,7 +271,7 @@ button:disabled {
   margin: 16px 0;
 }
 
-/* Partículas (nieve y corazones) */
+/* Partículas dinámicas por modalidad */
 .snow-container {
   position: fixed;
   inset: 0;
@@ -248,7 +283,7 @@ button:disabled {
 .snowflake {
   position: absolute;
   top: -10px;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(246, 242, 233, 0.9);
   border-radius: 50%;
   will-change: transform;
   animation: fall linear infinite;
@@ -258,20 +293,32 @@ button:disabled {
   position: absolute;
   top: -20px;
   font-size: 16px;
-  opacity: 0.75;
+  opacity: 0.8;
   will-change: transform;
   animation: fall linear infinite;
   user-select: none;
 }
 
+.particula-corp {
+  position: absolute;
+  top: -14px;
+  border: 1.5px solid rgba(225, 235, 242, 0.35);
+  border-radius: 3px;
+  will-change: transform;
+  animation: fall linear infinite;
+}
+
 @keyframes fall {
-  0% { transform: translateY(-10px) translateX(0); }
-  50% { transform: translateY(50vh) translateX(18px); }
-  100% { transform: translateY(105vh) translateX(-18px); }
+  0% { transform: translateY(-10px) translateX(0) rotate(0deg); }
+  50% { transform: translateY(50vh) translateX(16px) rotate(90deg); }
+  100% { transform: translateY(105vh) translateX(-16px) rotate(180deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .snowflake, .particula-corazon { animation: none; display: none; }
+  .snowflake, .particula-corazon, .particula-corp,
+  .sobre-animado, .sobre-solapa, .sobre-hoja {
+    animation: none !important;
+  }
 }
 
 /* Botón flotante de organizador */
@@ -284,7 +331,7 @@ button:disabled {
   margin-top: 0;
   padding: 8px 14px;
   font-size: 13px;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(31, 36, 45, 0.72);
   color: var(--dorado-suave);
   border: 1px solid var(--dorado);
   border-radius: 20px;
@@ -292,7 +339,7 @@ button:disabled {
 }
 
 .btn-admin-float:hover {
-  background: rgba(0, 0, 0, 0.72);
+  background: rgba(31, 36, 45, 0.92);
   transform: none;
   filter: none;
 }
@@ -305,23 +352,24 @@ button:disabled {
   padding: 30px 26px;
   border-radius: 20px;
   border: 3px solid var(--dorado);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
   position: relative;
   z-index: 2;
   text-align: center;
+  transition: background-color 0.35s ease, border-color 0.35s ease;
 }
 
-/* Pastilla limpia para el logo del evento */
 .logo-evento {
   max-height: 78px;
   max-width: 210px;
   object-fit: contain;
   margin: 0 auto 12px auto;
   display: block;
-  padding: 6px 10px;
-  background: rgba(255, 255, 255, 0.9);
+  padding: 6px 12px;
+  background: #FFFFFF;
+  border: 1px solid var(--borde-suave);
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .badge {
@@ -344,7 +392,7 @@ button:disabled {
   border: 2px solid var(--dorado);
   font-size: 14.5px;
   padding: 13px 16px;
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--verde-pino) 25%, transparent);
+  box-shadow: 0 4px 12px rgba(31, 36, 45, 0.2);
   margin-bottom: 6px;
 }
 
@@ -356,22 +404,22 @@ button:disabled {
 
 .btn-demo {
   background: transparent;
-  color: var(--color-primario);
-  border: 1.5px solid var(--color-primario);
+  color: var(--verde-pino);
+  border: 1.5px solid var(--verde-pino);
   font-size: 14px;
   padding: 10px 14px;
   margin-top: 2px;
 }
 
 .btn-demo:hover {
-  background: color-mix(in srgb, var(--color-primario) 8%, transparent);
+  background: color-mix(in srgb, var(--verde-pino) 8%, transparent);
   filter: none;
 }
 
 .salas-recientes {
   margin-top: 12px;
   text-align: left;
-  background: color-mix(in srgb, var(--dorado-suave) 35%, #FFFFFF);
+  background: color-mix(in srgb, var(--dorado-suave) 55%, #FFFFFF);
   border: 1px dashed var(--dorado);
   border-radius: 10px;
   padding: 10px 12px;
@@ -394,7 +442,7 @@ button:disabled {
 
 /* Bloque identidad del evento */
 .bloque-identidad {
-  background: color-mix(in srgb, var(--verde-pino) 5%, #FFFFFF);
+  background: color-mix(in srgb, var(--dorado-suave) 45%, #FFFFFF);
   border: 1.5px solid var(--borde-suave);
   border-radius: 14px;
   padding: 16px 14px;
@@ -409,6 +457,32 @@ button:disabled {
   color: var(--verde-pino);
   margin-bottom: 12px;
   text-align: left;
+}
+
+.info-tematica-box {
+  background: #FFFFFF;
+  border-left: 4px solid var(--color-primario);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--texto);
+  text-align: left;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.info-tematica-box b {
+  color: var(--verde-pino);
+  display: block;
+  margin-bottom: 3px;
+}
+
+.ayuda-campo {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--texto-secundario);
 }
 
 .preview-logo-box {
@@ -437,7 +511,7 @@ button:disabled {
 
 /* Reglas y presupuesto */
 .info-reglas {
-  background: color-mix(in srgb, var(--verde-pino) 5%, #FFFFFF);
+  background: color-mix(in srgb, var(--dorado-suave) 45%, #FFFFFF);
   border: 1px solid var(--borde-suave);
   border-radius: 10px;
   padding: 10px 14px;
@@ -461,14 +535,25 @@ button:disabled {
   font-size: 20px;
   flex-shrink: 0;
   background: var(--verde-pino);
+  color: var(--dorado-suave);
 }
 
 .caja-destacada {
-  background: color-mix(in srgb, var(--dorado-suave) 35%, #FFFFFF);
+  background: color-mix(in srgb, var(--dorado-suave) 55%, #FFFFFF);
   border: 2.5px dashed var(--dorado);
   padding: 20px 16px;
   border-radius: 14px;
   margin-top: 12px;
+}
+
+.banner-magico {
+  background: var(--verde-pino);
+  color: var(--dorado-suave);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7px 12px;
+  border-radius: 8px;
+  margin-bottom: 12px;
 }
 
 .etiqueta-clave {
@@ -489,7 +574,7 @@ button:disabled {
   padding: 10px;
   background: #FFFFFF;
   border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--dorado) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dorado) 45%, transparent);
   word-break: break-word;
 }
 
@@ -498,7 +583,7 @@ button:disabled {
   background: #FFFFFF;
   padding: 14px;
   border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--dorado) 35%, #E5E5E5);
+  border: 1px solid var(--borde-suave);
   font-size: 14px;
 }
 
@@ -512,8 +597,8 @@ button:disabled {
   margin-top: 12px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--color-primario);
-  background: color-mix(in srgb, var(--color-primario) 10%, #FFFFFF);
+  color: var(--verde-pino);
+  background: color-mix(in srgb, var(--dorado) 18%, #FFFFFF);
   padding: 8px 10px;
   border-radius: 8px;
 }
@@ -529,20 +614,106 @@ button:disabled {
 .cta-viral a {
   display: inline-block;
   margin-top: 6px;
-  color: var(--color-primario);
+  color: var(--verde-pino);
   font-weight: 700;
   text-decoration: none;
 }
 
-.cta-viral a:hover {
-  text-decoration: underline;
+.cta-viral a:hover { text-decoration: underline; }
+
+/* Animación de suspenso */
+.animacion-papelito {
+  padding: 30px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.sobre-animado {
+  position: relative;
+  width: 110px;
+  height: 78px;
+  animation: sacudirSobre 0.55s ease-in-out 2;
+}
+
+.sobre-cuerpo {
+  position: absolute;
+  inset: 0;
+  background: var(--color-primario);
+  border: 3px solid var(--dorado);
+  border-radius: 10px;
+  z-index: 2;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.sobre-solapa {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  background: var(--verde-pino);
+  clip-path: polygon(0 0, 50% 100%, 100% 0);
+  transform-origin: top center;
+  z-index: 3;
+  animation: abrirSolapa 0.8s ease 0.85s forwards;
+}
+
+.sobre-hoja {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  height: 62px;
+  background: #F6F2E9;
+  border: 2px solid var(--dorado);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  z-index: 1;
+  animation: subirPapelito 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.05s forwards;
+}
+
+.texto-suspenso {
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: 0.5px;
+  color: var(--verde-pino);
+}
+
+@keyframes sacudirSobre {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-6deg) scale(1.04); }
+  50% { transform: rotate(6deg) scale(1.06); }
+  75% { transform: rotate(-4deg) scale(1.03); }
+}
+
+@keyframes abrirSolapa {
+  to { transform: rotateX(180deg); opacity: 0.3; }
+}
+
+@keyframes subirPapelito {
+  to { transform: translateY(-48px) scale(1.1); z-index: 4; }
+}
+
+/* Confeti */
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 55;
 }
 
 /* Modales y Panel de Organizador */
 .modal-fondo {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(31, 36, 45, 0.72);
   backdrop-filter: blur(2px);
   z-index: 20;
   display: flex;
@@ -560,7 +731,7 @@ button:disabled {
   padding: 26px 24px 24px;
   border-radius: 18px;
   border: 2px solid var(--dorado);
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
   position: relative;
   text-align: center;
 }
@@ -585,13 +756,13 @@ button:disabled {
   align-items: center;
   justify-content: center;
   font-size: 15px;
-  background: #EEEEEE;
-  color: #333333;
+  background: #E5E7EB;
+  color: #1F242D;
   border-radius: 50%;
 }
 
 .codigo-sala-box {
-  background: color-mix(in srgb, var(--dorado-suave) 35%, #FFFFFF);
+  background: color-mix(in srgb, var(--dorado-suave) 55%, #FFFFFF);
   border: 1.5px dashed var(--dorado);
   padding: 8px 12px;
   border-radius: 8px;
@@ -615,7 +786,7 @@ button:disabled {
 }
 
 .btn-whatsapp {
-  background: #1D8F4E;
+  background: #15803D;
   color: #FFFFFF;
   font-size: 13px;
   padding: 10px 6px;
@@ -626,6 +797,23 @@ button:disabled {
   font-size: 13px;
   padding: 10px 6px;
   margin-top: 0;
+}
+
+.btn-afiche {
+  margin-top: 8px;
+  background: var(--verde-pino);
+  color: var(--dorado-suave);
+  font-size: 13.5px;
+  padding: 11px 12px;
+  border: 1.5px solid var(--dorado);
+}
+
+.btn-presencial {
+  margin-top: 10px;
+  background: #2E3E5D;
+  color: #E1EBF2;
+  font-size: 14px;
+  padding: 11px 12px;
 }
 
 .qr-box {
@@ -648,7 +836,7 @@ button:disabled {
 
 .btn-descargar-qr {
   background: var(--color-primario);
-  color: #FFFFFF;
+  color: var(--btn-texto);
   font-size: 14px;
   padding: 10px 14px;
   margin-top: 0;
@@ -666,16 +854,18 @@ button:disabled {
   padding: 10px 6px;
   margin-top: 0;
   background: var(--verde-pino);
+  color: var(--dorado-suave);
 }
 
 .btn-fase.activa {
-  background: var(--dorado);
-  color: #1A1A1A;
+  background: var(--color-primario);
+  color: var(--btn-texto);
   box-shadow: 0 0 0 2px var(--verde-pino);
 }
 
 .btn-secundario {
   background: var(--verde-pino);
+  color: var(--dorado-suave);
   font-size: 14px;
   padding: 10px;
 }
@@ -755,13 +945,34 @@ button:disabled {
   flex-shrink: 0;
 }
 
+.tag-pin {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  background: #F1F5F9;
+  color: #1F242D;
+  padding: 1px 6px;
+  border-radius: 5px;
+  margin-left: 4px;
+}
+
+.btn-wa-mini {
+  width: auto;
+  padding: 4px 8px;
+  margin: 0;
+  font-size: 12px;
+  background: #DCFCE7;
+  color: #15803D;
+  border-radius: 6px;
+}
+
 .btn-borrar-mini {
   width: auto;
   padding: 4px 8px;
   margin: 0;
   font-size: 12px;
-  background: color-mix(in srgb, var(--color-primario) 12%, #FFFFFF);
-  color: var(--color-primario);
+  background: #FEE2E2;
+  color: #991B1B;
   border-radius: 6px;
 }
 
@@ -770,14 +981,14 @@ button:disabled {
   padding: 4px 8px;
   margin: 0;
   font-size: 12px;
-  background: color-mix(in srgb, var(--verde-pino) 12%, #FFFFFF);
-  color: var(--verde-pino);
+  background: #E2E8F0;
+  color: #1F242D;
   border-radius: 6px;
 }
 
 .caja-emparejamientos {
   margin-top: 14px;
-  background: color-mix(in srgb, var(--dorado-suave) 35%, #FFFFFF);
+  background: color-mix(in srgb, var(--dorado-suave) 55%, #FFFFFF);
   border: 2px solid var(--dorado);
   border-radius: 12px;
   padding: 12px;
@@ -825,13 +1036,74 @@ button:disabled {
 
 .guia-organizador b { color: var(--verde-pino); }
 
+/* Checklist y barras de progreso */
+.caja-checklist {
+  background: color-mix(in srgb, var(--dorado-suave) 45%, #FFFFFF);
+  border: 1.5px solid var(--borde-suave);
+  border-radius: 14px;
+  padding: 14px;
+  text-align: left;
+}
+
+.progreso-admin {
+  background: #F0FDF4;
+  border: 1.5px solid #86EFAC;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.progreso-admin-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #166534;
+  margin-bottom: 6px;
+}
+
+.progreso-wrap { margin-top: 6px; }
+
+.progreso-track {
+  width: 100%;
+  height: 10px;
+  background: #E2E8F0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progreso-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #16A34A, #C88A2E);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.progreso-texto {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--verde-pino);
+}
+
+.btn-checklist {
+  background: #15803D;
+  color: #FFFFFF;
+  font-size: 14px;
+  padding: 11px;
+}
+
+.btn-checklist.listo { background: #0F766E; }
+.box-check-inline { margin-top: 8px; }
+
 /* Pie de página */
 footer {
   position: relative;
   z-index: 2;
   margin-top: 22px;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(246, 242, 233, 0.88);
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -846,7 +1118,7 @@ footer {
   max-height: 32px;
   height: auto;
   object-fit: contain;
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 footer p { margin: 0; }
@@ -872,14 +1144,14 @@ footer a:hover {
   z-index: 60;
   max-width: 92vw;
   width: max-content;
-  background: var(--verde-pino);
-  color: var(--dorado-suave);
-  border: 2px solid var(--dorado);
+  background: #1F242D;
+  color: #F6F2E9;
+  border: 2px solid #C88A2E;
   padding: 11px 18px;
   border-radius: 12px;
   font-size: 13.5px;
   font-weight: 700;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
   text-align: center;
   animation: aparecerToast 0.25s ease;
 }
@@ -889,60 +1161,11 @@ footer a:hover {
   to { opacity: 1; transform: translate(-50%, 0); }
 }
 
-<!-- MODAL MODO PRESENCIAL: PASA EL CELULAR -->
-  <div id="modalPresencial" class="modal-fondo oculto">
-    <div class="modal-caja" role="dialog" aria-modal="true" style="max-width:420px;">
-      <button type="button" class="btn-cerrar" onclick="cerrarModoPresencial()" aria-label="Salir">✕</button>
-      <img src="isotipo-papelito.webp" alt="Papelito" class="isotipo-modal">
-
-      <!-- Pantalla 1: Escudo de privacidad -->
-      <div id="presencialEspera">
-        <div class="badge" id="presencialProgresoBadge">Turno 1 de 5</div>
-        <h2>📱 Pásale el celular a:</h2>
-        <div id="presencialNombreTurno" class="nombre-grande"></div>
-        <p class="desc">Asegúrate de que nadie más esté mirando la pantalla antes de abrir tu papelito.</p>
-        <button type="button" onclick="revelarTurnoPresencial()">👀 Soy yo, ver mi Papelito</button>
-        <button type="button" class="btn-secundario" style="background:#6B7280;" onclick="saltarTurnoPresencial()">⏭️ No está ahora (saltar)</button>
-      </div>
-
-      <!-- Pantalla 2: Animación de suspenso presencial -->
-      <div id="presencialAnimacion" class="animacion-papelito oculto">
-        <div class="sobre-animado" aria-hidden="true">
-          <div class="sobre-solapa"></div>
-          <div class="sobre-hoja">🎁</div>
-          <div class="sobre-cuerpo"></div>
-        </div>
-        <div class="texto-suspenso">Desdoblando tu papelito...</div>
-      </div>
-
-      <!-- Pantalla 3: Resultado secreto -->
-      <div id="presencialResultado" class="oculto">
-        <div class="etiqueta-clave">🕵️ Te tocó regalarle a:</div>
-        <div id="presencialClave" class="nombre-grande"></div>
-        <div class="opciones-box">
-          <b>🎁 Sus 3 opciones de regalo:</b>
-          <ul id="presencialOpciones"></ul>
-        </div>
-        <div class="alerta-captura">🤫 Memorízalo o anótalo y oculta la pantalla antes de pasar el celular.</div>
-        <button type="button" style="margin-top:12px;" onclick="siguienteTurnoPresencial()">🙈 Ocultar y pasar al siguiente</button>
-      </div>
-
-      <!-- Pantalla 4: Fin del sorteo presencial -->
-      <div id="presencialFin" class="oculto">
-        <h2>🎉 ¡Todos listos!</h2>
-        <p class="desc">Todos los turnos presenciales fueron completados. Ya puedes activar la Fase 3 (Consulta) desde tu panel.</p>
-        <button type="button" onclick="cerrarModoPresencial()">✅ Volver al Panel</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- CANVAS DE CONFETI -->
-  <canvas id="confettiCanvas" class="confetti-canvas oculto" aria-hidden="true"></canvas>
-
 /* Responsive */
 @media (max-width: 480px) {
   body { padding: 16px 12px; }
   .site-header { margin-bottom: 14px; }
+  .lottie-isotipo { width: 52px; height: 52px; }
   .logo-principal { max-width: 185px; max-height: 68px; }
   .card { padding: 24px 18px; }
   h1 { font-size: 27px; }
