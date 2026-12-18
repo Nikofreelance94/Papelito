@@ -47,11 +47,11 @@
 
   <button type="button" id="btnAbrirAdmin" class="btn-admin-float oculto" onclick="abrirModalAdmin()">🔒 Organizador</button>
 
-  <!-- ENCABEZADO PRINCIPAL CON ISOTIPO ANIMADO (.json) + LOGOTIPO DINÁMICO -->
+    <!-- ENCABEZADO PRINCIPAL DINÁMICO (ISOTIPO EN INICIO -> LOGOTIPO AL ELEGIR MODALIDAD) -->
   <header class="site-header">
     <a href="./" class="brand-link" aria-label="Inicio de Papelito">
-      <div id="lottieIsotipo" class="lottie-isotipo" aria-hidden="true"></div>
-      <img id="logoPrincipalImg" src="assets/logo-papelito.webp" alt="Papelito" class="logo-principal">
+      <div id="lottieHeader" class="lottie-header modo-isotipo" aria-hidden="true"></div>
+      <img id="logoHeaderFallback" src="assets/isotipo-papelito.webp" alt="Papelito" class="logo-principal oculto" onerror="this.classList.add('oculto')">
     </a>
   </header>
 
