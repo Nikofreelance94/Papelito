@@ -12,7 +12,7 @@
   <meta name="author" content="Papelito">
   <link rel="canonical" href="https://papelito-orcin.vercel.app/">
 
-  <!-- Favicon e Icono Móvil desde /assets -->
+  <!-- Favicon e Icono Móvil -->
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/favicon.png">
 
@@ -27,7 +27,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:locale" content="es_LA">
 
-  <!-- Color de tema móvil (Identidad Principal) -->
+  <!-- Color de tema móvil -->
   <meta name="theme-color" id="metaThemeColor" content="#1F242D">
 
   <!-- Tipografías del Brandboard: Anton + Inter -->
@@ -36,18 +36,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 
-  <!-- Librerías (Supabase, QRious y Lottie para isotipo .json) -->
+  <!-- Librerías -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
 </head>
 <body class="tema-principal">
-  <!-- Contenedor dinámico de partículas según modalidad -->
   <div class="snow-container" id="snowContainer" aria-hidden="true"></div>
 
   <button type="button" id="btnAbrirAdmin" class="btn-admin-float oculto" onclick="abrirModalAdmin()">🔒 Organizador</button>
 
-    <!-- ENCABEZADO PRINCIPAL DINÁMICO (ISOTIPO EN INICIO -> LOGOTIPO AL ELEGIR MODALIDAD) -->
+  <!-- ENCABEZADO PRINCIPAL DINÁMICO (ISOTIPO -> LOGOTIPO LOTTIE) -->
   <header class="site-header">
     <a href="./" class="brand-link" aria-label="Inicio de Papelito">
       <div id="lottieHeader" class="lottie-header modo-isotipo" aria-hidden="true"></div>
@@ -74,6 +73,7 @@
       <h1 class="sr-only">Papelito - Amigo Secreto Virtual</h1>
       <p class="desc">Crea una sala privada para tu familia, amigos o empresa en segundos y sin registros.</p>
 
+      <!-- BOTÓN RESTAURADO: INGRESAR COMO ORGANIZADOR -->
       <button type="button" class="btn-acceso-destacado" onclick="abrirModalAccesoInicio()">
         🔑 Ingresar a un Evento Activo (Organizador)
       </button>
@@ -100,7 +100,6 @@
           </select>
         </div>
 
-        <!-- Ficha informativa dinámica según modalidad -->
         <div id="infoTematicaCrear" class="info-tematica-box">
           <b>✨ Personaliza tu experiencia</b>
           Selecciona arriba si tu evento es <b>Navideño</b>, <b>Secreto (Amor y Amistad)</b> o <b>Corporativo</b> para adaptar los colores, el logotipo y la animación.
@@ -111,7 +110,7 @@
           <input type="text" id="newNombre" placeholder="Ej: Intercambio Familia Forero / Equipo Acme" autocomplete="off">
         </div>
 
-        <!-- Personalización de Marca (Logo + Color): VISIBLE SOLO EN MODO CORPORATIVO -->
+        <!-- Personalización de Marca (Logo + Color): SOLO MODO CORPORATIVO -->
         <div id="bloqueCorpCrear" class="oculto">
           <div class="form-group">
             <label for="newLogoFile">🖼️ Sube el Logo de tu empresa (extrae el color automáticamente)</label>
@@ -239,13 +238,9 @@
         <button type="button" id="btnSacar" onclick="sacarPapelito()">🎁 Sacar mi Papelito 🎁</button>
       </div>
 
-      <!-- Animación de suspenso -->
+      <!-- Animación de suspenso (assets/paper-unfold.json) -->
       <div id="animacionPapelito" class="animacion-papelito oculto">
-        <div class="sobre-animado" aria-hidden="true">
-          <div class="sobre-solapa"></div>
-          <div class="sobre-hoja">🎁</div>
-          <div class="sobre-cuerpo"></div>
-        </div>
+        <div id="lottieUnfoldSorteo" class="lottie-unfold" aria-hidden="true"></div>
         <div class="texto-suspenso">Desdoblando tu papelito secreto...</div>
       </div>
 
@@ -293,7 +288,6 @@
 
       <hr class="divider">
 
-      <!-- Checklist anónimo de regalos listos -->
       <div id="boxChecklistFase3" class="caja-checklist">
         <div class="bloque-label">🛍️ ¿Ya compraste o preparaste tu regalo?</div>
         <div class="progreso-wrap">
@@ -444,7 +438,6 @@
             <label for="editReglas">Reglas adicionales</label>
             <textarea id="editReglas" rows="2" placeholder="Reglas adicionales"></textarea>
 
-            <!-- Logo y Color personalizados: VISIBLES SOLO EN MODO CORPORATIVO -->
             <div id="bloqueCorpEditar" class="oculto">
               <label for="editColor">Color principal de marca</label>
               <input type="color" id="editColor" class="input-color" value="#2E3E5D">
@@ -492,7 +485,6 @@
         </div>
         <div id="resumenAdmin" class="tabla-admin"></div>
 
-        <!-- Control de entrega en fases de Sorteo y Consulta -->
         <div id="seccionEmparejamientos" class="caja-emparejamientos oculto">
           <div class="header-emparejamientos">
             <div class="bloque-label sin-margen">🎁 Control de Entrega (Quién sacó a quién):</div>
@@ -504,10 +496,8 @@
           <div id="listaEmparejamientos" class="tabla-admin"></div>
         </div>
 
-        <button type="button" class="btn-peligro" onclick="reiniciarSorteoAdmin()">🔄 Reiniciar Sorteo</button>
-      </div>
-    </div>
-            <div class="apoyo-admin-bar">
+        <!-- RECUADRO INVÍTAME UN CAFÉ (UBICADO ARRIBA DE REINICIAR SORTEO) -->
+        <div class="apoyo-admin-bar">
           <div class="apoyo-admin-texto">
             <b>¿Papelito te ahorró tiempo hoy?</b>
             <span>Es 100% gratis y sin anuncios. Puedes apoyarlo con un café.</span>
@@ -517,6 +507,9 @@
           </button>
         </div>
 
+        <button type="button" class="btn-peligro" onclick="reiniciarSorteoAdmin()">🔄 Reiniciar Sorteo</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL EDITAR PARTICIPANTE -->
@@ -571,11 +564,7 @@
       </div>
 
       <div id="presencialAnimacion" class="animacion-papelito oculto">
-        <div class="sobre-animado" aria-hidden="true">
-          <div class="sobre-solapa"></div>
-          <div class="sobre-hoja">🎁</div>
-          <div class="sobre-cuerpo"></div>
-        </div>
+        <div id="lottieUnfoldPresencial" class="lottie-unfold" aria-hidden="true"></div>
         <div class="texto-suspenso">Desdoblando tu papelito...</div>
       </div>
 
@@ -601,7 +590,7 @@
   <!-- CANVAS DE CONFETI -->
   <canvas id="confettiCanvas" class="confetti-canvas oculto" aria-hidden="true"></canvas>
 
-    <!-- MODAL: INVÍTAME UN CAFÉ (BRE-B + PAYPAL) -->
+  <!-- MODAL: INVÍTAME UN CAFÉ (BRE-B + PAYPAL) -->
   <div id="modalCafe" class="modal-fondo modal-cafe-fondo oculto" onclick="cerrarSiEsFondo(event, 'modalCafe')">
     <div class="modal-caja modal-cafe-caja" role="dialog" aria-modal="true" aria-labelledby="tituloModalCafe">
       <button type="button" class="btn-cerrar" onclick="cerrarModalCafe()" aria-label="Cerrar">✕</button>
@@ -616,24 +605,22 @@
         <b>Papelito</b> es un proyecto independiente, gratuito y sin publicidad invasiva. Si te ayudó a organizar tu intercambio sin enredos, tu aporte ayuda a mantenerlo en línea y sumar nuevas mejoras.
       </p>
 
-      <!-- Opción 1: Colombia · Bre-B -->
       <div class="breb-box">
         <div class="breb-header">
           <span class="pill-breb">🇨🇴 Colombia · Bre-B</span>
           <span class="breb-sub">Sin comisiones</span>
         </div>
         <div class="breb-copy-row">
-          <code id="brebLlaveTexto" class="breb-codigo">@tu_llave_breb</code>
+          <code id="brebLlaveTexto" class="breb-codigo">dav_nick@hotmail.com</code>
           <button type="button" id="btnCopiarBreb" class="btn-copiar-breb" onclick="copiarLlaveBreB()">
             📋 Copiar llave
           </button>
         </div>
       </div>
 
-      <!-- Opción 2: Internacional · PayPal -->
       <a
         id="btnPaypalCafe"
-        href="https://www.paypal.me/tuusuario"
+        href="https://www.paypal.me/nikofreelance"
         target="_blank"
         rel="noopener noreferrer"
         class="btn-paypal-cafe"
@@ -647,7 +634,7 @@
     </div>
   </div>
 
-  <!-- AVISO INTELIGENTE EN PICOS DE SATISFACCIÓN -->
+  <!-- AVISO FLOTANTE EN LOS 3 MOMENTOS CLAVE -->
   <div id="avisoCafe" class="aviso-cafe oculto" role="status" aria-live="polite">
     <div class="aviso-cafe-body">
       <strong id="avisoCafeTitulo">✨ ¡Listo para compartir!</strong>
