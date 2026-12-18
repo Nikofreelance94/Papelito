@@ -1174,6 +1174,265 @@ footer a:hover {
   animation: aparecerToast 0.25s ease;
 }
 
+/* ==========================================
+   FLUJO DE APOYO: INVÍTAME UN CAFÉ (BRE-B + PAYPAL)
+   ========================================== */
+.apoyo-admin-bar {
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--dorado-suave) 55%, #FFFFFF);
+  border: 1.5px dashed var(--dorado);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+
+.apoyo-admin-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--texto-secundario);
+}
+
+.apoyo-admin-texto b {
+  font-size: 13px;
+  color: var(--verde-pino);
+}
+
+.btn-cafe-mini {
+  width: auto;
+  margin: 0;
+  padding: 9px 13px;
+  flex-shrink: 0;
+  background: #C88A2E;
+  color: #1F242D;
+  font-size: 12.5px;
+  font-weight: 700;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+/* Modal Café: z-index 50 para abrir limpio sobre el Panel de Organizador (20) */
+.modal-cafe-fondo {
+  z-index: 50;
+}
+
+.modal-cafe-caja {
+  max-width: 400px;
+}
+
+.cafe-hero {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.lottie-cafe {
+  width: 66px;
+  height: 66px;
+}
+
+.lottie-cafe svg {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.cafe-desc {
+  margin-bottom: 16px !important;
+  font-size: 13.5px !important;
+}
+
+/* Caja Bre-B */
+.breb-box {
+  background: #FFFFFF;
+  border: 1.5px solid var(--dorado);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.breb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+
+.pill-breb {
+  display: inline-block;
+  background: #1F242D;
+  color: #F6F2E9;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.breb-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #15803D;
+}
+
+.breb-copy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.breb-codigo {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 10px;
+  background: #F6F2E9;
+  border: 1px dashed #C88A2E;
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1F242D;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-copiar-breb {
+  width: auto;
+  margin: 0;
+  padding: 9px 12px;
+  background: #1F242D;
+  color: #F6F2E9;
+  font-size: 12.5px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+/* Botón PayPal */
+.btn-paypal-cafe {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 14px;
+  background: #0070BA;
+  color: #FFFFFF;
+  text-decoration: none;
+  border-radius: 12px;
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  font-weight: 700;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.btn-paypal-cafe:hover {
+  filter: brightness(0.93);
+  transform: translateY(-1px);
+}
+
+.btn-cafe-despues {
+  margin-top: 8px;
+  background: transparent;
+  color: var(--texto-secundario);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px;
+}
+
+.btn-cafe-despues:hover {
+  background: rgba(31, 36, 45, 0.06);
+  filter: none;
+  transform: none;
+}
+
+/* Aviso inteligente flotante (z-index 45: sobre Panel Admin, bajo Modal Café y Toast) */
+.aviso-cafe {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 45;
+  width: min(360px, calc(100vw - 28px));
+  background: #1F242D;
+  color: #F6F2E9;
+  border: 2px solid #C88A2E;
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: subirAvisoCafe 0.3s ease;
+}
+
+.aviso-cafe-body strong {
+  display: block;
+  font-size: 14px;
+  color: #F6F2E9;
+  margin-bottom: 3px;
+}
+
+.aviso-cafe-body p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: rgba(246, 242, 233, 0.85);
+}
+
+.aviso-cafe-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.btn-aviso-cerrar {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  background: rgba(246, 242, 233, 0.14);
+  color: #F6F2E9;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@keyframes subirAvisoCafe {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 480px) {
+  .apoyo-admin-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .apoyo-admin-bar .btn-cafe-mini {
+    width: 100%;
+  }
+  .aviso-cafe {
+    right: 50%;
+    transform: translateX(50%);
+    bottom: 14px;
+  }
+  @keyframes subirAvisoCafe {
+    from { opacity: 0; transform: translate(50%, 14px); }
+    to { opacity: 1; transform: translate(50%, 0); }
+  }
+}
+
 @keyframes aparecerToast {
   from { opacity: 0; transform: translate(-50%, 10px); }
   to { opacity: 1; transform: translate(-50%, 0); }
