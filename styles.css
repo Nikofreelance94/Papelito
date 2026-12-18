@@ -1182,9 +1182,10 @@ footer a:hover {
 /* Responsive */
 @media (max-width: 480px) {
   body { padding: 16px 12px; }
-  .site-header { margin-bottom: 14px; }
-  .lottie-isotipo { width: 52px; height: 52px; }
-  .logo-principal { max-width: 185px; max-height: 68px; }
+    .site-header { min-height: 78px; margin-bottom: 14px; }
+  .lottie-header.modo-isotipo { width: 74px; height: 74px; }
+  .lottie-header.modo-logotipo { width: 215px; height: 78px; }
+  .logo-principal { max-width: 195px; max-height: 72px; }
   .card { padding: 24px 18px; }
   h1 { font-size: 27px; }
   .modal-caja { padding: 22px 16px 20px; }
