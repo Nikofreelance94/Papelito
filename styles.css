@@ -1,1460 +1,543 @@
-/* ==========================================
-   VARIABLES BASE Y PALETAS DEL BRANDBOARD
-   ========================================== */
-:root {
-  --font-display: 'Anton', sans-serif;
-  --font-body: 'Inter', sans-serif;
-  --fondo-1: #2B323E;
-  --fondo-2: #1F242D;
-  --verde-pino: #1F242D;
-  --verde-pino-claro: #2D3542;
-  --color-primario: #C88A2E;
-  --btn-texto: #1F242D;
-  --dorado: #C88A2E;
-  --dorado-suave: #F6F2E9;
-  --crema: #F6F2E9;
-  --texto: #1F242D;
-  --texto-secundario: #4B5563;
-  --borde-suave: #D6CFC2;
-  --peligro: #991B1B;
-}
-
-/* Identidad Original / Principal (#1F242D + #C88A2E + #F6F2E9) */
-body.tema-principal {
-  --fondo-1: #2B323E;
-  --fondo-2: #1F242D;
-  --verde-pino: #1F242D;
-  --verde-pino-claro: #2D3542;
-  --color-primario: #C88A2E;
-  --btn-texto: #1F242D;
-  --dorado: #C88A2E;
-  --dorado-suave: #F6F2E9;
-  --crema: #F6F2E9;
-  --borde-suave: #D6CFC2;
-}
-
-/* Modalidad 1: Papelito Navideño (#14523E + #E63A26 + #C88A2E) */
-body.tema-navidad {
-  --fondo-1: #1B6B51;
-  --fondo-2: #14523E;
-  --verde-pino: #14523E;
-  --verde-pino-claro: #1C6E54;
-  --color-primario: #E63A26;
-  --btn-texto: #FFFFFF;
-  --dorado: #C88A2E;
-  --dorado-suave: #F6F2E9;
-  --crema: #F6F2E9;
-  --borde-suave: #C8D6CE;
-}
-
-/* Modalidad 2: Papelito Secreto (#C03A45 + #1F242D + #F8D7D8) */
-body.tema-secreto {
-  --fondo-1: #D64552;
-  --fondo-2: #C03A45;
-  --verde-pino: #1F242D;
-  --verde-pino-claro: #2D3542;
-  --color-primario: #C03A45;
-  --btn-texto: #F8D7D8;
-  --dorado: #1F242D;
-  --dorado-suave: #F8D7D8;
-  --crema: #FFF7F8;
-  --borde-suave: #EABEC2;
-}
-
-/* Modalidad 3: Papelito Corporativo (#2E3E5D + #1F242D + #E1EBF2) */
-body.tema-corporativo {
-  --fondo-1: #3B4F75;
-  --fondo-2: #2E3E5D;
-  --verde-pino: #1F242D;
-  --verde-pino-claro: #2D3542;
-  --color-primario: #2E3E5D;
-  --btn-texto: #E1EBF2;
-  --dorado: #2E3E5D;
-  --dorado-suave: #E1EBF2;
-  --crema: #F7FAFC;
-  --borde-suave: #C5D4E2;
-}
-
-* { box-sizing: border-box; }
-
-body {
-  font-family: var(--font-body);
-  background: radial-gradient(circle at top, var(--fondo-1) 0%, var(--fondo-2) 75%);
-  background-attachment: fixed;
-  color: var(--texto);
-  margin: 0;
-  padding: 20px;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  overflow-x: hidden;
-  position: relative;
-  transition: background 0.4s ease;
-}
-
-/* Utilidades */
-.oculto { display: none !important; }
-.sin-margen { margin-bottom: 0 !important; }
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* Encabezado principal dinámico (Isotipo -> Logotipo Lottie) */
-.site-header {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 460px;
-  min-height: 92px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.brand-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  transition: transform 0.2s ease, opacity 0.2s ease;
-}
-
-.brand-link:hover {
-  transform: scale(1.02);
-  opacity: 0.96;
-}
-
-.lottie-header {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: width 0.28s ease, height 0.28s ease;
-}
-
-.lottie-header svg {
-  width: 100% !important;
-  height: 100% !important;
-}
-
-/* Pantalla principal: solo isotipo */
-.lottie-header.modo-isotipo {
-  width: 88px;
-  height: 88px;
-}
-
-/* Modalidad elegida: logotipo completo animado */
-.lottie-header.modo-logotipo {
-  width: 260px;
-  height: 92px;
-}
-
-.logo-principal {
-  display: block;
-  width: auto;
-  max-width: 240px;
-  max-height: 86px;
-  height: auto;
-  object-fit: contain;
-}
-
-/* Tipografía y controles base */
-h1, h2 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: 0.6px;
-  line-height: 1.15;
-  color: var(--color-primario);
-  margin: 0 0 10px 0;
-}
-
-h1 { font-size: 32px; }
-h2 { font-size: 24px; }
-
-p.desc {
-  font-size: 14px;
-  color: var(--texto-secundario);
-  margin: 0 0 18px 0;
-  line-height: 1.5;
-}
-
-.form-group {
-  text-align: left;
-  margin-bottom: 14px;
-}
-
-label,
-.bloque-label {
-  display: block;
-  text-align: left;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--verde-pino);
-  margin-bottom: 5px;
-}
-
-.check-inline {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  font-weight: 500;
-  margin-top: 8px;
-  cursor: pointer;
-}
-
-.check-inline input[type="checkbox"] {
-  width: auto;
-  margin: 0;
-  accent-color: var(--verde-pino);
-}
-
-input,
-select,
-textarea {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 10px;
-  border: 1.5px solid var(--borde-suave);
-  font-size: 15px;
-  font-family: var(--font-body);
-  background: #FFFFFF;
-  color: var(--texto);
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-textarea {
-  padding: 10px 14px;
-  font-size: 14px;
-  resize: vertical;
-}
-
-.input-color {
-  height: 45px;
-  padding: 4px;
-  cursor: pointer;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  outline: none;
-  border-color: var(--dorado);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dorado) 25%, transparent);
-}
-
-button {
-  width: 100%;
-  padding: 13px;
-  margin-top: 6px;
-  background: var(--color-primario);
-  color: var(--btn-texto);
-  border: none;
-  border-radius: 12px;
-  font-family: var(--font-body);
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.2s, filter 0.2s, background-color 0.25s, color 0.25s;
-}
-
-button:hover {
-  filter: brightness(0.94);
-  transform: translateY(-1px);
-}
-
-button:disabled {
-  background: #9CA3AF;
-  color: #FFFFFF;
-  cursor: not-allowed;
-  transform: none;
-  filter: none;
-}
-
-.divider {
-  border: 0;
-  height: 1px;
-  background: linear-gradient(to right, transparent, var(--dorado), transparent);
-  margin: 16px 0;
-}
-
-/* Partículas dinámicas por modalidad */
-.snow-container {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 1;
-}
-
-.snowflake {
-  position: absolute;
-  top: -10px;
-  background: rgba(246, 242, 233, 0.9);
-  border-radius: 50%;
-  will-change: transform;
-  animation: fall linear infinite;
-}
-
-.particula-corazon {
-  position: absolute;
-  top: -20px;
-  font-size: 16px;
-  opacity: 0.8;
-  will-change: transform;
-  animation: fall linear infinite;
-  user-select: none;
-}
-
-.particula-corp {
-  position: absolute;
-  top: -14px;
-  border: 1.5px solid rgba(225, 235, 242, 0.35);
-  border-radius: 3px;
-  will-change: transform;
-  animation: fall linear infinite;
-}
-
-@keyframes fall {
-  0% { transform: translateY(-10px) translateX(0) rotate(0deg); }
-  50% { transform: translateY(50vh) translateX(16px) rotate(90deg); }
-  100% { transform: translateY(105vh) translateX(-16px) rotate(180deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .snowflake, .particula-corazon, .particula-corp,
-  .sobre-animado, .sobre-solapa, .sobre-hoja {
-    animation: none !important;
-  }
-}
-
-/* Botón flotante de organizador */
-.btn-admin-float {
-  position: fixed;
-  top: 14px;
-  right: 14px;
-  z-index: 10;
-  width: auto;
-  margin-top: 0;
-  padding: 8px 14px;
-  font-size: 13px;
-  background: rgba(31, 36, 45, 0.72);
-  color: var(--dorado-suave);
-  border: 1px solid var(--dorado);
-  border-radius: 20px;
-  backdrop-filter: blur(4px);
-}
-
-.btn-admin-float:hover {
-  background: rgba(31, 36, 45, 0.92);
-  transform: none;
-  filter: none;
-}
-
-/* Tarjeta principal */
-.card {
-  background: var(--crema);
-  width: 100%;
-  max-width: 460px;
-  padding: 30px 26px;
-  border-radius: 20px;
-  border: 3px solid var(--dorado);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  transition: background-color 0.35s ease, border-color 0.35s ease;
-}
-
-.logo-evento {
-  max-height: 78px;
-  max-width: 210px;
-  object-fit: contain;
-  margin: 0 auto 12px auto;
-  display: block;
-  padding: 6px 12px;
-  background: #FFFFFF;
-  border: 1px solid var(--borde-suave);
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-}
-
-.badge {
-  display: inline-block;
-  background: var(--verde-pino);
-  color: var(--dorado-suave);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.9px;
-  padding: 5px 14px;
-  border-radius: 20px;
-  margin-bottom: 12px;
-  text-transform: uppercase;
-}
-
-/* Botones de portada y salas recientes */
-.btn-acceso-destacado {
-  background: var(--verde-pino);
-  color: var(--dorado-suave);
-  border: 2px solid var(--dorado);
-  font-size: 14.5px;
-  padding: 13px 16px;
-  box-shadow: 0 4px 12px rgba(31, 36, 45, 0.2);
-  margin-bottom: 6px;
-}
-
-.btn-acceso-destacado:hover {
-  background: var(--verde-pino-claro);
-  filter: none;
-  transform: translateY(-2px);
-}
-
-.btn-demo {
-  background: transparent;
-  color: var(--verde-pino);
-  border: 1.5px solid var(--verde-pino);
-  font-size: 14px;
-  padding: 10px 14px;
-  margin-top: 2px;
-}
-
-.btn-demo:hover {
-  background: color-mix(in srgb, var(--verde-pino) 8%, transparent);
-  filter: none;
-}
-
-.salas-recientes {
-  margin-top: 12px;
-  text-align: left;
-  background: color-mix(in srgb, var(--dorado-suave) 55%, #FFFFFF);
-  border: 1px dashed var(--dorado);
-  border-radius: 10px;
-  padding: 10px 12px;
-}
-
-.chip-sala {
-  width: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #FFFFFF;
-  border: 1px solid var(--dorado);
-  border-radius: 20px;
-  padding: 6px 12px;
-  margin: 4px 6px 0 0;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--verde-pino);
-}
-
-/* Bloque identidad del evento */
-.bloque-identidad {
-  background: color-mix(in srgb, var(--dorado-suave) 45%, #FFFFFF);
-  border: 1.5px solid var(--borde-suave);
-  border-radius: 14px;
-  padding: 16px 14px;
-  margin-bottom: 16px;
-}
-
-.bloque-titulo {
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 400;
-  letter-spacing: 0.4px;
-  color: var(--verde-pino);
-  margin-bottom: 12px;
-  text-align: left;
-}
-
-.info-tematica-box {
-  background: #FFFFFF;
-  border-left: 4px solid var(--color-primario);
-  border-radius: 10px;
-  padding: 10px 12px;
-  margin-bottom: 14px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--texto);
-  text-align: left;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-}
-
-.info-tematica-box b {
-  color: var(--verde-pino);
-  display: block;
-  margin-bottom: 3px;
-}
-
-.ayuda-campo {
-  display: block;
-  margin-top: 4px;
-  font-size: 12px;
-  color: var(--texto-secundario);
-}
-
-.preview-logo-box {
-  margin-top: 10px;
-  padding: 10px;
-  background: #FFFFFF;
-  border: 1px solid var(--borde-suave);
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-
-.preview-logo-box img {
-  max-height: 70px;
-  max-width: 180px;
-  object-fit: contain;
-  border-radius: 6px;
-}
-
-.preview-logo-box small {
-  color: var(--verde-pino);
-  font-weight: 600;
-}
-
-/* Reglas y presupuesto */
-.info-reglas {
-  background: color-mix(in srgb, var(--dorado-suave) 45%, #FFFFFF);
-  border: 1px solid var(--borde-suave);
-  border-radius: 10px;
-  padding: 10px 14px;
-  margin-bottom: 16px;
-  font-size: 13px;
-  text-align: left;
-  color: var(--verde-pino);
-  line-height: 1.5;
-}
-
-/* Inputs combinados y cajas de resultado */
-.input-con-boton {
-  display: flex;
-  gap: 8px;
-}
-
-.btn-mini {
-  width: 52px;
-  margin-top: 0;
-  padding: 0;
-  font-size: 20px;
-  flex-shrink: 0;
-  background: var(--verde-pino);
-  color: var(--dorado-suave);
-}
-
-.caja-destacada {
-  background: color-mix(in srgb, var(--dorado-suave) 55%, #FFFFFF);
-  border: 2.5px dashed var(--dorado);
-  padding: 20px 16px;
-  border-radius: 14px;
-  margin-top: 12px;
-}
-
-.banner-magico {
-  background: var(--verde-pino);
-  color: var(--dorado-suave);
-  font-size: 13px;
-  font-weight: 700;
-  padding: 7px 12px;
-  border-radius: 8px;
-  margin-bottom: 12px;
-}
-
-.etiqueta-clave {
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--verde-pino);
-}
-
-.nombre-grande {
-  font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 400;
-  letter-spacing: 0.6px;
-  color: var(--color-primario);
-  margin: 8px 0 14px 0;
-  padding: 10px;
-  background: #FFFFFF;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--dorado) 45%, transparent);
-  word-break: break-word;
-}
-
-.opciones-box {
-  text-align: left;
-  background: #FFFFFF;
-  padding: 14px;
-  border-radius: 10px;
-  border: 1px solid var(--borde-suave);
-  font-size: 14px;
-}
-
-.opciones-box ul {
-  margin: 8px 0 0 0;
-  padding-left: 18px;
-  line-height: 1.6;
-}
-
-.alerta-captura {
-  margin-top: 12px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--verde-pino);
-  background: color-mix(in srgb, var(--dorado) 18%, #FFFFFF);
-  padding: 8px 10px;
-  border-radius: 8px;
-}
-
-.cta-viral {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px dashed var(--dorado);
-  font-size: 13px;
-  color: var(--texto-secundario);
-}
-
-.cta-viral a {
-  display: inline-block;
-  margin-top: 6px;
-  color: var(--verde-pino);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.cta-viral a:hover { text-decoration: underline; }
-
-/* Animación de suspenso */
-.animacion-papelito {
-  padding: 30px 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-}
-
-.sobre-animado {
-  position: relative;
-  width: 110px;
-  height: 78px;
-  animation: sacudirSobre 0.55s ease-in-out 2;
-}
-
-.sobre-cuerpo {
-  position: absolute;
-  inset: 0;
-  background: var(--color-primario);
-  border: 3px solid var(--dorado);
-  border-radius: 10px;
-  z-index: 2;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-}
-
-.sobre-solapa {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 44px;
-  background: var(--verde-pino);
-  clip-path: polygon(0 0, 50% 100%, 100% 0);
-  transform-origin: top center;
-  z-index: 3;
-  animation: abrirSolapa 0.8s ease 0.85s forwards;
-}
-
-.sobre-hoja {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 10px;
-  height: 62px;
-  background: #F6F2E9;
-  border: 2px solid var(--dorado);
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
-  z-index: 1;
-  animation: subirPapelito 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.05s forwards;
-}
-
-.texto-suspenso {
-  font-family: var(--font-display);
-  font-size: 20px;
-  letter-spacing: 0.5px;
-  color: var(--verde-pino);
-}
-
-@keyframes sacudirSobre {
-  0%, 100% { transform: rotate(0deg) scale(1); }
-  25% { transform: rotate(-6deg) scale(1.04); }
-  50% { transform: rotate(6deg) scale(1.06); }
-  75% { transform: rotate(-4deg) scale(1.03); }
-}
-
-@keyframes abrirSolapa {
-  to { transform: rotateX(180deg); opacity: 0.3; }
-}
-
-@keyframes subirPapelito {
-  to { transform: translateY(-48px) scale(1.1); z-index: 4; }
-}
-
-/* Confeti */
-.confetti-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-  z-index: 55;
-}
-
-/* Modales y Panel de Organizador */
-.modal-fondo {
-  position: fixed;
-  inset: 0;
-  background: rgba(31, 36, 45, 0.72);
-  backdrop-filter: blur(2px);
-  z-index: 20;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 16px;
-}
-
-.modal-caja {
-  background: var(--crema);
-  width: 100%;
-  max-width: 440px;
-  max-height: 90vh;
-  overflow-y: auto;
-  padding: 26px 24px 24px;
-  border-radius: 18px;
-  border: 2px solid var(--dorado);
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
-  position: relative;
-  text-align: center;
-}
-
-.isotipo-modal {
-  display: block;
-  width: 54px;
-  height: 54px;
-  margin: 0 auto 10px auto;
-  object-fit: contain;
-}
-
-.btn-cerrar {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  background: #E5E7EB;
-  color: #1F242D;
-  border-radius: 50%;
-}
-
-.codigo-sala-box {
-  background: color-mix(in srgb, var(--dorado-suave) 55%, #FFFFFF);
-  border: 1.5px dashed var(--dorado);
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-size: 13px;
-  margin-bottom: 12px;
-  color: var(--texto);
-}
-
-.botones-compartir {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.botones-compartir-3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.btn-whatsapp {
-  background: #15803D;
-  color: #FFFFFF;
-  font-size: 13px;
-  padding: 10px 6px;
-  margin-top: 0;
-}
-
-.botones-compartir-3 .btn-secundario {
-  font-size: 13px;
-  padding: 10px 6px;
-  margin-top: 0;
-}
-
-.btn-afiche {
-  margin-top: 8px;
-  background: var(--verde-pino);
-  color: var(--dorado-suave);
-  font-size: 13.5px;
-  padding: 11px 12px;
-  border: 1.5px solid var(--dorado);
-}
-
-.btn-presencial {
-  margin-top: 10px;
-  background: #2E3E5D;
-  color: #E1EBF2;
-  font-size: 14px;
-  padding: 11px 12px;
-}
-
-.qr-box {
-  margin-top: 12px;
-  padding: 16px;
-  background: #FFFFFF;
-  border: 2px dashed var(--dorado);
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.qr-box canvas {
-  max-width: 100%;
-  height: auto;
-  border-radius: 6px;
-}
-
-.btn-descargar-qr {
-  background: var(--color-primario);
-  color: var(--btn-texto);
-  font-size: 14px;
-  padding: 10px 14px;
-  margin-top: 0;
-}
-
-.botones-fase {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.btn-fase {
-  font-size: 13px;
-  padding: 10px 6px;
-  margin-top: 0;
-  background: var(--verde-pino);
-  color: var(--dorado-suave);
-}
-
-.btn-fase.activa {
-  background: var(--color-primario);
-  color: var(--btn-texto);
-  box-shadow: 0 0 0 2px var(--verde-pino);
-}
-
-.btn-secundario {
-  background: var(--verde-pino);
-  color: var(--dorado-suave);
-  font-size: 14px;
-  padding: 10px;
-}
-
-.btn-peligro {
-  background: var(--peligro);
-  color: #FFFFFF;
-  font-size: 14px;
-  margin-top: 14px;
-}
-
-.acordeon-admin {
-  text-align: left;
-  background: #FFFFFF;
-  border: 1.5px solid var(--borde-suave);
-  border-radius: 10px;
-  padding: 10px 12px;
-}
-
-.acordeon-admin summary {
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--verde-pino);
-  cursor: pointer;
-}
-
-.form-manual {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.lista-exclusiones {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 6px;
-}
-
-.item-exclusion {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #F8FAFC;
-  border: 1px solid var(--borde-suave);
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 12.5px;
-}
-
-.tabla-admin {
-  text-align: left;
-  font-size: 13px;
-  background: #FFFFFF;
-  padding: 10px;
-  border-radius: 8px;
-  border: 1px solid #DDDDDD;
-  max-height: 220px;
-  overflow-y: auto;
-}
-
-.fila-admin {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 6px 0;
-  border-bottom: 1px solid #EEEEEE;
-  gap: 8px;
-}
-
-.fila-admin:last-child { border-bottom: none; }
-
-.acciones-fila {
-  display: flex;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.tag-pin {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 700;
-  background: #F1F5F9;
-  color: #1F242D;
-  padding: 1px 6px;
-  border-radius: 5px;
-  margin-left: 4px;
-}
-
-.btn-wa-mini {
-  width: auto;
-  padding: 4px 8px;
-  margin: 0;
-  font-size: 12px;
-  background: #DCFCE7;
-  color: #15803D;
-  border-radius: 6px;
-}
-
-.btn-borrar-mini {
-  width: auto;
-  padding: 4px 8px;
-  margin: 0;
-  font-size: 12px;
-  background: #FEE2E2;
-  color: #991B1B;
-  border-radius: 6px;
-}
-
-.btn-editar-mini {
-  width: auto;
-  padding: 4px 8px;
-  margin: 0;
-  font-size: 12px;
-  background: #E2E8F0;
-  color: #1F242D;
-  border-radius: 6px;
-}
-
-.caja-emparejamientos {
-  margin-top: 14px;
-  background: color-mix(in srgb, var(--dorado-suave) 55%, #FFFFFF);
-  border: 2px solid var(--dorado);
-  border-radius: 12px;
-  padding: 12px;
-  text-align: left;
-}
-
-.header-emparejamientos {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-  gap: 8px;
-}
-
-.btn-refrescar-mini {
-  width: auto;
-  padding: 6px 10px;
-  margin: 0;
-  font-size: 12px;
-  background: var(--verde-pino);
-  color: var(--dorado-suave);
-  border-radius: 8px;
-}
-
-.fila-pareja {
-  padding: 8px 6px;
-  border-bottom: 1px dashed color-mix(in srgb, var(--dorado) 55%, #FFFFFF);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.fila-pareja:last-child { border-bottom: none; }
-
-.guia-organizador {
-  margin-top: 10px;
-  padding: 10px 12px;
-  background: color-mix(in srgb, var(--verde-pino) 6%, #FFFFFF);
-  border-left: 4px solid var(--verde-pino);
-  border-radius: 8px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--texto);
-  text-align: left;
-}
-
-.guia-organizador b { color: var(--verde-pino); }
-
-/* Checklist y barras de progreso */
-.caja-checklist {
-  background: color-mix(in srgb, var(--dorado-suave) 45%, #FFFFFF);
-  border: 1.5px solid var(--borde-suave);
-  border-radius: 14px;
-  padding: 14px;
-  text-align: left;
-}
-
-.progreso-admin {
-  background: #F0FDF4;
-  border: 1.5px solid #86EFAC;
-  border-radius: 10px;
-  padding: 10px 12px;
-  margin-bottom: 12px;
-  text-align: left;
-}
-
-.progreso-admin-head {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  color: #166534;
-  margin-bottom: 6px;
-}
-
-.progreso-wrap { margin-top: 6px; }
-
-.progreso-track {
-  width: 100%;
-  height: 10px;
-  background: #E2E8F0;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.progreso-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #16A34A, #C88A2E);
-  border-radius: 999px;
-  transition: width 0.4s ease;
-}
-
-.progreso-texto {
-  display: block;
-  margin-top: 5px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--verde-pino);
-}
-
-.btn-checklist {
-  background: #15803D;
-  color: #FFFFFF;
-  font-size: 14px;
-  padding: 11px;
-}
-
-.btn-checklist.listo { background: #0F766E; }
-.box-check-inline { margin-top: 8px; }
-
-/* Pie de página */
-footer {
-  position: relative;
-  z-index: 2;
-  margin-top: 22px;
-  font-size: 13px;
-  color: rgba(246, 242, 233, 0.88);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-
-.logo-footer {
-  display: block;
-  width: auto;
-  max-width: 120px;
-  max-height: 32px;
-  height: auto;
-  object-fit: contain;
-  opacity: 0.92;
-}
-
-footer p { margin: 0; }
-
-footer a {
-  color: var(--dorado-suave);
-  font-weight: 700;
-  text-decoration: none;
-  border-bottom: 1px dashed var(--dorado-suave);
-}
-
-footer a:hover {
-  color: #FFFFFF;
-  border-bottom-style: solid;
-}
-
-/* Toast flotante */
-.toast-aviso {
-  position: fixed;
-  bottom: 22px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 60;
-  max-width: 92vw;
-  width: max-content;
-  background: #1F242D;
-  color: #F6F2E9;
-  border: 2px solid #C88A2E;
-  padding: 11px 18px;
-  border-radius: 12px;
-  font-size: 13.5px;
-  font-weight: 700;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
-  text-align: center;
-  animation: aparecerToast 0.25s ease;
-}
-
-/* ==========================================
-   FLUJO DE APOYO: INVÍTAME UN CAFÉ (BRE-B + PAYPAL)
-   ========================================== */
-.apoyo-admin-bar {
-  margin-top: 16px;
-  padding: 12px 14px;
-  background: color-mix(in srgb, var(--dorado-suave) 55%, #FFFFFF);
-  border: 1.5px dashed var(--dorado);
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  text-align: left;
-}
-
-.apoyo-admin-texto {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 12px;
-  line-height: 1.35;
-  color: var(--texto-secundario);
-}
-
-.apoyo-admin-texto b {
-  font-size: 13px;
-  color: var(--verde-pino);
-}
-
-.btn-cafe-mini {
-  width: auto;
-  margin: 0;
-  padding: 9px 13px;
-  flex-shrink: 0;
-  background: #C88A2E;
-  color: #1F242D;
-  font-size: 12.5px;
-  font-weight: 700;
-  border-radius: 10px;
-  white-space: nowrap;
-}
-
-/* Modal Café: z-index 50 para abrir limpio sobre el Panel de Organizador (20) */
-.modal-cafe-fondo {
-  z-index: 50;
-}
-
-.modal-cafe-caja {
-  max-width: 400px;
-}
-
-.cafe-hero {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 6px;
-}
-
-.lottie-cafe {
-  width: 66px;
-  height: 66px;
-}
-
-.lottie-cafe svg {
-  width: 100% !important;
-  height: 100% !important;
-}
-
-.cafe-desc {
-  margin-bottom: 16px !important;
-  font-size: 13.5px !important;
-}
-
-/* Caja Bre-B */
-.breb-box {
-  background: #FFFFFF;
-  border: 1.5px solid var(--dorado);
-  border-radius: 14px;
-  padding: 12px 14px;
-  margin-bottom: 12px;
-  text-align: left;
-}
-
-.breb-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-  gap: 8px;
-}
-
-.pill-breb {
-  display: inline-block;
-  background: #1F242D;
-  color: #F6F2E9;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
-.breb-sub {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #15803D;
-}
-
-.breb-copy-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.breb-codigo {
-  flex: 1;
-  min-width: 0;
-  padding: 9px 10px;
-  background: #F6F2E9;
-  border: 1px dashed #C88A2E;
-  border-radius: 8px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: #1F242D;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.btn-copiar-breb {
-  width: auto;
-  margin: 0;
-  padding: 9px 12px;
-  background: #1F242D;
-  color: #F6F2E9;
-  font-size: 12.5px;
-  border-radius: 8px;
-  flex-shrink: 0;
-}
-
-/* Botón PayPal */
-.btn-paypal-cafe {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  padding: 12px 14px;
-  background: #0070BA;
-  color: #FFFFFF;
-  text-decoration: none;
-  border-radius: 12px;
-  font-family: var(--font-body);
-  font-size: 14.5px;
-  font-weight: 700;
-  transition: transform 0.2s ease, filter 0.2s ease;
-}
-
-.btn-paypal-cafe:hover {
-  filter: brightness(0.93);
-  transform: translateY(-1px);
-}
-
-.btn-cafe-despues {
-  margin-top: 8px;
-  background: transparent;
-  color: var(--texto-secundario);
-  font-size: 13px;
-  font-weight: 600;
-  padding: 9px;
-}
-
-.btn-cafe-despues:hover {
-  background: rgba(31, 36, 45, 0.06);
-  filter: none;
-  transform: none;
-}
-
-/* Aviso inteligente flotante (z-index 45: sobre Panel Admin, bajo Modal Café y Toast) */
-.aviso-cafe {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  z-index: 45;
-  width: min(360px, calc(100vw - 28px));
-  background: #1F242D;
-  color: #F6F2E9;
-  border: 2px solid #C88A2E;
-  border-radius: 16px;
-  padding: 14px 16px;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  animation: subirAvisoCafe 0.3s ease;
-}
-
-.aviso-cafe-body strong {
-  display: block;
-  font-size: 14px;
-  color: #F6F2E9;
-  margin-bottom: 3px;
-}
-
-.aviso-cafe-body p {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: rgba(246, 242, 233, 0.85);
-}
-
-.aviso-cafe-acciones {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.btn-aviso-cerrar {
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  margin: 0;
-  border-radius: 50%;
-  background: rgba(246, 242, 233, 0.14);
-  color: #F6F2E9;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-@keyframes subirAvisoCafe {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@media (max-width: 480px) {
-  .apoyo-admin-bar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .apoyo-admin-bar .btn-cafe-mini {
-    width: 100%;
-  }
-  .aviso-cafe {
-    right: 50%;
-    transform: translateX(50%);
-    bottom: 14px;
-  }
-  @keyframes subirAvisoCafe {
-    from { opacity: 0; transform: translate(50%, 14px); }
-    to { opacity: 1; transform: translate(50%, 0); }
-  }
-}
-
-@keyframes aparecerToast {
-  from { opacity: 0; transform: translate(-50%, 10px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
-}
-
-/* Responsive */
-@media (max-width: 480px) {
-  body { padding: 16px 12px; }
-    .site-header { min-height: 78px; margin-bottom: 14px; }
-  .lottie-header.modo-isotipo { width: 74px; height: 74px; }
-  .lottie-header.modo-logotipo { width: 215px; height: 78px; }
-  .logo-principal { max-width: 195px; max-height: 72px; }
-  .card { padding: 24px 18px; }
-  h1 { font-size: 27px; }
-  .modal-caja { padding: 22px 16px 20px; }
-  .isotipo-modal { width: 46px; height: 46px; }
-}
-
-@media (max-width: 360px) {
-  .botones-compartir,
-  .botones-compartir-3,
-  .botones-fase {
-    grid-template-columns: 1fr;
-  }
-}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- SEO Principal -->
+  <title>Papelito | Amigo Secreto y Amigo Navideño Virtual Sin Registro</title>
+  <meta name="description" content="Organiza tu sorteo de Amigo Secreto, Amigo Navideño o intercambio corporativo 100% virtual y sin registro. Personalízalo fácil para familias, empresas, colegios y amigos.">
+  <meta name="keywords" content="amigo secreto virtual, amigo navideño online, sorteo amigo secreto sin registro, amigo invisible, intercambio de regalos, sorteo navideño empresas, papelito">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Papelito">
+  <link rel="canonical" href="https://papelito-orcin.vercel.app/">
+
+  <!-- Favicon e Icono Móvil -->
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+
+  <!-- Open Graph (WhatsApp, Facebook y LinkedIn) -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://papelito-orcin.vercel.app/">
+  <meta property="og:site_name" content="Papelito">
+  <meta property="og:title" content="Papelito | Sortea tu Amigo Secreto Virtual Sin Registro">
+  <meta property="og:description" content="Crea tu sorteo de Amigo Secreto, Amigo Navideño o Corporativo en segundos. 100% online y sin registros.">
+  <meta property="og:image" content="https://papelito-orcin.vercel.app/assets/og-papelito.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="es_LA">
+
+  <!-- Color de tema móvil -->
+  <meta name="theme-color" id="metaThemeColor" content="#1F242D">
+
+  <!-- Tipografías del Brandboard: Anton + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Librerías -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+</head>
+<body class="tema-principal">
+  <div class="snow-container" id="snowContainer" aria-hidden="true"></div>
+
+  <button type="button" id="btnAbrirAdmin" class="btn-admin-float oculto" onclick="abrirModalAdmin()">🔒 Organizador</button>
+
+  <!-- ENCABEZADO PRINCIPAL DINÁMICO (ISOTIPO -> LOGOTIPO LOTTIE) -->
+  <header class="site-header">
+    <a href="./" class="brand-link" aria-label="Inicio de Papelito">
+      <div id="lottieHeader" class="lottie-header modo-isotipo" aria-hidden="true"></div>
+      <img id="logoHeaderFallback" src="assets/isotipo-papelito.webp" alt="Papelito" class="logo-principal oculto" onerror="this.classList.add('oculto')">
+    </a>
+  </header>
+
+  <main class="card">
+    <!-- Encabezado dinámico dentro de una sala -->
+    <div id="headerSala" class="oculto">
+      <img id="logoEvento" class="logo-evento oculto" src="" alt="Logo de la empresa">
+      <div id="badgeFase" class="badge">🎁 Papelito</div>
+      <h1 id="tituloEvento">Papelito</h1>
+
+      <div id="infoReglasBox" class="info-reglas oculto">
+        <div id="mostrarMonto" class="oculto">💰 <b>Monto sugerido:</b> <span></span></div>
+        <div id="mostrarReglas" class="oculto">📜 <b>Reglas:</b> <span></span></div>
+      </div>
+    </div>
+
+    <!-- PANTALLA 0: INICIO / CREAR NUEVA SALA -->
+    <section id="vistaCrearSala" class="oculto">
+      <div class="badge">✨ Tu Intercambio de Regalos Virtual ✨</div>
+      <h1 class="sr-only">Papelito - Amigo Secreto Virtual</h1>
+      <p class="desc">Crea una sala privada para tu familia, amigos o empresa en segundos y sin registros.</p>
+
+      <!-- BOTÓN RESTAURADO: INGRESAR COMO ORGANIZADOR -->
+      <button type="button" class="btn-acceso-destacado" onclick="abrirModalAccesoInicio()">
+        🔑 Ingresar a un Evento Activo (Organizador)
+      </button>
+
+      <button type="button" class="btn-demo" onclick="iniciarModoDemo()">
+        👀 Probar Sala Demo Interactiva
+      </button>
+
+      <div id="boxSalasRecientes" class="salas-recientes oculto"></div>
+
+      <hr class="divider">
+
+      <!-- Identidad del Evento -->
+      <div class="bloque-identidad">
+        <div class="bloque-titulo">🎨 Identidad del Evento</div>
+
+        <div class="form-group">
+          <label for="newTema">✨ Elige la modalidad de tu evento *</label>
+          <select id="newTema" onchange="alCambiarModalidadCrear(this.value)">
+            <option value="" selected>-- Selecciona una modalidad --</option>
+            <option value="NAVIDAD">🎄 Papelito Navideño (Nieve y ambiente decembrino)</option>
+            <option value="AMOR_AMISTAD">❤️ Papelito Secreto (Amor y Amistad)</option>
+            <option value="CORPORATIVO">🏢 Papelito Corporativo (Empresas + Logo de marca)</option>
+          </select>
+        </div>
+
+        <div id="infoTematicaCrear" class="info-tematica-box">
+          <b>✨ Personaliza tu experiencia</b>
+          Selecciona arriba si tu evento es <b>Navideño</b>, <b>Secreto (Amor y Amistad)</b> o <b>Corporativo</b> para adaptar los colores, el logotipo y la animación.
+        </div>
+
+        <div class="form-group">
+          <label id="lblNewNombre" for="newNombre">🏷️ Nombre del evento, familia o empresa *</label>
+          <input type="text" id="newNombre" placeholder="Ej: Intercambio Familia Forero / Equipo Acme" autocomplete="off">
+        </div>
+
+        <!-- Personalización de Marca (Logo + Color): SOLO MODO CORPORATIVO -->
+        <div id="bloqueCorpCrear" class="oculto">
+          <div class="form-group">
+            <label for="newLogoFile">🖼️ Sube el Logo de tu empresa (extrae el color automáticamente)</label>
+            <input type="file" id="newLogoFile" accept="image/*" onchange="procesarLogo(event, false)">
+            <label class="check-inline">
+              <input type="checkbox" id="chkLimpiarFondo" checked>
+              Limpiar fondo blanco/sólido del logo automáticamente
+            </label>
+            <div id="previewLogoBox" class="preview-logo-box oculto">
+              <img id="previewLogoImg" src="" alt="Vista previa del logo">
+              <small id="msgColorExtraido">🎨 Color detectado automáticamente</small>
+            </div>
+          </div>
+
+          <div class="form-group sin-margen">
+            <label for="newColor">🎨 Color principal de marca</label>
+            <input type="color" id="newColor" class="input-color" value="#2E3E5D" oninput="aplicarColorEnVivo(this.value)">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="newModo">👥 Modo de juego *</label>
+        <select id="newModo">
+          <option value="FAMILIAR">Por Grupos (Casas / Núcleos Familiares)</option>
+          <option value="INDIVIDUAL">Individual (Persona a persona)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="newModoClaves">🕵️ Privacidad de Nombres Clave *</label>
+        <select id="newModoClaves">
+          <option value="JUGADORES">Los jugadores eligen y conocen su nombre clave</option>
+          <option value="SOLO_ORGANIZADOR">Secreto total: solo el organizador conoce los nombres clave</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="newMonto">💰 Monto aproximado del regalo (opcional)</label>
+        <input type="text" id="newMonto" placeholder="Ej: $50.000 Aprox." autocomplete="off">
+      </div>
+
+      <div class="form-group">
+        <label for="newReglas">📜 Reglas adicionales (opcional)</label>
+        <textarea id="newReglas" rows="2" placeholder="Ej: Entrega el 24 de dic. No regalar medias ni chocolates."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="newPass">🔑 Contraseña de Organizador *</label>
+        <input type="password" id="newPass" placeholder="Para gestionar tu sala y ver resultados" autocomplete="new-password">
+      </div>
+
+      <button type="button" id="btnCrearSala" onclick="crearSala()">🚀 Crear Sala en Papelito</button>
+    </section>
+
+    <!-- FASE 1: REGISTRO -->
+    <section id="vistaRegistro" class="oculto">
+      <p class="desc">Regístrate y escribe <b>3 opciones obligatorias de regalo</b>.</p>
+
+      <div id="formRegistro">
+        <div class="form-group">
+          <label id="lblNombreReal" for="regNombre">🏠 Nombre *</label>
+          <input type="text" id="regNombre" placeholder="Ej: Familia Pérez" autocomplete="off">
+        </div>
+
+        <div class="form-group" id="grupoClaveRegistro">
+          <label for="regClave">🕵️ Nombre Clave Secreto *</label>
+          <div class="input-con-boton">
+            <input type="text" id="regClave" placeholder="Ej: Escuadrón Buñuelo" autocomplete="off">
+            <button type="button" class="btn-mini" onclick="sugerirNombreClave('regClave')" title="Generar aleatorio" aria-label="Sugerir nombre clave aleatorio">🎲</button>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="form-group">
+          <label for="regOp1">🎁 Opción de regalo #1 *</label>
+          <input type="text" id="regOp1" placeholder="Primera idea de regalo" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="regOp2">🎁 Opción de regalo #2 *</label>
+          <input type="text" id="regOp2" placeholder="Segunda idea de regalo" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="regOp3">🎁 Opción de regalo #3 *</label>
+          <input type="text" id="regOp3" placeholder="Tercera idea de regalo" autocomplete="off">
+        </div>
+
+        <hr class="divider">
+
+        <div class="form-group">
+          <label for="regPin">🔢 Crea tu PIN secreto de 4 dígitos *</label>
+          <input type="password" id="regPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Ej: 1234 (para abrir o recuperar tu papelito)" autocomplete="off">
+          <small class="ayuda-campo">Solo tú lo sabrás. Evita suplantaciones y te permite volver a ver tu papelito si lo pierdes.</small>
+        </div>
+
+        <button type="button" id="btnRegistrar" onclick="registrarParticipante()">✨ Completar Registro ✨</button>
+      </div>
+
+      <div id="exitoRegistro" class="caja-destacada oculto">
+        <h2>🎉 ¡Registro Exitoso!</h2>
+        <p>Tus 3 opciones ya están guardadas. Espera a que el organizador active el sorteo.</p>
+        <div class="cta-viral">
+          ¿Organizas otro intercambio en tu oficina o con amigos?<br>
+          <a href="./">✨ Crea tu propia sala gratis en Papelito →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FASE 2: SORTEO -->
+    <section id="vistaSorteo" class="oculto">
+      <div id="formSorteo">
+        <p class="desc">Selecciona tu nombre e ingresa tu PIN para descubrir (o recuperar) tu papelito secreto:</p>
+        <label for="selectParticipante" class="sr-only">Selecciona tu nombre</label>
+        <select id="selectParticipante" onchange="actualizarEstadoPinSorteo()">
+          <option value="">Cargando participantes...</option>
+        </select>
+
+        <div id="grupoPinSorteo" class="form-group" style="margin-top: 12px;">
+          <label for="sorteoPin">🔢 Tu PIN personal de 4 dígitos *</label>
+          <input type="password" id="sorteoPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Ej: 1234" autocomplete="off">
+          <small id="hintReapertura" class="ayuda-campo oculto"></small>
+        </div>
+
+        <button type="button" id="btnSacar" onclick="sacarPapelito()">🎁 Sacar mi Papelito 🎁</button>
+      </div>
+
+      <!-- Animación de suspenso (assets/paper-unfold.json) -->
+      <div id="animacionPapelito" class="animacion-papelito oculto">
+        <div id="lottieUnfoldSorteo" class="lottie-unfold" aria-hidden="true"></div>
+        <div class="texto-suspenso">Desdoblando tu papelito secreto...</div>
+      </div>
+
+      <div id="resultadoSorteo" class="caja-destacada oculto">
+        <div id="bannerMagico" class="banner-magico oculto"></div>
+        <div class="etiqueta-clave">🕵️ Nombre Clave Asignado</div>
+        <div id="sorteoNombreClave" class="nombre-grande"></div>
+        <div class="opciones-box">
+          <b>🎁 Sus 3 opciones de regalo:</b>
+          <ul id="sorteoListaOpciones"></ul>
+        </div>
+
+        <button type="button" class="btn-secundario" style="margin-top:12px;" onclick="descargarTarjetaPapelito()">
+          🖼️ Descargar Tarjeta de mi Papelito (PNG)
+        </button>
+
+        <div id="boxCheckRegaloResultado" class="box-check-inline oculto">
+          <button type="button" id="btnCheckRegaloResultado" class="btn-checklist" onclick="alternarRegaloDesdeResultado()">
+            🛍️ Marcar "Ya tengo mi regalo listo"
+          </button>
+        </div>
+
+        <div class="alerta-captura">📸 Guarda tu tarjeta o vuelve a entrar cuando quieras usando tu PIN de 4 dígitos.</div>
+        <div class="cta-viral">
+          ¿Organizas otro intercambio en tu oficina o con amigos?<br>
+          <a href="./">✨ Crea tu propia sala gratis en Papelito →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FASE 3: CONSULTA -->
+    <section id="vistaConsulta" class="oculto">
+      <p class="desc">Selecciona el <b>Nombre Clave</b> que te salió en el sorteo para recordar sus 3 opciones:</p>
+      <label for="selectConsulta" class="sr-only">Elige un Nombre Clave</label>
+      <select id="selectConsulta" onchange="mostrarOpcionesConsulta()">
+        <option value="">Cargando nombres clave...</option>
+      </select>
+
+      <div id="resultadoConsulta" class="caja-destacada oculto">
+        <div id="consultaTitulo" class="nombre-grande"></div>
+        <div class="opciones-box">
+          <ul id="consultaListaOpciones"></ul>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div id="boxChecklistFase3" class="caja-checklist">
+        <div class="bloque-label">🛍️ ¿Ya compraste o preparaste tu regalo?</div>
+        <div class="progreso-wrap">
+          <div class="progreso-track">
+            <div id="progresoFillPublico" class="progreso-fill" style="width: 0%;"></div>
+          </div>
+          <small id="textoProgresoPublico" class="progreso-texto">0 de 0 regalos listos</small>
+        </div>
+
+        <p class="desc" style="margin: 10px 0 10px 0; font-size: 12.5px;">
+          Confirma tu avance de forma anónima con tu PIN para ayudar al organizador:
+        </p>
+
+        <div class="form-manual" style="margin-top: 0;">
+          <label for="selectCheckJugador" class="sr-only">Tu nombre</label>
+          <select id="selectCheckJugador">
+            <option value="">-- Selecciona tu nombre --</option>
+          </select>
+          <label for="pinCheckJugador" class="sr-only">Tu PIN de 4 dígitos</label>
+          <input type="password" id="pinCheckJugador" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Tu PIN de 4 dígitos" autocomplete="off">
+          <button type="button" id="btnMarcarRegaloFase3" class="btn-checklist" onclick="marcarRegaloDesdeFase3()">
+            ✅ ¡Ya tengo mi regalo listo!
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE ACCESO DESDE LA URL PRINCIPAL -->
+  <div id="modalAccesoInicio" class="modal-fondo oculto" onclick="cerrarSiEsFondo(event, 'modalAccesoInicio')">
+    <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="tituloModalInicio">
+      <button type="button" class="btn-cerrar" onclick="cerrarModalAccesoInicio()" aria-label="Cerrar">✕</button>
+      <img src="assets/isotipo-papelito.webp" alt="Papelito" class="isotipo-modal">
+      <h2 id="tituloModalInicio">🔑 Ingresar a mi Sala</h2>
+      <p class="desc">Ingresa el código de tu sala y tu contraseña de organizador.</p>
+
+      <div class="form-group">
+        <label for="loginSalaId">🏷️ Código de la sala</label>
+        <input type="text" id="loginSalaId" placeholder="Ej: navidad-familia-482" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="loginSalaPass">🔒 Contraseña de organizador</label>
+        <input type="password" id="loginSalaPass" placeholder="Tu contraseña" autocomplete="current-password">
+      </div>
+      <button type="button" id="btnEntrarSalaInicio" onclick="ingresarComoOrganizadorInicio()">Entrar al Panel</button>
+    </div>
+  </div>
+
+  <!-- MODAL DEL ORGANIZADOR (DENTRO DE UNA SALA) -->
+  <div id="modalAdmin" class="modal-fondo oculto" onclick="cerrarSiEsFondo(event, 'modalAdmin')">
+    <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="tituloModalAdmin">
+      <button type="button" class="btn-cerrar" onclick="cerrarModalAdmin()" aria-label="Cerrar">✕</button>
+      <img src="assets/isotipo-papelito.webp" alt="Papelito" class="isotipo-modal">
+      <h2 id="tituloModalAdmin">🔒 Panel de Organizador</h2>
+
+      <div id="adminLogin">
+        <p class="desc">Ingresa la contraseña de esta sala:</p>
+        <label for="inputPassAdmin" class="sr-only">Contraseña de organizador</label>
+        <input type="password" id="inputPassAdmin" placeholder="Contraseña" autocomplete="current-password">
+        <button type="button" id="btnValidarAdmin" onclick="validarAdmin()">Ingresar</button>
+      </div>
+
+      <div id="adminControles" class="oculto">
+        <div class="codigo-sala-box">
+          🏷️ Código de tu sala (consérvalo): <b id="codigoSalaTexto"></b>
+        </div>
+
+        <div class="link-box">
+          <label for="urlCompartir">🔗 Enlace para compartir con los jugadores:</label>
+          <input type="text" id="urlCompartir" readonly>
+          <div class="botones-compartir-3">
+            <button type="button" class="btn-secundario" id="btnCopiarEnlace" onclick="copiarEnlace()">📋 Copiar</button>
+            <button type="button" class="btn-whatsapp" onclick="compartirWhatsApp()">💬 WhatsApp</button>
+            <button type="button" class="btn-secundario" onclick="generarQR()">📱 QR</button>
+          </div>
+
+          <button type="button" class="btn-afiche" onclick="descargarAficheInvitacion()">
+            🎨 Descargar Afiche con QR (1080×1920)
+          </button>
+
+          <div id="qrBox" class="qr-box oculto">
+            <canvas id="qrCanvas"></canvas>
+            <button type="button" class="btn-descargar-qr" onclick="descargarQR()">⬇️ Descargar QR (PNG)</button>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="bloque-label">🚦 Cambiar Fase Actual:</div>
+        <div class="botones-fase">
+          <button type="button" class="btn-fase" id="btnFaseREGISTRO" onclick="cambiarFase('REGISTRO')">1. Registro</button>
+          <button type="button" class="btn-fase" id="btnFaseSORTEO" onclick="cambiarFase('SORTEO')">2. Sorteo</button>
+          <button type="button" class="btn-fase" id="btnFaseCONSULTA" onclick="cambiarFase('CONSULTA')">3. Consulta</button>
+        </div>
+
+        <div id="guiaFaseAdmin" class="guia-organizador"></div>
+
+        <button type="button" id="btnModoPresencial" class="btn-presencial oculto" onclick="iniciarModoPresencial()">
+          📱 Modo Presencial: Pasa el Celular
+        </button>
+
+        <hr class="divider">
+
+        <details class="acordeon-admin" id="acordeonManual">
+          <summary>➕ Agregar participante manualmente</summary>
+          <div class="form-manual">
+            <label for="manNombre" class="sr-only">Nombre real o Familia</label>
+            <input type="text" id="manNombre" placeholder="Nombre real o Familia *" autocomplete="off">
+
+            <div class="input-con-boton">
+              <label for="manClave" class="sr-only">Nombre clave</label>
+              <input type="text" id="manClave" placeholder="Nombre clave (opcional: vacío = aleatorio)" autocomplete="off">
+              <button type="button" class="btn-mini" onclick="sugerirNombreClave('manClave')" title="Sugerir aleatorio" aria-label="Sugerir nombre clave aleatorio">🎲</button>
+            </div>
+
+            <label for="manOp1" class="sr-only">Opción de regalo 1</label>
+            <input type="text" id="manOp1" placeholder="Opción de regalo #1 *" autocomplete="off">
+
+            <label for="manOp2" class="sr-only">Opción de regalo 2</label>
+            <input type="text" id="manOp2" placeholder="Opción de regalo #2 *" autocomplete="off">
+
+            <label for="manOp3" class="sr-only">Opción de regalo 3</label>
+            <input type="text" id="manOp3" placeholder="Opción de regalo #3 *" autocomplete="off">
+
+            <label for="manPin" class="sr-only">PIN de 4 dígitos</label>
+            <input type="text" id="manPin" inputmode="numeric" maxlength="4" placeholder="PIN 4 dígitos (opcional: vacío = aleatorio)" autocomplete="off">
+
+            <button type="button" class="btn-secundario" id="btnAgregarManual" onclick="agregarParticipanteManual()">Guardar Participante</button>
+          </div>
+        </details>
+
+        <details class="acordeon-admin" style="margin-top:8px;">
+          <summary>✏️ Editar evento, reglas o modalidad</summary>
+          <div class="form-manual">
+            <label for="editNombre">Nombre del evento</label>
+            <input type="text" id="editNombre" placeholder="Nombre del evento" autocomplete="off">
+
+            <label for="editTema">Modalidad y temática</label>
+            <select id="editTema" onchange="actualizarVisibilidadCorpEdit(this.value)">
+              <option value="NAVIDAD">🎄 Papelito Navideño</option>
+              <option value="AMOR_AMISTAD">❤️ Papelito Secreto (Amor y Amistad)</option>
+              <option value="CORPORATIVO">🏢 Papelito Corporativo (Logo y color)</option>
+            </select>
+
+            <label for="editMonto">Monto sugerido</label>
+            <input type="text" id="editMonto" placeholder="Ej: $50.000 COP" autocomplete="off">
+
+            <label for="editReglas">Reglas adicionales</label>
+            <textarea id="editReglas" rows="2" placeholder="Reglas adicionales"></textarea>
+
+            <div id="bloqueCorpEditar" class="oculto">
+              <label for="editColor">Color principal de marca</label>
+              <input type="color" id="editColor" class="input-color" value="#2E3E5D">
+
+              <label for="editLogoFile" style="margin-top:8px;">Cambiar logo corporativo (opcional)</label>
+              <input type="file" id="editLogoFile" accept="image/*" onchange="procesarLogo(event, true)">
+              <label class="check-inline">
+                <input type="checkbox" id="chkLimpiarFondoEdit" checked>
+                Limpiar fondo blanco/sólido del nuevo logo
+              </label>
+            </div>
+
+            <button type="button" class="btn-secundario" id="btnGuardarSala" onclick="guardarEdicionSala()">💾 Guardar cambios del evento</button>
+          </div>
+        </details>
+
+        <details class="acordeon-admin" style="margin-top:8px;">
+          <summary>🚫 Exclusiones (quiénes NO pueden sacarse)</summary>
+          <div class="form-manual">
+            <small style="color:#555;">Útil para parejas, hermanos o jefes directos antes de iniciar el sorteo.</small>
+            <label for="excA" class="sr-only">Persona A</label>
+            <select id="excA"></select>
+            <label for="excB" class="sr-only">Persona B</label>
+            <select id="excB"></select>
+            <button type="button" class="btn-secundario" onclick="agregarExclusion()">➕ Agregar restricción</button>
+            <div id="listaExclusiones" class="lista-exclusiones"></div>
+          </div>
+        </details>
+
+        <hr class="divider">
+
+        <div id="progresoRegalosAdmin" class="progreso-admin oculto">
+          <div class="progreso-admin-head">
+            <span>🛍️ Avance de regalos listos</span>
+            <b id="progresoTextoAdmin">0 / 0</b>
+          </div>
+          <div class="progreso-track">
+            <div id="progresoBarAdmin" class="progreso-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="header-emparejamientos">
+          <div class="bloque-label sin-margen">📋 Participantes inscritos:</div>
+          <button type="button" class="btn-refrescar-mini" onclick="refrescarPanelAdmin()">🔄 Actualizar</button>
+        </div>
+        <div id="resumenAdmin" class="tabla-admin"></div>
+
+        <div id="seccionEmparejamientos" class="caja-emparejamientos oculto">
+          <div class="header-emparejamientos">
+            <div class="bloque-label sin-margen">🎁 Control de Entrega (Quién sacó a quién):</div>
+          </div>
+          <div class="botones-compartir" style="margin-bottom:8px;">
+            <button type="button" class="btn-refrescar-mini" style="width:100%;" onclick="copiarRespaldoTexto()">📋 Copiar lista</button>
+            <button type="button" class="btn-refrescar-mini" style="width:100%;" onclick="descargarRespaldoCSV()">⬇️ Descargar CSV</button>
+          </div>
+          <div id="listaEmparejamientos" class="tabla-admin"></div>
+        </div>
+
+        <!-- RECUADRO INVÍTAME UN CAFÉ (UBICADO ARRIBA DE REINICIAR SORTEO) -->
+        <div class="apoyo-admin-bar">
+          <div class="apoyo-admin-texto">
+            <b>¿Papelito te ahorró tiempo hoy?</b>
+            <span>Es 100% gratis y sin anuncios. Puedes apoyarlo con un café.</span>
+          </div>
+          <button type="button" class="btn-cafe-mini" onclick="abrirModalCafe()">
+            ☕ Invítame un café
+          </button>
+        </div>
+
+        <button type="button" class="btn-peligro" onclick="reiniciarSorteoAdmin()">🔄 Reiniciar Sorteo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR PARTICIPANTE -->
+  <div id="modalEditarParticipante" class="modal-fondo oculto" onclick="cerrarSiEsFondo(event, 'modalEditarParticipante')">
+    <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="tituloEditPart" style="max-width:400px;">
+      <button type="button" class="btn-cerrar" onclick="cerrarModalEditarParticipante()" aria-label="Cerrar">✕</button>
+      <h2 id="tituloEditPart">✏️ Editar Participante</h2>
+      <input type="hidden" id="editPartId">
+      <div class="form-manual">
+        <label for="editPartNombre">Nombre real</label>
+        <input type="text" id="editPartNombre" autocomplete="off">
+        <label for="editPartClave">Nombre clave</label>
+        <input type="text" id="editPartClave" autocomplete="off">
+        <label for="editPartOp1">Opción #1</label>
+        <input type="text" id="editPartOp1" autocomplete="off">
+        <label for="editPartOp2">Opción #2</label>
+        <input type="text" id="editPartOp2" autocomplete="off">
+        <label for="editPartOp3">Opción #3</label>
+        <input type="text" id="editPartOp3" autocomplete="off">
+        <label for="editPartPin">PIN secreto (4 dígitos)</label>
+        <input type="text" id="editPartPin" inputmode="numeric" maxlength="4" placeholder="Ej: 1234" autocomplete="off">
+        <button type="button" id="btnGuardarPart" onclick="guardarEdicionParticipante()">💾 Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN PROPIO -->
+  <div id="modalConfirm" class="modal-fondo oculto">
+    <div class="modal-caja" role="alertdialog" aria-modal="true" style="max-width:360px;">
+      <h2 id="confirmTitulo">Confirmar</h2>
+      <p id="confirmMensaje" class="desc"></
