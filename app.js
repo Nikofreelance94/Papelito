@@ -8,11 +8,10 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const CONFIG_TEMAS = {
   PRINCIPAL: {
     claseBody: 'tema-principal',
-        lottieHeader: 'assets/isotipo-animacion.json',
+    lottieHeader: 'assets/isotipo-animacion.json',
     logoFallback: 'assets/isotipo-papelito.webp',
     esIsotipo: true,
     loopLottie: true,
-
     themeMeta: '#1F242D',
     icono: '🎁',
     nombreCorto: 'Papelito',
@@ -28,11 +27,10 @@ const CONFIG_TEMAS = {
   },
   NAVIDAD: {
     claseBody: 'tema-navidad',
-        lottieHeader: 'assets/logo-navideno.json',
+    lottieHeader: 'assets/logo-navideno.json',
     logoFallback: 'assets/logo-navideno.webp',
     esIsotipo: false,
     loopLottie: false,
-
     themeMeta: '#14523E',
     icono: '🎄',
     nombreCorto: 'Papelito Navideño',
@@ -57,11 +55,10 @@ const CONFIG_TEMAS = {
   },
   AMOR_AMISTAD: {
     claseBody: 'tema-secreto',
-        lottieHeader: 'assets/logo-secreto.json',
+    lottieHeader: 'assets/logo-secreto.json',
     logoFallback: 'assets/logo-secreto.webp',
     esIsotipo: false,
     loopLottie: false,
-
     themeMeta: '#C03A45',
     icono: '❤️',
     nombreCorto: 'Papelito Secreto',
@@ -86,11 +83,10 @@ const CONFIG_TEMAS = {
   },
   CORPORATIVO: {
     claseBody: 'tema-corporativo',
-        lottieHeader: 'assets/logo-corporativo.json',
+    lottieHeader: 'assets/logo-corporativo.json',
     logoFallback: 'assets/logo-corporativo.webp',
     esIsotipo: false,
     loopLottie: false,
-
     themeMeta: '#2E3E5D',
     icono: '🏢',
     nombreCorto: 'Papelito Corporativo',
@@ -136,11 +132,14 @@ let contextoJugadorActivo = null;
 let colaPresencial = [];
 let indicePresencial = 0;
 let esModoDemo = false;
+
 let animacionLottie = null;
 const cacheLottieHeader = {};
 let temaLottieActual = null;
 let cargaLottieSeq = 0;
 
+let dataPaperUnfold = null;
+let instanciaUnfoldActiva = null;
 let toastTimer = null;
 
 // ==========================================
@@ -230,9 +229,10 @@ function dibujarTextoMultilinea(ctx, texto, x, y, maxWidth, lineHeight, maxLines
 }
 
 // ==========================================
-// 3. INICIO, LOTTIE AUTOPLAY (.json) Y CAMBIO DE MODALIDAD
+// 3. INICIO, LOTTIE HEADER (.json) Y CAMBIO DE MODALIDAD
 // ==========================================
 window.addEventListener('DOMContentLoaded', async () => {
+  precargarAnimacionPapel();
   configurarAtajosTeclado();
 
   const params = new URLSearchParams(window.location.search);
@@ -251,6 +251,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   }
 });
+
 async function cargarAnimacionHeader(tema = 'PRINCIPAL') {
   const cfg = getConfigTema(tema);
   const contenedor = document.getElementById('lottieHeader');
@@ -309,11 +310,9 @@ async function cargarAnimacionHeader(tema = 'PRINCIPAL') {
       renderer: 'svg',
       loop: sinMovimiento ? false : Boolean(cfg.loopLottie),
       autoplay: !sinMovimiento,
-      // Clonar el JSON evita alteraciones internas de Lottie al alternar modalidades
       animationData: JSON.parse(JSON.stringify(jsonData))
     });
 
-    // Si el dispositivo tiene movimiento reducido, muestra el fotograma final nítido
     if (sinMovimiento) {
       instancia.addEventListener('DOMLoaded', () => {
         instancia.goToAndStop(Math.max(0, instancia.totalFrames - 1), true);
@@ -325,21 +324,6 @@ async function cargarAnimacionHeader(tema = 'PRINCIPAL') {
   } catch {
     if (seq === cargaLottieSeq) mostrarFallback();
   }
-}
-
-
-  animacionLottie = lottie.loadAnimation({
-    container: contenedor,
-    renderer: 'svg',
-    loop: true,
-    autoplay: true,
-    path: 'assets/isotipo-animacion.json'
-  });
-
-  // Si aún no has subido el archivo .json a assets/, oculta el contenedor sin dejar hueco
-  animacionLottie.addEventListener('data_failed', () => {
-    contenedor.classList.add('oculto');
-  });
 }
 
 function configurarAtajosTeclado() {
@@ -377,21 +361,12 @@ function aplicarTemaVisual(tema = 'PRINCIPAL', actualizarFormularioCrear = true)
   document.documentElement.style.removeProperty('--color-primario');
   document.documentElement.style.removeProperty('--btn-texto');
 
-  // 2. Cambiar logotipo principal del header y color de barra móvil
-  const logoHeader = document.getElementById('logoPrincipalImg');
-  if (logoHeader) {
-    logoHeader.src = cfg.logoHeader;
-    logoHeader.alt = cfg.nombreCorto;
-  }
+  // 2. Actualizar color de barra móvil y cambiar animación Lottie (Isotipo -> Logotipo)
   const metaTheme = document.getElementById('metaThemeColor');
   if (metaTheme) metaTheme.setAttribute('content', cfg.themeMeta);
+  cargarAnimacionHeader(tema);
 
-  // 3. Reiniciar reproducción de la animación Lottie del isotipo al cambiar modalidad
-  if (animacionLottie && !document.getElementById('lottieIsotipo')?.classList.contains('oculto')) {
-    animacionLottie.goToAndPlay(0, true);
-  }
-
-  // 4. Actualizar formulario de creación (Logo + Color solo en Corporativo)
+  // 3. Actualizar formulario de creación (Logo + Color solo en Corporativo)
   if (actualizarFormularioCrear) {
     const infoBox = document.getElementById('infoTematicaCrear');
     const bloqueCorp = document.getElementById('bloqueCorpCrear');
@@ -414,7 +389,7 @@ function aplicarTemaVisual(tema = 'PRINCIPAL', actualizarFormularioCrear = true)
     }
   }
 
-  // 5. Cambiar animación de partículas de fondo según modalidad
+  // 4. Cambiar animación de partículas de fondo según modalidad
   renderizarAnimacionFondo(tema);
 }
 
@@ -496,8 +471,19 @@ function mostrarSalasRecientes() {
 }
 
 // ==========================================
-// 4. ANIMACIÓN DE SUSPENSO + CONFETI
+// 4. ANIMACIÓN DE SUSPENSO (paper-unfold.json) + CONFETI
 // ==========================================
+async function precargarAnimacionPapel() {
+  try {
+    const resp = await fetch('assets/paper-unfold.json');
+    if (resp.ok) {
+      dataPaperUnfold = await resp.json();
+    }
+  } catch {
+    dataPaperUnfold = null;
+  }
+}
+
 function lanzarConfeti() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const canvas = document.getElementById('confettiCanvas');
@@ -575,18 +561,76 @@ function ejecutarSecuenciaSuspenso(idContenedorAnimacion, onTerminar) {
     return;
   }
 
-  const sobre = animBox.querySelector('.sobre-animado');
-  if (sobre) {
-    const nuevo = sobre.cloneNode(true);
-    sobre.parentNode.replaceChild(nuevo, sobre);
+  if (instanciaUnfoldActiva) {
+    try { instanciaUnfoldActiva.destroy(); } catch {}
+    instanciaUnfoldActiva = null;
   }
 
+  const contenedorLottie = animBox.querySelector('.lottie-unfold');
+
+  // Compatibilidad si el HTML todavía tiene el sobre CSS
+  if (!contenedorLottie) {
+    const sobre = animBox.querySelector('.sobre-animado');
+    if (sobre) {
+      const nuevo = sobre.cloneNode(true);
+      sobre.parentNode.replaceChild(nuevo, sobre);
+    }
+    animBox.classList.remove('oculto');
+    setTimeout(() => {
+      animBox.classList.add('oculto');
+      onTerminar();
+      lanzarConfeti();
+    }, 1850);
+    return;
+  }
+
+  contenedorLottie.innerHTML = '';
   animBox.classList.remove('oculto');
-  setTimeout(() => {
+
+  let yaFinalizo = false;
+  let timerRespaldo = null;
+
+  const finalizar = () => {
+    if (yaFinalizo) return;
+    yaFinalizo = true;
+    clearTimeout(timerRespaldo);
     animBox.classList.add('oculto');
+
+    if (instanciaUnfoldActiva) {
+      try { instanciaUnfoldActiva.destroy(); } catch {}
+      instanciaUnfoldActiva = null;
+    }
+
     onTerminar();
     lanzarConfeti();
-  }, 1850);
+  };
+
+  if (typeof lottie !== 'undefined') {
+    const opcionesLottie = {
+      container: contenedorLottie,
+      renderer: 'svg',
+      loop: false,
+      autoplay: true
+    };
+
+    if (dataPaperUnfold) {
+      opcionesLottie.animationData = JSON.parse(JSON.stringify(dataPaperUnfold));
+    } else {
+      opcionesLottie.path = 'assets/paper-unfold.json';
+    }
+
+    instanciaUnfoldActiva = lottie.loadAnimation(opcionesLottie);
+    instanciaUnfoldActiva.addEventListener('complete', finalizar);
+    instanciaUnfoldActiva.addEventListener('data_failed', () => {
+      contenedorLottie.innerHTML = '<div class="fallback-papelito">🎁</div>';
+      timerRespaldo = setTimeout(finalizar, 1600);
+    });
+
+    timerRespaldo = setTimeout(finalizar, 5000);
+  } else {
+    contenedorLottie.innerHTML = '<div class="fallback-papelito">🎁</div>';
+    timerRespaldo = setTimeout(finalizar, 1600);
+  }
 }
 
 // ==========================================
