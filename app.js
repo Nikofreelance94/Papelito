@@ -131,9 +131,7 @@ let ultimoPapelitoRevelado = null;
 let contextoJugadorActivo = null;
 let colaPresencial = [];
 let indicePresencial = 0;
-rondaPresencialCompletada = true;
-
-
+let rondaPresencialCompletada = false;
 let esModoDemo = false;
 
 let animacionLottie = null;
@@ -243,7 +241,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   const ticket = params.get('ticket');
 
   if (!salaId) {
-    // Pantalla principal carga con los colores originales de la app (#1F242D + #C88A2E + #F6F2E9)
     aplicarTemaVisual('PRINCIPAL', true);
     document.getElementById('vistaCrearSala').classList.remove('oculto');
     mostrarSalasRecientes();
@@ -261,7 +258,6 @@ async function cargarAnimacionHeader(tema = 'PRINCIPAL') {
   const fallbackImg = document.getElementById('logoHeaderFallback');
   if (!contenedor) return;
 
-  // Evitar recargar innecesariamente si ya está activa esa misma animación
   if (tema === temaLottieActual && animacionLottie) return;
 
   const seq = ++cargaLottieSeq;
@@ -295,7 +291,6 @@ async function cargarAnimacionHeader(tema = 'PRINCIPAL') {
       cacheLottieHeader[cfg.lottieHeader] = jsonData;
     }
 
-    // Si el usuario cambió rápido a otra modalidad mientras descargaba, cancelar esta carga vieja
     if (seq !== cargaLottieSeq) return;
 
     if (animacionLottie) {
@@ -340,7 +335,7 @@ function configurarAtajosTeclado() {
     if (e.key === 'Enter') sacarPapelito();
   });
   document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
+    if (e.key === 'Escape') {
       const modalCafe = document.getElementById('modalCafe');
       if (modalCafe && !modalCafe.classList.contains('oculto')) {
         cerrarModalCafe();
@@ -350,7 +345,6 @@ function configurarAtajosTeclado() {
       cerrarModalAccesoInicio();
       cerrarModalEditarParticipante();
     }
-
   });
 }
 
@@ -362,20 +356,16 @@ function alCambiarModalidadCrear(valor) {
 function aplicarTemaVisual(tema = 'PRINCIPAL', actualizarFormularioCrear = true) {
   const cfg = getConfigTema(tema);
 
-  // 1. Cambiar paleta CSS en <body>
   document.body.classList.remove('tema-principal', 'tema-navidad', 'tema-secreto', 'tema-corporativo');
   document.body.classList.add(cfg.claseBody);
 
-  // Limpiar sobrescrituras inline de color antes de aplicar el tema
   document.documentElement.style.removeProperty('--color-primario');
   document.documentElement.style.removeProperty('--btn-texto');
 
-  // 2. Actualizar color de barra móvil y cambiar animación Lottie (Isotipo -> Logotipo)
   const metaTheme = document.getElementById('metaThemeColor');
   if (metaTheme) metaTheme.setAttribute('content', cfg.themeMeta);
   cargarAnimacionHeader(tema);
 
-  // 3. Actualizar formulario de creación (Logo + Color solo en Corporativo)
   if (actualizarFormularioCrear) {
     const infoBox = document.getElementById('infoTematicaCrear');
     const bloqueCorp = document.getElementById('bloqueCorpCrear');
@@ -398,7 +388,6 @@ function aplicarTemaVisual(tema = 'PRINCIPAL', actualizarFormularioCrear = true)
     }
   }
 
-  // 4. Cambiar animación de partículas de fondo según modalidad
   renderizarAnimacionFondo(tema);
 }
 
@@ -407,7 +396,6 @@ function renderizarAnimacionFondo(tema) {
   if (!cont) return;
   cont.innerHTML = '';
 
-  // En pantalla principal sin modalidad seleccionada no hay partículas (fondo limpio original)
   if (tema === 'PRINCIPAL') return;
 
   const frag = document.createDocumentFragment();
@@ -577,7 +565,6 @@ function ejecutarSecuenciaSuspenso(idContenedorAnimacion, onTerminar) {
 
   const contenedorLottie = animBox.querySelector('.lottie-unfold');
 
-  // Compatibilidad si el HTML todavía tiene el sobre CSS
   if (!contenedorLottie) {
     const sobre = animBox.querySelector('.sobre-animado');
     if (sobre) {
@@ -921,7 +908,6 @@ function aplicarEncabezadoSala(sala) {
   document.getElementById('tituloEvento').innerText = sala.nombre_evento;
   document.getElementById('headerSala').classList.remove('oculto');
 
-  // Logo de empresa visible únicamente en modalidad Corporativa
   const img = document.getElementById('logoEvento');
   if (cfg.permiteLogo && sala.logo_url) {
     img.src = sala.logo_url;
@@ -1694,14 +1680,12 @@ async function descargarAficheInvitacion() {
   const dorado = css.getPropertyValue('--dorado').trim() || '#C88A2E';
   const doradoSuave = css.getPropertyValue('--dorado-suave').trim() || '#F6F2E9';
 
-  // 1. Fondo degradado temático
   const grad = ctx.createLinearGradient(0, 0, 0, c.height);
   grad.addColorStop(0, fondo1);
   grad.addColorStop(1, fondo2);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, c.width, c.height);
 
-  // Destellos sutiles
   ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
   for (let i = 0; i < 45; i++) {
     ctx.beginPath();
@@ -1709,7 +1693,6 @@ async function descargarAficheInvitacion() {
     ctx.fill();
   }
 
-  // 2. Tarjeta crema central
   ctx.fillStyle = '#F6F2E9';
   ctx.strokeStyle = dorado;
   ctx.lineWidth = 10;
@@ -1718,7 +1701,6 @@ async function descargarAficheInvitacion() {
   ctx.fill();
   ctx.stroke();
 
-  // 3. Pastilla superior temática
   ctx.fillStyle = fondo2;
   ctx.beginPath();
   ctx.roundRect(190, 165, 700, 68, 34);
@@ -1728,7 +1710,6 @@ async function descargarAficheInvitacion() {
   ctx.textAlign = 'center';
   ctx.fillText(cfg.etiquetaAfiche, 540, 209);
 
-  // 4. Logo corporativo (solo Corporativo) o emblema temático
   let y = 275;
   const logoImg = (cfg.permiteLogo && salaActual.logo_url) ? await cargarImagenAsync(salaActual.logo_url) : null;
   if (logoImg) {
@@ -1744,13 +1725,11 @@ async function descargarAficheInvitacion() {
     y += 145;
   }
 
-  // 5. Título del evento
   ctx.fillStyle = primario;
   ctx.font = 'bold 64px Anton, Georgia, serif';
   ctx.textAlign = 'center';
   y = dibujarTextoMultilinea(ctx, salaActual.nombre_evento.toUpperCase(), 540, y, 820, 76, 2) + 25;
 
-  // 6. Caja de presupuesto y reglas
   const tieneDetalles = salaActual.monto_regalo || salaActual.reglas;
   if (tieneDetalles) {
     ctx.fillStyle = '#FFFFFF';
@@ -1776,7 +1755,6 @@ async function descargarAficheInvitacion() {
     y += (salaActual.reglas ? 280 : 155);
   }
 
-  // 7. Código QR integrado
   const url = document.getElementById('urlCompartir').value;
   const qrCanvas = document.createElement('canvas');
   new QRious({
@@ -1798,7 +1776,6 @@ async function descargarAficheInvitacion() {
   ctx.stroke();
   ctx.drawImage(qrCanvas, 310, qrY + 20, 460, 460);
 
-  // 8. Llamado a la acción + Firma
   ctx.fillStyle = fondo2;
   ctx.font = 'bold 34px Inter, sans-serif';
   ctx.fillText('📱 Escanea el QR para inscribirte', 540, qrY + 565);
@@ -1816,8 +1793,7 @@ async function descargarAficheInvitacion() {
   link.href = c.toDataURL('image/png');
   link.click();
   mostrarToast('🎉 ¡Afiche 1080×1920 descargado! Listo para Estados o imprimir.');
-    programarAvisoCafe('afiche');
-
+  programarAvisoCafe('afiche');
 }
 
 async function copiarEnlace() {
@@ -1927,8 +1903,8 @@ function iniciarModoPresencial() {
   }
 
   colaPresencial = [...pendientes];
-  if (indicePresencial >= colaPresencial.length)
-rondaPresencialCompletada = true;
+  indicePresencial = 0;
+  rondaPresencialCompletada = false;
 
   cerrarModalAdmin();
   document.getElementById('modalPresencial').classList.remove('oculto');
@@ -1941,6 +1917,7 @@ function mostrarPantallaEsperaPresencial() {
   });
 
   if (indicePresencial >= colaPresencial.length) {
+    rondaPresencialCompletada = true;
     document.getElementById('presencialEspera').classList.add('oculto');
     document.getElementById('presencialFin').classList.remove('oculto');
     return;
@@ -1992,10 +1969,9 @@ async function cerrarModoPresencial() {
   await refrescarPanelAdmin();
   abrirModalAdmin();
   if (rondaPresencialCompletada) {
-  rondaPresencialCompletada = false;
-  programarAvisoCafe('presencial', 1200);
-}
-
+    rondaPresencialCompletada = false;
+    programarAvisoCafe('presencial', 1200);
+  }
 }
 
 // ==========================================
@@ -2250,10 +2226,9 @@ async function cambiarFase(nuevaFase) {
     CONSULTA: '🎁 Fase 3 activa: Consulta por Nombre Clave y checklist de regalos listos.'
   };
   mostrarToast(avisos[nuevaFase]);
-    if (nuevaFase === 'SORTEO') {
+  if (nuevaFase === 'SORTEO') {
     programarAvisoCafe('sorteo');
   }
-
 }
 
 async function reiniciarSorteoAdmin() {
@@ -2274,12 +2249,13 @@ async function reiniciarSorteoAdmin() {
   await refrescarPanelAdmin();
   mostrarToast('🔄 Sorteo reiniciado correctamente.');
 }
+
 // ==========================================
 // 16. FLUJO DE APOYO: INVÍTAME UN CAFÉ (BRE-B + PAYPAL)
 // ==========================================
 const CONFIG_CAFE = {
-  llaveBreB: 'dav_nick@hotmail.com',            // <-- Reemplaza por tu llave Bre-B real
-  urlPayPal: 'https://www.paypal.me/nikofreelance' // <-- Reemplaza por tu PayPal.me real
+  llaveBreB: 'dav_nick@hotmail.com',
+  urlPayPal: 'https://www.paypal.me/nikofreelance'
 };
 
 const MENSAJES_AVISO_CAFE = {
@@ -2297,7 +2273,6 @@ const MENSAJES_AVISO_CAFE = {
   }
 };
 
-let rondaPresencialCompletada = false;
 let avisoCafeVistoMemoria = false;
 let avisoCafeTimer = null;
 let animacionLottieCafe = null;
@@ -2352,7 +2327,6 @@ function abrirModalCafeDesdeAviso() {
 async function abrirModalCafe() {
   descartarAvisoCafe();
 
-  // Sincronizar llave Bre-B y enlace PayPal desde CONFIG_CAFE
   const codeBreB = document.getElementById('brebLlaveTexto');
   const linkPaypal = document.getElementById('btnPaypalCafe');
   if (codeBreB) codeBreB.innerText = CONFIG_CAFE.llaveBreB;
@@ -2362,7 +2336,6 @@ async function abrirModalCafe() {
   if (!modal) return;
   modal.classList.remove('oculto');
 
-  // Reproducir isotipo animado reutilizando caché si existe
   const lottieBox = document.getElementById('lottieCafe');
   const fallback = document.getElementById('cafeLogoFallback');
   const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
