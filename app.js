@@ -8,7 +8,11 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const CONFIG_TEMAS = {
   PRINCIPAL: {
     claseBody: 'tema-principal',
-    logoHeader: 'assets/logo-papelito.webp',
+        lottieHeader: 'assets/isotipo-animacion.json',
+    logoFallback: 'assets/isotipo-papelito.webp',
+    esIsotipo: true,
+    loopLottie: true,
+
     themeMeta: '#1F242D',
     icono: '🎁',
     nombreCorto: 'Papelito',
@@ -24,7 +28,11 @@ const CONFIG_TEMAS = {
   },
   NAVIDAD: {
     claseBody: 'tema-navidad',
-    logoHeader: 'assets/logo-navideno.webp',
+        lottieHeader: 'assets/logo-navideno.json',
+    logoFallback: 'assets/logo-navideno.webp',
+    esIsotipo: false,
+    loopLottie: false,
+
     themeMeta: '#14523E',
     icono: '🎄',
     nombreCorto: 'Papelito Navideño',
@@ -49,7 +57,11 @@ const CONFIG_TEMAS = {
   },
   AMOR_AMISTAD: {
     claseBody: 'tema-secreto',
-    logoHeader: 'assets/logo-secreto.webp',
+        lottieHeader: 'assets/logo-secreto.json',
+    logoFallback: 'assets/logo-secreto.webp',
+    esIsotipo: false,
+    loopLottie: false,
+
     themeMeta: '#C03A45',
     icono: '❤️',
     nombreCorto: 'Papelito Secreto',
@@ -74,7 +86,11 @@ const CONFIG_TEMAS = {
   },
   CORPORATIVO: {
     claseBody: 'tema-corporativo',
-    logoHeader: 'assets/logo-corporativo.webp',
+        lottieHeader: 'assets/logo-corporativo.json',
+    logoFallback: 'assets/logo-corporativo.webp',
+    esIsotipo: false,
+    loopLottie: false,
+
     themeMeta: '#2E3E5D',
     icono: '🏢',
     nombreCorto: 'Papelito Corporativo',
@@ -121,6 +137,10 @@ let colaPresencial = [];
 let indicePresencial = 0;
 let esModoDemo = false;
 let animacionLottie = null;
+const cacheLottieHeader = {};
+let temaLottieActual = null;
+let cargaLottieSeq = 0;
+
 let toastTimer = null;
 
 // ==========================================
@@ -213,7 +233,6 @@ function dibujarTextoMultilinea(ctx, texto, x, y, maxWidth, lineHeight, maxLines
 // 3. INICIO, LOTTIE AUTOPLAY (.json) Y CAMBIO DE MODALIDAD
 // ==========================================
 window.addEventListener('DOMContentLoaded', async () => {
-  iniciarAnimacionLottie();
   configurarAtajosTeclado();
 
   const params = new URLSearchParams(window.location.search);
@@ -232,13 +251,82 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   }
 });
+async function cargarAnimacionHeader(tema = 'PRINCIPAL') {
+  const cfg = getConfigTema(tema);
+  const contenedor = document.getElementById('lottieHeader');
+  const fallbackImg = document.getElementById('logoHeaderFallback');
+  if (!contenedor) return;
 
-function iniciarAnimacionLottie() {
-  const contenedor = document.getElementById('lottieIsotipo');
-  if (!contenedor || typeof lottie === 'undefined') {
-    if (contenedor) contenedor.classList.add('oculto');
+  // Evitar recargar innecesariamente si ya está activa esa misma animación
+  if (tema === temaLottieActual && animacionLottie) return;
+
+  const seq = ++cargaLottieSeq;
+  contenedor.classList.toggle('modo-isotipo', Boolean(cfg.esIsotipo));
+  contenedor.classList.toggle('modo-logotipo', !cfg.esIsotipo);
+
+  const mostrarFallback = () => {
+    if (animacionLottie) {
+      try { animacionLottie.destroy(); } catch {}
+      animacionLottie = null;
+    }
+    contenedor.classList.add('oculto');
+    if (fallbackImg && cfg.logoFallback) {
+      fallbackImg.src = cfg.logoFallback;
+      fallbackImg.alt = cfg.nombreCorto;
+      fallbackImg.classList.remove('oculto');
+    }
+  };
+
+  if (typeof lottie === 'undefined' || !cfg.lottieHeader) {
+    mostrarFallback();
     return;
   }
+
+  try {
+    let jsonData = cacheLottieHeader[cfg.lottieHeader];
+    if (!jsonData) {
+      const resp = await fetch(cfg.lottieHeader);
+      if (!resp.ok) throw new Error('No se pudo cargar la animación');
+      jsonData = await resp.json();
+      cacheLottieHeader[cfg.lottieHeader] = jsonData;
+    }
+
+    // Si el usuario cambió rápido a otra modalidad mientras descargaba, cancelar esta carga vieja
+    if (seq !== cargaLottieSeq) return;
+
+    if (animacionLottie) {
+      try { animacionLottie.destroy(); } catch {}
+      animacionLottie = null;
+    }
+
+    if (fallbackImg) fallbackImg.classList.add('oculto');
+    contenedor.innerHTML = '';
+    contenedor.classList.remove('oculto');
+
+    const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const instancia = lottie.loadAnimation({
+      container: contenedor,
+      renderer: 'svg',
+      loop: sinMovimiento ? false : Boolean(cfg.loopLottie),
+      autoplay: !sinMovimiento,
+      // Clonar el JSON evita alteraciones internas de Lottie al alternar modalidades
+      animationData: JSON.parse(JSON.stringify(jsonData))
+    });
+
+    // Si el dispositivo tiene movimiento reducido, muestra el fotograma final nítido
+    if (sinMovimiento) {
+      instancia.addEventListener('DOMLoaded', () => {
+        instancia.goToAndStop(Math.max(0, instancia.totalFrames - 1), true);
+      });
+    }
+
+    animacionLottie = instancia;
+    temaLottieActual = tema;
+  } catch {
+    if (seq === cargaLottieSeq) mostrarFallback();
+  }
+}
+
 
   animacionLottie = lottie.loadAnimation({
     container: contenedor,
