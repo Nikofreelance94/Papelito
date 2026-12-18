@@ -507,6 +507,16 @@
         <button type="button" class="btn-peligro" onclick="reiniciarSorteoAdmin()">🔄 Reiniciar Sorteo</button>
       </div>
     </div>
+            <div class="apoyo-admin-bar">
+          <div class="apoyo-admin-texto">
+            <b>¿Papelito te ahorró tiempo hoy?</b>
+            <span>Es 100% gratis y sin anuncios. Puedes apoyarlo con un café.</span>
+          </div>
+          <button type="button" class="btn-cafe-mini" onclick="abrirModalCafe()">
+            ☕ Invítame un café
+          </button>
+        </div>
+
   </div>
 
   <!-- MODAL EDITAR PARTICIPANTE -->
@@ -590,6 +600,64 @@
 
   <!-- CANVAS DE CONFETI -->
   <canvas id="confettiCanvas" class="confetti-canvas oculto" aria-hidden="true"></canvas>
+
+    <!-- MODAL: INVÍTAME UN CAFÉ (BRE-B + PAYPAL) -->
+  <div id="modalCafe" class="modal-fondo modal-cafe-fondo oculto" onclick="cerrarSiEsFondo(event, 'modalCafe')">
+    <div class="modal-caja modal-cafe-caja" role="dialog" aria-modal="true" aria-labelledby="tituloModalCafe">
+      <button type="button" class="btn-cerrar" onclick="cerrarModalCafe()" aria-label="Cerrar">✕</button>
+
+      <div class="cafe-hero">
+        <div id="lottieCafe" class="lottie-cafe oculto" aria-hidden="true"></div>
+        <img id="cafeLogoFallback" src="assets/isotipo-papelito.webp" alt="Papelito" class="isotipo-modal">
+      </div>
+
+      <h2 id="tituloModalCafe">☕ Invítame un café</h2>
+      <p class="desc cafe-desc">
+        <b>Papelito</b> es un proyecto independiente, gratuito y sin publicidad invasiva. Si te ayudó a organizar tu intercambio sin enredos, tu aporte ayuda a mantenerlo en línea y sumar nuevas mejoras.
+      </p>
+
+      <!-- Opción 1: Colombia · Bre-B -->
+      <div class="breb-box">
+        <div class="breb-header">
+          <span class="pill-breb">🇨🇴 Colombia · Bre-B</span>
+          <span class="breb-sub">Sin comisiones</span>
+        </div>
+        <div class="breb-copy-row">
+          <code id="brebLlaveTexto" class="breb-codigo">@tu_llave_breb</code>
+          <button type="button" id="btnCopiarBreb" class="btn-copiar-breb" onclick="copiarLlaveBreB()">
+            📋 Copiar llave
+          </button>
+        </div>
+      </div>
+
+      <!-- Opción 2: Internacional · PayPal -->
+      <a
+        id="btnPaypalCafe"
+        href="https://www.paypal.me/tuusuario"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-paypal-cafe"
+      >
+        🌎 Apoyar con PayPal
+      </a>
+
+      <button type="button" class="btn-cafe-despues" onclick="cerrarModalCafe()">
+        Tal vez después
+      </button>
+    </div>
+  </div>
+
+  <!-- AVISO INTELIGENTE EN PICOS DE SATISFACCIÓN -->
+  <div id="avisoCafe" class="aviso-cafe oculto" role="status" aria-live="polite">
+    <div class="aviso-cafe-body">
+      <strong id="avisoCafeTitulo">✨ ¡Listo para compartir!</strong>
+      <p id="avisoCafeMsg">Si Papelito te ahorró tiempo hoy, puedes invitarme un café para mantenerlo gratis.</p>
+    </div>
+    <div class="aviso-cafe-acciones">
+      <button type="button" class="btn-cafe-mini" onclick="abrirModalCafeDesdeAviso()">☕ Invitar un café</button>
+      <button type="button" class="btn-aviso-cerrar" onclick="descartarAvisoCafe()" aria-label="Cerrar aviso">✕</button>
+    </div>
+  </div>
 
   <footer>
     <img src="assets/logo-papelito-footer.webp" alt="Papelito" class="logo-footer">
