@@ -2249,7 +2249,147 @@ async function reiniciarSorteoAdmin() {
   await refrescarPanelAdmin();
   mostrarToast('🔄 Sorteo reiniciado correctamente.');
 }
-/* Jerarquía de capas para aviso flotante y modal café */
-.aviso-cafe { z-index: 90 !important; }
-.modal-cafe-fondo { z-index: 100 !important; }
-.toast-aviso { z-index: 120 !important; }
+// ==========================================
+// 16. FLUJO DE APOYO: INVÍTAME UN CAFÉ (BRE-B + PAYPAL)
+// ==========================================
+const CONFIG_CAFE = {
+  llaveBreB: 'dav_nick@hotmail.com',
+  urlPayPal: 'https://www.paypal.me/nikofreelance'
+};
+
+const MENSAJES_AVISO_CAFE = {
+  afiche: {
+    titulo: '🎨 ¡Afiche con QR listo para compartir!',
+    msg: 'Si Papelito te ahorró tiempo de diseño hoy, puedes invitarme un café para mantenerlo gratis.'
+  },
+  sorteo: {
+    titulo: '🎲 ¡Sorteo activado y sin bloqueos!',
+    msg: 'Tus parejas quedaron listas en segundos. Si te gustó la herramienta, apóyala con un café.'
+  },
+  presencial: {
+    titulo: '🎉 ¡Ronda presencial completada!',
+    msg: 'Si Papelito les hizo pasar un buen momento en grupo, puedes invitarme un café.'
+  }
+};
+
+let avisoCafeTimer = null;
+let animacionLottieCafe = null;
+
+function programarAvisoCafe(motivo, retrasoMs = 1500) {
+  const info = MENSAJES_AVISO_CAFE[motivo];
+  if (!info) return;
+
+  clearTimeout(avisoCafeTimer);
+  avisoCafeTimer = setTimeout(() => {
+    const modalCafe = document.getElementById('modalCafe');
+    if (modalCafe && !modalCafe.classList.contains('oculto')) return;
+
+    const aviso = document.getElementById('avisoCafe');
+    if (!aviso) return;
+
+    document.getElementById('toastAviso')?.classList.add('oculto');
+
+    document.getElementById('avisoCafeTitulo').innerText = info.titulo;
+    document.getElementById('avisoCafeMsg').innerText = info.msg;
+    aviso.classList.remove('oculto');
+  }, retrasoMs);
+}
+
+function descartarAvisoCafe() {
+  clearTimeout(avisoCafeTimer);
+  document.getElementById('avisoCafe')?.classList.add('oculto');
+}
+
+function abrirModalCafeDesdeAviso() {
+  descartarAvisoCafe();
+  abrirModalCafe();
+}
+
+async function abrirModalCafe() {
+  descartarAvisoCafe();
+
+  const codeBreB = document.getElementById('brebLlaveTexto');
+  const linkPaypal = document.getElementById('btnPaypalCafe');
+  if (codeBreB) codeBreB.innerText = CONFIG_CAFE.llaveBreB;
+  if (linkPaypal) linkPaypal.href = CONFIG_CAFE.urlPayPal;
+
+  const modal = document.getElementById('modalCafe');
+  if (!modal) return;
+  modal.classList.remove('oculto');
+
+  const lottieBox = document.getElementById('lottieCafe');
+  const fallback = document.getElementById('cafeLogoFallback');
+  const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (animacionLottieCafe) {
+    try { animacionLottieCafe.destroy(); } catch {}
+    animacionLottieCafe = null;
+  }
+
+  if (sinMovimiento || typeof lottie === 'undefined' || !lottieBox) {
+    lottieBox?.classList.add('oculto');
+    fallback?.classList.remove('oculto');
+    return;
+  }
+
+  try {
+    const rutaIso = 'assets/isotipo-animacion.json';
+    let jsonData = cacheLottieHeader[rutaIso];
+    if (!jsonData) {
+      const resp = await fetch(rutaIso);
+      if (!resp.ok) throw new Error('Sin JSON');
+      jsonData = await resp.json();
+      cacheLottieHeader[rutaIso] = jsonData;
+    }
+
+    if (modal.classList.contains('oculto')) return;
+
+    lottieBox.innerHTML = '';
+    fallback?.classList.add('oculto');
+    lottieBox.classList.remove('oculto');
+
+    animacionLottieCafe = lottie.loadAnimation({
+      container: lottieBox,
+      renderer: 'svg',
+      loop: true,
+      autoplay: true,
+      animationData: JSON.parse(JSON.stringify(jsonData))
+    });
+  } catch {
+    lottieBox.classList.add('oculto');
+    fallback?.classList.remove('oculto');
+  }
+}
+
+function cerrarModalCafe() {
+  document.getElementById('modalCafe')?.classList.add('oculto');
+  if (animacionLottieCafe) {
+    try { animacionLottieCafe.destroy(); } catch {}
+    animacionLottieCafe = null;
+  }
+}
+
+async function copiarLlaveBreB() {
+  const llave = CONFIG_CAFE.llaveBreB;
+  const btn = document.getElementById('btnCopiarBreb');
+  const textoOriginal = btn ? btn.innerText : '📋 Copiar llave';
+
+  try {
+    await navigator.clipboard.writeText(llave);
+  } catch {
+    const aux = document.createElement('textarea');
+    aux.value = llave;
+    aux.style.position = 'fixed';
+    aux.style.opacity = '0';
+    document.body.appendChild(aux);
+    aux.select();
+    document.execCommand('copy');
+    document.body.removeChild(aux);
+  }
+
+  if (btn) {
+    btn.innerText = '✅ ¡Copiada!';
+    setTimeout(() => { btn.innerText = textoOriginal; }, 2200);
+  }
+  mostrarToast('☕ ¡Llave Bre-B copiada! Gracias por apoyar a Papelito.');
+}
