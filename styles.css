@@ -2081,3 +2081,43 @@ details[open] > .summary-emparejamientos::after {
 .tarjeta-rutas-sorteo .btn-presencial {
   margin-top: 0;
 }
+/* ==========================================
+   PULIDO FINAL: SUB-ACORDEÓN COLAPSABLE (▶) Y
+   SIN SCROLL INTERNO EN PARTICIPANTES INSCRITOS
+   ========================================== */
+
+/* Indicador limpio ▶ / ▼ para "Agregar regalos, apodo o PIN (opcional)" */
+.sub-acordeon summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+}
+
+.sub-acordeon summary::-webkit-details-marker {
+  display: none;
+}
+
+.sub-acordeon summary::before {
+  content: '▶';
+  font-size: 11px;
+  color: var(--verde-pino);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.sub-acordeon[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+/* Quitar scroll interno de "Participantes inscritos" (un solo scroll fluido con el pulgar) */
+#resumenAdmin,
+.tabla-admin {
+  max-height: none !important;
+  overflow-y: visible !important;
+}
+
+.modal-caja {
+  -webkit-overflow-scrolling: touch;
+}
