@@ -393,6 +393,10 @@
         <div class="codigo-sala-box">
           🏷️ Código de tu sala (guárdalo): <b id="codigoSalaTexto"></b>
         </div>
+        <button type="button" class="btn-guia-admin" onclick="abrirModalGuia()">
+          ❓ ¿Cómo funciona? · Guía rápida (3 pasos)
+        </button>
+
 
         <div class="link-box">
           <label for="urlCompartir">🔗 Enlace general de la sala:</label>
@@ -674,6 +678,82 @@
 
   <!-- CANVAS DE CONFETI -->
   <canvas id="confettiCanvas" class="confetti-canvas oculto" aria-hidden="true"></canvas>
+
+    <!-- MODAL: MINI-GUÍA INTERACTIVA DEL ORGANIZADOR (3 PASOS) -->
+  <div id="modalGuiaAdmin" class="modal-fondo modal-guia-fondo oculto" onclick="cerrarSiEsFondo(event, 'modalGuiaAdmin')">
+    <div class="modal-caja modal-guia-caja" role="dialog" aria-modal="true" aria-labelledby="tituloModalGuia">
+      <button type="button" class="btn-cerrar" onclick="cerrarModalGuia()" aria-label="Cerrar guía">✕</button>
+
+      <div class="badge" id="guiaBadgePaso">Paso 1 de 3</div>
+      <h2 id="tituloModalGuia">❓ Guía rápida de Papelito</h2>
+
+      <!-- Indicadores interactivos para saltar directo a cualquier paso -->
+      <div class="guia-pills" role="tablist" aria-label="Pasos de la guía">
+        <button type="button" class="guia-pill activa" data-guia-step="0" onclick="irAPasoGuia(0)">1. Enlaces</button>
+        <button type="button" class="guia-pill" data-guia-step="1" onclick="irAPasoGuia(1)">2. PIN y 👁️</button>
+        <button type="button" class="guia-pill" data-guia-step="2" onclick="irAPasoGuia(2)">3. Entrega</button>
+      </div>
+
+      <!-- Escenario deslizable (soporta swipe en celular) -->
+      <div id="guiaEscenario" class="guia-escenario">
+        <!-- PASO 1 -->
+        <article class="guia-slide" data-slide="0">
+          <div class="guia-icono" aria-hidden="true">🔗</div>
+          <h3>Enlace general vs. Enlace privado 💬</h3>
+          <div class="guia-puntos">
+            <div class="guia-punto">
+              <b>En 1. Registro (Enlace general):</b>
+              Comparte el enlace de arriba (o el Afiche con QR) en el grupo para que cada persona se anote sola, o anótalos tú mismo abajo.
+            </div>
+            <div class="guia-punto">
+              <b>En 2. Sorteo (Enlace privado 💬):</b>
+              Toca el botón verde <b>💬</b> en cada persona de la lista para enviarle su enlace personal por WhatsApp (abre su papelito directo, sin pedir PIN). Si están reunidos, usa <b>📱 Modo Presencial</b>.
+            </div>
+          </div>
+        </article>
+
+        <!-- PASO 2 -->
+        <article class="guia-slide oculto" data-slide="1">
+          <div class="guia-icono" aria-hidden="true">🔢</div>
+          <h3>PIN de 4 números y privacidad 👁️</h3>
+          <div class="guia-puntos">
+            <div class="guia-punto">
+              <b>¿Para qué sirve el PIN?</b>
+              Evita que alguien abra por error el papelito de otra persona y permite volver a verlo o descargar la tarjeta PNG más tarde.
+            </div>
+            <div class="guia-punto">
+              <b>¿Alguien lo olvidó o lo anotaste tú?</b>
+              En la lista los PINs están ocultos para no dañar la sorpresa. Toca <b>👁️</b> para verlo o <b>📋</b> para copiar su acceso y pegarlo en su chat privado.
+            </div>
+          </div>
+        </article>
+
+        <!-- PASO 3 -->
+        <article class="guia-slide oculto" data-slide="2">
+          <div class="guia-icono" aria-hidden="true">🎁</div>
+          <h3>Fase 3 (Consulta) y Control de entrega</h3>
+          <div class="guia-puntos">
+            <div class="guia-punto">
+              <b>Cuando todos ya abrieron su papelito:</b>
+              Pasa a <b>3. Consulta</b>. El mismo enlace mostrará las ideas de regalo y dejará que cada quien marque <b>«✅ Ya tengo mi regalo»</b> de forma anónima para que veas el avance.
+            </div>
+            <div class="guia-punto">
+              <b>El día del evento:</b>
+              Abre <b>👁️ Control de entrega</b> (o descarga el respaldo <b>CSV</b> sin internet) para saber quién le regala a quién, clave si activaste apodos secretos.
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <small class="guia-hint-swipe">Desliza o usa los botones para cambiar de paso</small>
+
+      <div class="guia-nav">
+        <button type="button" id="btnGuiaAnterior" class="btn-guia-sec" onclick="moverPasoGuia(-1)">← Anterior</button>
+        <button type="button" id="btnGuiaSiguiente" class="btn-guia-pri" onclick="moverPasoGuia(1)">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
 
   <!-- MODAL: INVÍTAME UN CAFÉ (BRE-B + PAYPAL) -->
   <div id="modalCafe" class="modal-fondo modal-cafe-fondo oculto" onclick="cerrarSiEsFondo(event, 'modalCafe')">
