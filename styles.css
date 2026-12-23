@@ -1464,3 +1464,217 @@ footer a:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================
+   FASE 1 (V2.3): PESTAÑAS PORTADA, VALIDACIÓN,
+   REGISTRO RÁPIDO Y TARJETA DE 2 RUTAS FASE 2
+   ========================================== */
+.desc-compacta {
+  margin-bottom: 14px !important;
+}
+
+.info-tematica-titulo {
+  display: block;
+  color: var(--verde-pino);
+  margin-bottom: 3px;
+}
+
+/* Pestañas en portada above-the-fold */
+.portada-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  background: color-mix(in srgb, var(--verde-pino) 9%, #FFFFFF);
+  border: 1.5px solid var(--borde-suave);
+  border-radius: 14px;
+  margin-bottom: 14px;
+}
+
+.portada-tab {
+  margin: 0;
+  padding: 10px 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto-secundario);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.portada-tab:hover {
+  transform: none;
+  filter: none;
+  background: rgba(31, 36, 45, 0.06);
+}
+
+.portada-tab.activa {
+  background: var(--verde-pino);
+  color: var(--dorado-suave);
+  box-shadow: 0 3px 10px rgba(31, 36, 45, 0.22);
+}
+
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--dorado);
+  color: #1F242D;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* Acordeón de opciones avanzadas y sub-acordeón opcional */
+.acordeon-avanzadas {
+  margin-bottom: 12px;
+}
+
+.sub-acordeon {
+  background: #F8FAFC;
+  border: 1px dashed var(--borde-suave);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.sub-acordeon summary {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--verde-pino);
+  cursor: pointer;
+}
+
+/* Enlace discreto de sala demo */
+.demo-link-wrap {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
+
+.btn-link-secundario {
+  width: auto;
+  margin: 0;
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--verde-pino);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  border-radius: 6px;
+}
+
+.btn-link-secundario:hover {
+  background: rgba(31, 36, 45, 0.06);
+  transform: none;
+  filter: none;
+}
+
+/* Bloque opcional de regalos y notas sin opciones */
+.bloque-opcional-regalos {
+  text-align: left;
+  margin-bottom: 12px;
+}
+
+.sin-opciones-texto {
+  margin: 6px 0 0 0;
+  font-size: 13.5px;
+  color: var(--texto-secundario);
+  font-style: italic;
+}
+
+.nota-apodo {
+  margin: -6px 0 12px 0;
+  padding: 8px 10px;
+  background: color-mix(in srgb, var(--verde-pino) 8%, #FFFFFF);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--verde-pino);
+  line-height: 1.4;
+}
+
+/* Validación en línea y borde rojo */
+.input-error {
+  border-color: #DC2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22) !important;
+  background: #FEF2F2 !important;
+}
+
+.error-inline {
+  margin: 10px 0 4px 0;
+  padding: 9px 12px;
+  background: #FEF2F2;
+  border: 1.5px solid #F87171;
+  border-radius: 10px;
+  color: #991B1B;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: left;
+  line-height: 1.4;
+}
+
+/* Tarjeta destacada de 2 rutas al activar Fase 2: Sorteo */
+.tarjeta-rutas-sorteo {
+  margin-top: 12px;
+  padding: 12px;
+  background: color-mix(in srgb, var(--dorado-suave) 55%, #FFFFFF);
+  border: 2px solid var(--dorado);
+  border-radius: 14px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rutas-titulo {
+  font-family: var(--font-display);
+  font-size: 17px;
+  letter-spacing: 0.4px;
+  color: var(--verde-pino);
+}
+
+.ruta-opcion {
+  background: #FFFFFF;
+  border: 1px solid var(--borde-suave);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ruta-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--texto-secundario);
+}
+
+.ruta-info b {
+  font-size: 13px;
+  color: var(--verde-pino);
+}
+
+.btn-ruta-lista {
+  margin: 0;
+  padding: 9px 12px;
+  font-size: 13px;
+  background: var(--verde-pino);
+  color: var(--dorado-suave);
+}
+
+.tarjeta-rutas-sorteo .btn-presencial {
+  margin-top: 0;
+}
