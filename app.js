@@ -253,10 +253,12 @@ function mostrarConfirmacion(titulo, mensaje) {
 function cerrarSiEsFondo(event, modalId) {
   if (event.target.id !== modalId) return;
   if (modalId === 'modalAdmin') return cerrarModalAdmin();
+  if (modalId === 'modalGuiaAdmin') return cerrarModalGuia();
   if (modalId === 'modalCafe') return cerrarModalCafe();
   if (modalId === 'modalEditarParticipante') return cerrarModalEditarParticipante();
   document.getElementById(modalId)?.classList.add('oculto');
 }
+
 
 function cargarImagenAsync(src) {
   return new Promise((resolve) => {
@@ -462,6 +464,12 @@ function configurarAtajosTeclado() {
         cerrarModalCafe();
         return;
       }
+            const modalGuia = document.getElementById('modalGuiaAdmin');
+      if (modalGuia && !modalGuia.classList.contains('oculto')) {
+        cerrarModalGuia();
+        return;
+      }
+
       const modalEdit = document.getElementById('modalEditarParticipante');
       if (modalEdit && !modalEdit.classList.contains('oculto')) {
         cerrarModalEditarParticipante();
@@ -2616,13 +2624,16 @@ function esPanelAdminVisible() {
   const controles = document.getElementById('adminControles');
   const modalPresencial = document.getElementById('modalPresencial');
   const modalCafe = document.getElementById('modalCafe');
+  const modalGuia = document.getElementById('modalGuiaAdmin');
   return Boolean(
     modalAdmin && !modalAdmin.classList.contains('oculto') &&
     controles && !controles.classList.contains('oculto') &&
     (!modalPresencial || modalPresencial.classList.contains('oculto')) &&
-    (!modalCafe || modalCafe.classList.contains('oculto'))
+    (!modalCafe || modalCafe.classList.contains('oculto')) &&
+    (!modalGuia || modalGuia.classList.contains('oculto'))
   );
 }
+
 
 function programarAvisoCafe(motivo, retrasoMs = 1500) {
   if (esModoDemo) return;
@@ -2731,3 +2742,83 @@ async function copiarLlaveBreB() {
   }
   mostrarToast('☕ ¡Llave Bre-B copiada! Gracias por apoyar a Papelito.');
 }
+
+// ==========================================
+// 17. MINI-GUÍA INTERACTIVA DEL ORGANIZADOR (3 PASOS)
+// ==========================================
+let pasoGuiaActual = 0;
+let guiaSwipeInicializado = false;
+
+function abrirModalGuia() {
+  descartarAvisoCafe();
+
+  // Abrir directamente en el paso más útil según la fase actual de la sala
+  const pasoInicial = salaActual?.fase === 'CONSULTA' ? 2 : 0;
+  irAPasoGuia(pasoInicial);
+
+  document.getElementById('modalGuiaAdmin')?.classList.remove('oculto');
+  inicializarSwipeGuia();
+}
+
+function cerrarModalGuia() {
+  document.getElementById('modalGuiaAdmin')?.classList.add('oculto');
+}
+
+function irAPasoGuia(indice) {
+  const slides = document.querySelectorAll('#guiaEscenario .guia-slide');
+  if (slides.length === 0) return;
+
+  pasoGuiaActual = Math.max(0, Math.min(slides.length - 1, indice));
+
+  slides.forEach((slide, i) => {
+    slide.classList.toggle('oculto', i !== pasoGuiaActual);
+  });
+
+  document.querySelectorAll('.guia-pill').forEach((pill, i) => {
+    pill.classList.toggle('activa', i === pasoGuiaActual);
+  });
+
+  const badge = document.getElementById('guiaBadgePaso');
+  if (badge) badge.innerText = `Paso ${pasoGuiaActual + 1} de ${slides.length}`;
+
+  const btnAnt = document.getElementById('btnGuiaAnterior');
+  const btnSig = document.getElementById('btnGuiaSiguiente');
+  if (btnAnt) btnAnt.disabled = pasoGuiaActual === 0;
+  if (btnSig) {
+    btnSig.innerText = pasoGuiaActual === slides.length - 1 ? '✅ ¡Entendido!' : 'Siguiente →';
+  }
+}
+
+function moverPasoGuia(delta) {
+  const total = document.querySelectorAll('#guiaEscenario .guia-slide').length;
+  const siguiente = pasoGuiaActual + delta;
+  if (siguiente >= total) {
+    cerrarModalGuia();
+    return;
+  }
+  irAPasoGuia(siguiente);
+}
+
+function inicializarSwipeGuia() {
+  if (guiaSwipeInicializado) return;
+  const escenario = document.getElementById('guiaEscenario');
+  if (!escenario) return;
+  guiaSwipeInicializado = true;
+
+  let inicioX = 0;
+  escenario.addEventListener('touchstart', (e) => {
+    inicioX = e.changedTouches[0].clientX;
+  }, { passive: true });
+
+  escenario.addEventListener('touchend', (e) => {
+    const finX = e.changedTouches[0].clientX;
+    const diferencia = finX - inicioX;
+    if (Math.abs(diferencia) < 42) return;
+    if (diferencia < 0 && pasoGuiaActual < 2) {
+      irAPasoGuia(pasoGuiaActual + 1);
+    } else if (diferencia > 0 && pasoGuiaActual > 0) {
+      irAPasoGuia(pasoGuiaActual - 1);
+    }
+  }, { passive: true });
+}
+
