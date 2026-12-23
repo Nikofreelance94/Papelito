@@ -1925,6 +1925,159 @@ details[open] > .summary-emparejamientos::after {
 }
 
 
+/* ==========================================
+   FASE 3 (V2.3): MINI-GUÍA INTERACTIVA (3 PASOS)
+   ========================================== */
+.btn-guia-admin {
+  margin: 0 0 12px 0;
+  padding: 9px 12px;
+  background: color-mix(in srgb, var(--verde-pino) 8%, #FFFFFF);
+  color: var(--verde-pino);
+  border: 1.5px solid var(--borde-suave);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.btn-guia-admin:hover {
+  background: color-mix(in srgb, var(--verde-pino) 14%, #FFFFFF);
+  filter: none;
+  transform: none;
+}
+
+.modal-guia-fondo {
+  z-index: 95 !important;
+}
+
+.modal-guia-caja {
+  max-width: 410px;
+}
+
+.guia-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 10px 0 14px 0;
+}
+
+.guia-pill {
+  margin: 0;
+  padding: 8px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 9px;
+  background: #FFFFFF;
+  color: var(--texto-secundario);
+  border: 1.5px solid var(--borde-suave);
+}
+
+.guia-pill:hover {
+  transform: none;
+  filter: none;
+}
+
+.guia-pill.activa {
+  background: var(--verde-pino);
+  color: var(--dorado-suave);
+  border-color: var(--verde-pino);
+}
+
+.guia-escenario {
+  background: #FFFFFF;
+  border: 1.5px solid var(--borde-suave);
+  border-radius: 14px;
+  padding: 16px 14px;
+  text-align: left;
+  touch-action: pan-y;
+}
+
+.guia-slide {
+  animation: aparecerSlideGuia 0.22s ease;
+}
+
+.guia-icono {
+  font-size: 32px;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.guia-slide h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 20px;
+  letter-spacing: 0.4px;
+  color: var(--color-primario);
+  text-align: center;
+  margin: 0 0 12px 0;
+}
+
+.guia-puntos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guia-punto {
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--dorado-suave) 38%, #FFFFFF);
+  border-left: 3.5px solid var(--dorado);
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--texto);
+}
+
+.guia-punto b {
+  display: block;
+  color: var(--verde-pino);
+  margin-bottom: 2px;
+}
+
+.guia-hint-swipe {
+  display: block;
+  margin: 10px 0 8px 0;
+  font-size: 11.5px;
+  color: var(--texto-secundario);
+}
+
+.guia-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-guia-sec {
+  margin: 0;
+  padding: 11px 10px;
+  background: #E2E8F0;
+  color: #1F242D;
+  font-size: 13.5px;
+}
+
+.btn-guia-pri {
+  margin: 0;
+  padding: 11px 10px;
+  background: var(--verde-pino);
+  color: var(--dorado-suave);
+  font-size: 13.5px;
+}
+
+@keyframes aparecerSlideGuia {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 360px) {
+  .guia-pills {
+    gap: 4px;
+  }
+  .guia-pill {
+    font-size: 11px;
+    padding: 7px 4px;
+  }
+}
+
+
 .tarjeta-rutas-sorteo .btn-presencial {
   margin-top: 0;
 }
