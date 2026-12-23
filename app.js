@@ -137,6 +137,7 @@ let participantesPublicos = [];
 let clavesUsadasPublicas = [];
 let checklistJugadores = [];
 let participantesAdmin = [];
+const accesosVisiblesAdmin = new Set();
 let logoBase64Temporal = null;
 let logoEditBase64 = null;
 let ultimoPapelitoRevelado = null;
@@ -171,6 +172,27 @@ function soloDigitos(str) {
   return String(str || '').replace(/\D/g, '');
 }
 
+async function copiarTextoPortapapeles(texto) {
+  try {
+    await navigator.clipboard.writeText(texto);
+    return true;
+  } catch {
+    try {
+      const aux = document.createElement('textarea');
+      aux.value = texto;
+      aux.style.position = 'fixed';
+      aux.style.opacity = '0';
+      document.body.appendChild(aux);
+      aux.select();
+      document.execCommand('copy');
+      document.body.removeChild(aux);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
 function mostrarToast(mensaje, duracion = 4200) {
   const toast = document.getElementById('toastAviso');
   if (!toast) return;
@@ -189,7 +211,6 @@ function mostrarErrorFormulario(errorBoxId, inputId, mensaje) {
   const input = inputId ? document.getElementById(inputId) : null;
   if (input) {
     input.classList.add('input-error');
-    // Si el input está dentro de un <details> cerrado, abrirlo automáticamente
     const detailsPadre = input.closest('details');
     if (detailsPadre) detailsPadre.open = true;
 
@@ -230,9 +251,11 @@ function mostrarConfirmacion(titulo, mensaje) {
 }
 
 function cerrarSiEsFondo(event, modalId) {
-  if (event.target.id === modalId) {
-    document.getElementById(modalId).classList.add('oculto');
-  }
+  if (event.target.id !== modalId) return;
+  if (modalId === 'modalAdmin') return cerrarModalAdmin();
+  if (modalId === 'modalCafe') return cerrarModalCafe();
+  if (modalId === 'modalEditarParticipante') return cerrarModalEditarParticipante();
+  document.getElementById(modalId)?.classList.add('oculto');
 }
 
 function cargarImagenAsync(src) {
@@ -301,7 +324,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   precargarAnimacionPapel();
   configurarAtajosTeclado();
 
-  // Quitar borde rojo automáticamente en cuanto el usuario corrige un campo
   document.addEventListener('input', (e) => {
     if (e.target.classList?.contains('input-error')) {
       e.target.classList.remove('input-error');
@@ -400,7 +422,11 @@ async function cargarAnimacionHeader(tema = 'PRINCIPAL') {
       renderer: 'svg',
       loop: sinMovimiento ? false : Boolean(cfg.loopLottie),
       autoplay: !sinMovimiento,
-      animationData: JSON.parse(JSON.stringify(jsonData))
+      animationData: JSON.parse(JSON.stringify(jsonData)),
+      rendererSettings: {
+        preserveAspectRatio: 'xMidYMid meet',
+        progressiveLoad: false
+      }
     });
 
     if (sinMovimiento) {
@@ -436,8 +462,12 @@ function configurarAtajosTeclado() {
         cerrarModalCafe();
         return;
       }
+      const modalEdit = document.getElementById('modalEditarParticipante');
+      if (modalEdit && !modalEdit.classList.contains('oculto')) {
+        cerrarModalEditarParticipante();
+        return;
+      }
       cerrarModalAdmin();
-      cerrarModalEditarParticipante();
     }
   });
 }
@@ -1048,13 +1078,11 @@ function aplicarEncabezadoSala(sala) {
   document.getElementById('manNombre').placeholder = esFamiliar ? 'Ej: Familia Forero' : 'Ej: Ana García';
   document.getElementById('regClave').placeholder = cfg.placeholderClave;
 
-  // Mostrar campo de apodo secreto solo cuando la sala lo pide a los jugadores
   const mostrarClavePublica = sala.modo_claves === 'JUGADORES';
   document.getElementById('grupoClaveRegistro').classList.toggle('oculto', !mostrarClavePublica);
   document.getElementById('grupoManClave')?.classList.toggle('oculto', !usaApodos);
   document.getElementById('grupoEditPartClave')?.classList.toggle('oculto', !usaApodos);
 
-  // Actualizar textos de Fase 3 según si usa apodos o nombres reales
   const descConsulta = document.getElementById('descConsultaPublica');
   if (descConsulta) {
     descConsulta.innerHTML = usaApodos
@@ -1080,6 +1108,7 @@ async function cargarSala(salaId, abrirPanelAuto = false) {
   document.getElementById('btnAbrirAdmin').classList.remove('oculto');
   aplicarEncabezadoSala(salaActual);
   renderizarVistaFaseActual();
+  actualizarBannerOrganizador();
 
   if (abrirPanelAuto && sessionStorage.getItem(`admin_auth_${salaActual.id}`)) {
     history.replaceState(null, '', `?sala=${encodeURIComponent(salaActual.id)}`);
@@ -1237,7 +1266,7 @@ function actualizarEstadoPinSorteo() {
 
   if (!p) {
     grupoPin.classList.remove('oculto');
-    hint.innerText = 'Si el organizador te anotó o olvidaste tu PIN, pídele tus 4 números.';
+    hint.innerText = '¿No tienes PIN? Pídele tus 4 números al organizador.';
     btn.innerText = '🎁 Sacar mi Papelito';
     return;
   }
@@ -1247,7 +1276,7 @@ function actualizarEstadoPinSorteo() {
     hint.innerText = '🔄 Ya abriste tu papelito antes. Escribe tu PIN para volver a verlo o descargar la tarjeta.';
     btn.innerText = '🔓 Volver a ver mi Papelito';
   } else {
-    hint.innerText = 'Si el organizador te anotó o olvidaste tu PIN, pídele tus 4 números.';
+    hint.innerText = '¿No tienes PIN? Pídele tus 4 números al organizador.';
     btn.innerText = '🎁 Sacar mi Papelito';
   }
 }
@@ -1612,14 +1641,31 @@ function mostrarOpcionesConsulta() {
 }
 
 // ==========================================
-// 12. PANEL DE ORGANIZADOR (100% RPC)
+// 12. PANEL DE ORGANIZADOR (100% RPC) Y PRIVACIDAD DE PINS
 // ==========================================
 function getAdminPass() {
   return salaActual ? sessionStorage.getItem(`admin_auth_${salaActual.id}`) : null;
 }
 
+function actualizarBannerOrganizador() {
+  const banner = document.getElementById('bannerModoOrganizador');
+  if (!banner) return;
+  const modalAdmin = document.getElementById('modalAdmin');
+  const modalPresencial = document.getElementById('modalPresencial');
+  const estaEnVistaPublica = Boolean(
+    salaActual &&
+    !esModoDemo &&
+    getAdminPass() &&
+    modalAdmin?.classList.contains('oculto') &&
+    (!modalPresencial || modalPresencial.classList.contains('oculto'))
+  );
+  banner.classList.toggle('oculto', !estaEnVistaPublica);
+}
+
 async function abrirModalAdmin() {
   document.getElementById('modalAdmin').classList.remove('oculto');
+  actualizarBannerOrganizador();
+
   const pass = getAdminPass();
   if (pass) {
     const ok = await cargarDatosPanelAdmin(pass, true);
@@ -1632,7 +1678,10 @@ async function abrirModalAdmin() {
 }
 
 function cerrarModalAdmin() {
-  document.getElementById('modalAdmin').classList.add('oculto');
+  descartarAvisoCafe();
+  accesosVisiblesAdmin.clear();
+  document.getElementById('modalAdmin')?.classList.add('oculto');
+  actualizarBannerOrganizador();
 }
 
 async function validarAdmin() {
@@ -1675,6 +1724,41 @@ function irAListaParticipantesAdmin() {
   document.getElementById('seccionListaAdmin')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+function toggleAccesoParticipante(id) {
+  if (accesosVisiblesAdmin.has(id)) {
+    accesosVisiblesAdmin.delete(id);
+  } else {
+    accesosVisiblesAdmin.add(id);
+  }
+  renderizarResumenAdmin();
+}
+
+async function copiarAccesoParticipante(id) {
+  const p = participantesAdmin.find((x) => x.id === id);
+  if (!p) return;
+
+  const base = `${window.location.origin}${window.location.pathname}`;
+  const enSorteoOConsulta = (salaActual.fase === 'SORTEO' || salaActual.fase === 'CONSULTA') && p.le_toca_a_id && p.token_magico;
+  let texto = '';
+
+  if (enSorteoOConsulta) {
+    const urlMagica = `${base}?sala=${encodeURIComponent(salaActual.id)}&ticket=${encodeURIComponent(p.token_magico)}`;
+    const pinLinea = p.pin ? `\n🔢 Tu PIN personal: ${p.pin}` : '';
+    texto = `🎁 Hola ${p.nombre_real}, este es tu acceso privado para *${salaActual.nombre_evento}* (no lo compartas):\n${urlMagica}${pinLinea}`;
+  } else {
+    const urlSala = `${base}?sala=${encodeURIComponent(salaActual.id)}`;
+    const pinLinea = p.pin ? `\n🔢 Tu PIN de 4 números: ${p.pin}` : '';
+    texto = `🎁 Hola ${p.nombre_real}, tu acceso para *${salaActual.nombre_evento}*:${pinLinea}\n🔗 Enlace de la sala: ${urlSala}`;
+  }
+
+  const copiado = await copiarTextoPortapapeles(texto);
+  if (copiado) {
+    mostrarToast(`📋 Acceso privado de ${p.nombre_real} copiado. Pégalo en su chat.`);
+  } else {
+    mostrarToast('⚠️ No se pudo copiar automáticamente. Toca 👁️ para ver el PIN.');
+  }
+}
+
 function mostrarControlesAdmin() {
   document.getElementById('adminLogin').classList.add('oculto');
   document.getElementById('adminControles').classList.remove('oculto');
@@ -1687,7 +1771,6 @@ function mostrarControlesAdmin() {
     document.getElementById(`btnFase${f}`).classList.toggle('activa', salaActual.fase === f);
   });
 
-  // Subtítulo contextual del enlace general según fase
   const subCompartir = document.getElementById('subtituloCompartir');
   if (subCompartir) {
     if (salaActual.fase === 'REGISTRO') {
@@ -1699,7 +1782,6 @@ function mostrarControlesAdmin() {
     }
   }
 
-  // Transición limpia en Fase 2: mostrar tarjeta de 2 rutas y colapsar registro manual
   const esFaseSorteo = salaActual.fase === 'SORTEO';
   document.getElementById('tarjetaRutasSorteo')?.classList.toggle('oculto', !esFaseSorteo);
 
@@ -1753,6 +1835,7 @@ function actualizarGuiaOrganizador() {
 
 function renderizarResumenAdmin() {
   const contenedor = document.getElementById('resumenAdmin');
+  const avisoPriv = document.getElementById('avisoPrivacidadLista');
   const enSorteoOConsulta = salaActual.fase === 'SORTEO' || salaActual.fase === 'CONSULTA';
   const usaApodos = salaUsaApodos(salaActual);
 
@@ -1768,6 +1851,10 @@ function renderizarResumenAdmin() {
     boxProgreso.classList.add('oculto');
   }
 
+  if (avisoPriv) {
+    avisoPriv.classList.toggle('oculto', participantesAdmin.length === 0);
+  }
+
   if (participantesAdmin.length === 0) {
     contenedor.innerHTML = `
       <div style="margin-bottom:6px;"><b>Total inscritos: 0</b></div>
@@ -1776,24 +1863,48 @@ function renderizarResumenAdmin() {
   } else {
     let html = `<div style="margin-bottom:8px;"><b>Total inscritos: ${participantesAdmin.length}</b></div>`;
     participantesAdmin.forEach((p) => {
+      const revelado = accesosVisiblesAdmin.has(p.id);
       const estado = p.ya_saco ? '✅ Ya abrió su papelito' : '⏳ Pendiente';
       const estadoRegalo = p.regalo_listo ? ' • 🛍️ Regalo listo' : '';
-      const apodoHtml = usaApodos ? ` <span style="color:#666;">(${escapeHTML(p.nombre_clave)})</span>` : '';
-      const pinTag = p.pin ? `<span class="tag-pin">PIN: ${escapeHTML(p.pin)}</span>` : '';
+
+      const apodoTag = usaApodos
+        ? (revelado
+          ? `<span class="tag-apodo">🎭 ${escapeHTML(p.nombre_clave)}</span>`
+          : `<span class="tag-pin tag-pin-oculto">🎭 ••••••</span>`)
+        : '';
+
+      const pinTag = p.pin
+        ? (revelado
+          ? `<span class="tag-pin tag-pin-visible">PIN: ${escapeHTML(p.pin)}</span>`
+          : `<span class="tag-pin tag-pin-oculto">PIN: ••••</span>`)
+        : '';
+
+      const btnOjo = (p.pin || usaApodos)
+        ? `<button type="button" class="btn-ojo-mini ${revelado ? 'activo' : ''}" onclick="toggleAccesoParticipante('${p.id}')" title="${revelado ? 'Ocultar acceso' : 'Mostrar PIN/apodo'}" aria-label="${revelado ? 'Ocultar acceso' : 'Mostrar acceso'}">${revelado ? '🙈' : '👁️'}</button>`
+        : '';
+
+      const btnCopiarAcceso = `<button type="button" class="btn-copiar-mini" onclick="copiarAccesoParticipante('${p.id}')" title="Copiar acceso privado" aria-label="Copiar acceso privado">📋</button>`;
+
       const btnWa = (enSorteoOConsulta && p.le_toca_a_id && p.token_magico)
-        ? `<button type="button" class="btn-wa-mini" onclick="enviarEnlaceMagicoWhatsApp('${p.id}')" title="Enviar enlace privado por WhatsApp">💬</button>`
+        ? `<button type="button" class="btn-wa-mini" onclick="enviarEnlaceMagicoWhatsApp('${p.id}')" title="Enviar enlace privado por WhatsApp" aria-label="Enviar por WhatsApp">💬</button>`
         : '';
 
       html += `
         <div class="fila-admin">
-          <div>
-            <b>${escapeHTML(p.nombre_real)}</b>${apodoHtml}${pinTag}<br>
+          <div class="fila-admin-info">
+            <div class="fila-admin-linea">
+              <b>${escapeHTML(p.nombre_real)}</b>
+              ${apodoTag}
+              ${pinTag}
+            </div>
             <small>${estado}${estadoRegalo}</small>
           </div>
           <div class="acciones-fila">
+            ${btnOjo}
+            ${btnCopiarAcceso}
             ${btnWa}
-            <button type="button" class="btn-editar-mini" onclick="abrirModalEditarParticipante('${p.id}')" title="Editar">✏️</button>
-            <button type="button" class="btn-borrar-mini" onclick="eliminarParticipante('${p.id}')" title="Eliminar">🗑️</button>
+            <button type="button" class="btn-editar-mini" onclick="abrirModalEditarParticipante('${p.id}')" title="Editar participante" aria-label="Editar">✏️</button>
+            <button type="button" class="btn-borrar-mini" onclick="eliminarParticipante('${p.id}')" title="Eliminar participante" aria-label="Eliminar">🗑️</button>
           </div>
         </div>
       `;
@@ -1989,12 +2100,7 @@ async function copiarEnlace() {
   const btn = document.getElementById('btnCopiarEnlace');
   const original = btn.innerText;
 
-  try {
-    await navigator.clipboard.writeText(input.value);
-  } catch {
-    input.select();
-    document.execCommand('copy');
-  }
+  await copiarTextoPortapapeles(input.value);
 
   btn.innerText = '✅ ¡Listo!';
   mostrarToast('📋 Enlace copiado al portapapeles.');
@@ -2051,12 +2157,10 @@ async function copiarRespaldoTexto() {
       lineas.push(`• ${p.nombre_real} -> le regala a ${dest.nombre_real}${apodoTxt}${ok}`);
     }
   });
-  try {
-    await navigator.clipboard.writeText(lineas.join('\n'));
-    mostrarToast('📋 Lista de entrega copiada. ¡Pégala en tus notas para respaldo!');
-  } catch {
-    mostrarToast('⚠️ No se pudo copiar. Usa el botón Descargar CSV.');
-  }
+  const ok = await copiarTextoPortapapeles(lineas.join('\n'));
+  mostrarToast(ok
+    ? '📋 Lista de entrega copiada. ¡Pégala en tus notas para respaldo!'
+    : '⚠️ No se pudo copiar. Usa el botón Descargar CSV.');
 }
 
 function descargarRespaldoCSV() {
@@ -2098,7 +2202,7 @@ function descargarRespaldoCSV() {
 }
 
 // ==========================================
-// 14. MODO PRESENCIAL: "PASA EL CELULAR"
+// 14. MODO PRESENCIAL: "PASA EL CELULAR" (ENTRADA Y SALIDA LIMPIA)
 // ==========================================
 function iniciarModoPresencial() {
   const pendientes = participantesAdmin.filter((p) => !p.ya_saco && p.le_toca_a_id);
@@ -2106,12 +2210,15 @@ function iniciarModoPresencial() {
     return mostrarToast('✅ Todos los participantes ya vieron su papelito.');
   }
 
+  descartarAvisoCafe();
   colaPresencial = [...pendientes];
   indicePresencial = 0;
   rondaPresencialCompletada = false;
 
-  cerrarModalAdmin();
+  // Mostrar primero Modo Presencial y luego ocultar el Panel Admin para evitar destellos
   document.getElementById('modalPresencial').classList.remove('oculto');
+  document.getElementById('modalAdmin').classList.add('oculto');
+  actualizarBannerOrganizador();
   mostrarPantallaEsperaPresencial();
 }
 
@@ -2174,12 +2281,21 @@ function siguienteTurnoPresencial() {
 }
 
 async function cerrarModoPresencial() {
-  document.getElementById('modalPresencial').classList.add('oculto');
-  await refrescarPanelAdmin();
-  abrirModalAdmin();
-  if (rondaPresencialCompletada) {
-    rondaPresencialCompletada = false;
-    programarAvisoCafe('presencial', 1200);
+  const terminoRonda = rondaPresencialCompletada;
+  rondaPresencialCompletada = false;
+
+  // Volver directo al Panel de Organizador sin exponer la pantalla pública detrás
+  if (getAdminPass()) {
+    document.getElementById('modalAdmin').classList.remove('oculto');
+    document.getElementById('modalPresencial').classList.add('oculto');
+    actualizarBannerOrganizador();
+    await refrescarPanelAdmin();
+    if (terminoRonda) {
+      programarAvisoCafe('presencial', 1200);
+    }
+  } else {
+    document.getElementById('modalPresencial').classList.add('oculto');
+    actualizarBannerOrganizador();
   }
 }
 
@@ -2336,10 +2452,7 @@ async function agregarParticipanteManual() {
   });
 
   await refrescarPanelAdmin();
-  const detalle = usaApodos
-    ? `Apodo: "${clave}" · PIN: ${data.pin}`
-    : `PIN: ${data.pin}`;
-  mostrarToast(`✅ ${nombre} agregado (${detalle}).`);
+  mostrarToast(`✅ ${nombre} agregado. Toca 👁️ en la lista para ver su PIN o 📋 para copiar su acceso.`);
 }
 
 function abrirModalEditarParticipante(id) {
@@ -2417,6 +2530,7 @@ async function eliminarParticipante(id) {
 
   if (error || data?.error) return mostrarToast(`⚠️ ${data?.error || error.message}`);
 
+  accesosVisiblesAdmin.delete(id);
   await refrescarPanelAdmin();
   mostrarToast(`✅ ${p.nombre_real} fue eliminado.`);
 }
@@ -2472,7 +2586,7 @@ async function reiniciarSorteoAdmin() {
 }
 
 // ==========================================
-// 16. FLUJO DE APOYO: INVÍTAME UN CAFÉ (BRE-B + PAYPAL)
+// 16. FLUJO DE APOYO: INVÍTAME UN CAFÉ (SOLO EN PANEL ADMIN)
 // ==========================================
 const CONFIG_CAFE = {
   llaveBreB: 'dav_nick@hotmail.com',
@@ -2497,20 +2611,33 @@ const MENSAJES_AVISO_CAFE = {
 let avisoCafeTimer = null;
 let animacionLottieCafe = null;
 
+function esPanelAdminVisible() {
+  const modalAdmin = document.getElementById('modalAdmin');
+  const controles = document.getElementById('adminControles');
+  const modalPresencial = document.getElementById('modalPresencial');
+  const modalCafe = document.getElementById('modalCafe');
+  return Boolean(
+    modalAdmin && !modalAdmin.classList.contains('oculto') &&
+    controles && !controles.classList.contains('oculto') &&
+    (!modalPresencial || modalPresencial.classList.contains('oculto')) &&
+    (!modalCafe || modalCafe.classList.contains('oculto'))
+  );
+}
+
 function programarAvisoCafe(motivo, retrasoMs = 1500) {
+  if (esModoDemo) return;
   const info = MENSAJES_AVISO_CAFE[motivo];
   if (!info) return;
 
   clearTimeout(avisoCafeTimer);
   avisoCafeTimer = setTimeout(() => {
-    const modalCafe = document.getElementById('modalCafe');
-    if (modalCafe && !modalCafe.classList.contains('oculto')) return;
+    // Nunca aparecer sobre Modo Presencial ni sobre la vista pública del jugador
+    if (!esPanelAdminVisible()) return;
 
     const aviso = document.getElementById('avisoCafe');
     if (!aviso) return;
 
     document.getElementById('toastAviso')?.classList.add('oculto');
-
     document.getElementById('avisoCafeTitulo').innerText = info.titulo;
     document.getElementById('avisoCafeMsg').innerText = info.msg;
     aviso.classList.remove('oculto');
@@ -2596,18 +2723,7 @@ async function copiarLlaveBreB() {
   const btn = document.getElementById('btnCopiarBreb');
   const textoOriginal = btn ? btn.innerText : '📋 Copiar llave';
 
-  try {
-    await navigator.clipboard.writeText(llave);
-  } catch {
-    const aux = document.createElement('textarea');
-    aux.value = llave;
-    aux.style.position = 'fixed';
-    aux.style.opacity = '0';
-    document.body.appendChild(aux);
-    aux.select();
-    document.execCommand('copy');
-    document.body.removeChild(aux);
-  }
+  await copiarTextoPortapapeles(llave);
 
   if (btn) {
     btn.innerText = '✅ ¡Copiada!';
