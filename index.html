@@ -55,6 +55,13 @@
   </header>
 
   <main class="card">
+    
+        <!-- Banner visible solo si el organizador cerró su panel y está en vista participante -->
+    <div id="bannerModoOrganizador" class="banner-modo-org oculto">
+      <span>👀 <b>Vista de participante activa.</b> Vuelve al panel para ver o enviar PINs.</span>
+      <button type="button" class="btn-volver-org" onclick="abrirModalAdmin()">🔒 Volver al panel</button>
+    </div>
+
     <!-- Encabezado dinámico dentro de una sala -->
     <div id="headerSala" class="oculto">
       <img id="logoEvento" class="logo-evento oculto" src="" alt="Logo de la empresa">
@@ -89,10 +96,11 @@
           <div class="form-group">
             <label for="newTema">1. Elige la modalidad *</label>
             <select id="newTema" onchange="alCambiarModalidadCrear(this.value)">
-              <option value="" selected>-- Selecciona una modalidad --</option>
+               <option value="" selected>-- Selecciona una modalidad --</option>
               <option value="NAVIDAD">🎄 Papelito Navideño</option>
-              <option value="AMOR_AMISTAD">❤️ Papelito Secreto (Amor y Amistad)</option>
-              <option value="CORPORATIVO">🏢 Papelito Corporativo (con Logo)</option>
+              <option value="AMOR_AMISTAD">❤️ Papelito Secreto</option>
+              <option value="CORPORATIVO">🏢 Papelito Corporativo</option>
+
             </select>
           </div>
 
@@ -129,7 +137,7 @@
 
           <div class="form-group sin-margen">
             <label for="newPass">3. Crea una contraseña de organizador *</label>
-            <input type="password" id="newPass" placeholder="Ej: nav2026 (para gestionar tu sala)" autocomplete="new-password">
+            <input type="password" id="newPass" name="clave_sala_nueva" placeholder="Ej: nav2026" autocomplete="one-time-code" data-lpignore="true" data-1p-ignore="true">
             <small class="ayuda-campo">Solo tú la usarás para agregar personas, activar el sorteo y ver resultados.</small>
           </div>
         </div>
@@ -150,9 +158,10 @@
             <div class="form-group sin-margen">
               <label for="newModoClaves">🎭 ¿Qué nombre verán en el papelito?</label>
               <select id="newModoClaves">
-                <option value="NOMBRES_REALES" selected>Nombres reales (recomendado)</option>
-                <option value="JUGADORES">Apodos secretos (cada jugador elige el suyo)</option>
-                <option value="SOLO_ORGANIZADOR">Apodos secretos (asignados al azar)</option>
+                 <option value="NOMBRES_REALES" selected>Nombres reales (recomendado)</option>
+                <option value="JUGADORES">Apodos (cada jugador elige)</option>
+                <option value="SOLO_ORGANIZADOR">Apodos al azar (automático)</option>
+
               </select>
               <small class="ayuda-campo">Si activas apodos secretos, en vez del nombre real verán un alias (ej. "Natilla Cósmica") y solo el organizador sabrá quién es quién.</small>
             </div>
@@ -189,8 +198,8 @@
             <input type="text" id="loginSalaId" placeholder="Ej: navidad-familia-482" autocomplete="off">
           </div>
           <div class="form-group sin-margen">
-            <label for="loginSalaPass">🔒 Contraseña de organizador *</label>
-            <input type="password" id="loginSalaPass" placeholder="Tu contraseña" autocomplete="current-password">
+            <label for="loginS<alaPass">🔒 Contraseña de organizador *</label>
+            <input type="password" id="loginSalaPass" name="clave_sala_acceso" placeholder="Tu contraseña" autocomplete="one-time-code" data-lpignore="true" data-1p-ignore="true">
           </div>
         </div>
 
@@ -272,7 +281,8 @@
         <div id="grupoPinSorteo" class="form-group" style="margin-top: 12px;">
           <label for="sorteoPin">🔢 Tu PIN de 4 números *</label>
           <input type="password" id="sorteoPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Ej: 1234" autocomplete="off">
-          <small id="hintReapertura" class="ayuda-campo">Si el organizador te anotó o olvidaste tu PIN, pídele tus 4 números.</small>
+          <small id="hintReapertura" class="ayuda-campo">¿No tienes PIN? Pídele tus 4 números al organizador.</small>
+
         </div>
 
         <div id="errorSorteoPublico" class="error-inline oculto" role="alert"></div>
@@ -374,7 +384,8 @@
       <div id="adminLogin">
         <p class="desc">Escribe la contraseña de esta sala:</p>
         <label for="inputPassAdmin" class="sr-only">Contraseña de organizador</label>
-        <input type="password" id="inputPassAdmin" placeholder="Contraseña" autocomplete="current-password">
+        <input type="password" id="inputPassAdmin" name="clave_panel_admin" placeholder="Contraseña" autocomplete="one-time-code" data-lpignore="true" data-1p-ignore="true">
+
         <button type="button" id="btnValidarAdmin" onclick="validarAdmin()">Ingresar</button>
       </div>
 
@@ -456,6 +467,10 @@
           <div class="bloque-label sin-margen">📋 Participantes inscritos:</div>
           <button type="button" class="btn-refrescar-mini" onclick="refrescarPanelAdmin()">🔄 Actualizar</button>
         </div>
+        <div id="avisoPrivacidadLista" class="aviso-privacidad-lista oculto">
+          🔒 Los PINs y apodos están ocultos para no revelar el sorteo. Toca <b>👁️</b> para verlos o <b>📋</b> / <b>💬</b> para enviarlos en privado.
+        </div>
+
         <div id="resumenAdmin" class="tabla-admin"></div>
 
         <hr class="divider">
@@ -505,9 +520,10 @@
 
             <label for="editTema">Modalidad y temática</label>
             <select id="editTema" onchange="actualizarVisibilidadCorpEdit(this.value)">
-              <option value="NAVIDAD">🎄 Papelito Navideño</option>
-              <option value="AMOR_AMISTAD">❤️ Papelito Secreto (Amor y Amistad)</option>
-              <option value="CORPORATIVO">🏢 Papelito Corporativo (Logo y color)</option>
+               <option value="NAVIDAD">🎄 Papelito Navideño</option>
+              <option value="AMOR_AMISTAD">❤️ Papelito Secreto</option>
+              <option value="CORPORATIVO">🏢 Papelito Corporativo</option>
+
             </select>
 
             <label for="editMonto">Presupuesto sugerido</label>
@@ -544,17 +560,18 @@
             <div id="listaExclusiones" class="lista-exclusiones"></div>
           </div>
         </details>
+        
+        <details id="seccionEmparejamientos" class="caja-emparejamientos oculto">
+          <summary class="summary-emparejamientos">👁️ Ver Control de entrega (Quién sacó a quién)</summary>
+          <div style="margin-top:10px;">
+            <div class="botones-compartir" style="margin-bottom:8px;">
+              <button type="button" class="btn-refrescar-mini" style="width:100%;" onclick="copiarRespaldoTexto()">📋 Copiar lista</button>
+              <button type="button" class="btn-refrescar-mini" style="width:100%;" onclick="descargarRespaldoCSV()">⬇️ Descargar CSV</button>
+            </div>
+            <div id="listaEmparejamientos" class="tabla-admin"></div>
+          </div>
+        </details>
 
-        <div id="seccionEmparejamientos" class="caja-emparejamientos oculto">
-          <div class="header-emparejamientos">
-            <div class="bloque-label sin-margen">🎁 Control de entrega (solo visible para ti):</div>
-          </div>
-          <div class="botones-compartir" style="margin-bottom:8px;">
-            <button type="button" class="btn-refrescar-mini" style="width:100%;" onclick="copiarRespaldoTexto()">📋 Copiar lista</button>
-            <button type="button" class="btn-refrescar-mini" style="width:100%;" onclick="descargarRespaldoCSV()">⬇️ Descargar CSV</button>
-          </div>
-          <div id="listaEmparejamientos" class="tabla-admin"></div>
-        </div>
 
         <!-- RECUADRO INVÍTAME UN CAFÉ (ARRIBA DE REINICIAR SORTEO) -->
         <div class="apoyo-admin-bar">
