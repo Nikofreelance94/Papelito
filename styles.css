@@ -1675,6 +1675,256 @@ footer a:hover {
   color: var(--dorado-suave);
 }
 
+
+/* ==========================================
+   FASE 2 (V2.3): PULIDO MÓVIL 720PX, PRIVACIDAD
+   DE PINS, BOTONES TÁCTILES Y BANNER ORGANIZADOR
+   ========================================== */
+
+/* 1. Corregir saltos de línea rotos en negritas dentro de .info-tematica-box */
+.info-tematica-box b,
+.info-tematica-box strong:not(.info-tematica-titulo) {
+  display: inline !important;
+  margin-bottom: 0 !important;
+}
+
+/* 2. Evitar recorte lateral en logotipos Lottie (ej. "Navideño") */
+.lottie-header {
+  overflow: visible !important;
+}
+
+.lottie-header svg {
+  overflow: visible !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.lottie-header.modo-logotipo {
+  width: min(295px, 86vw);
+  height: 98px;
+}
+
+/* 3. Enlace general más limpio en pantallas angostas */
+#urlCompartir {
+  font-size: 13px;
+  padding: 10px 12px;
+  text-overflow: ellipsis;
+}
+
+/* 4. Banner de retorno cuando el organizador mira la vista de participante */
+.banner-modo-org {
+  margin: -10px 0 16px 0;
+  padding: 10px 12px;
+  background: #1F242D;
+  color: #F6F2E9;
+  border: 1.5px solid #C88A2E;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.banner-modo-org b {
+  color: #FCE9A8;
+}
+
+.btn-volver-org {
+  width: auto;
+  margin: 0;
+  padding: 8px 11px;
+  flex-shrink: 0;
+  background: #C88A2E;
+  color: #1F242D;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+/* 5. Privacidad y ergonomía táctil en la lista de inscritos */
+.aviso-privacidad-lista {
+  margin: 0 0 8px 0;
+  padding: 8px 10px;
+  background: #F8FAFC;
+  border: 1px dashed var(--borde-suave);
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--texto-secundario);
+  text-align: left;
+}
+
+.tabla-admin {
+  max-height: 300px;
+}
+
+.fila-admin {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 4px;
+}
+
+.fila-admin-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+}
+
+.fila-admin-linea {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag-pin-oculto {
+  background: #F1F5F9;
+  color: #64748B;
+  letter-spacing: 1px;
+}
+
+.tag-pin-visible {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #F59E0B;
+}
+
+.tag-apodo {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  background: #EDE9FE;
+  color: #5B21B6;
+  padding: 1px 7px;
+  border-radius: 5px;
+}
+
+/* Botones táctiles cómodos (>= 38px) y bien separados para el pulgar */
+.acciones-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.btn-ojo-mini,
+.btn-copiar-mini,
+.btn-wa-mini,
+.btn-editar-mini,
+.btn-borrar-mini {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 6px 10px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: auto;
+}
+
+.btn-ojo-mini {
+  background: #F1F5F9;
+  color: #1F242D;
+  border: 1px solid #CBD5E1;
+}
+
+.btn-ojo-mini.activo {
+  background: #FEF3C7;
+  color: #92400E;
+  border-color: #F59E0B;
+}
+
+.btn-copiar-mini {
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border: 1px solid #BFDBFE;
+}
+
+.btn-wa-mini {
+  background: #DCFCE7;
+  color: #15803D;
+  border: 1px solid #86EFAC;
+}
+
+.btn-editar-mini {
+  background: #E2E8F0;
+  color: #1F242D;
+}
+
+.btn-borrar-mini {
+  background: #FEE2E2;
+  color: #991B1B;
+  margin-left: auto;
+}
+
+/* Control de entrega colapsable */
+.summary-emparejamientos {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--verde-pino);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.summary-emparejamientos::-webkit-details-marker {
+  display: none;
+}
+
+.summary-emparejamientos::after {
+  content: '▾';
+  font-size: 15px;
+}
+
+details[open] > .summary-emparejamientos::after {
+  content: '▴';
+}
+
+/* Mejor respiro superior en modales móviles (reduce choque con barras de Chrome) */
+@media (max-width: 480px) {
+  .lottie-header.modo-logotipo {
+    width: min(265px, 88vw);
+    height: 86px;
+  }
+
+  .modal-fondo {
+    padding: 20px 12px;
+  }
+
+  .modal-caja {
+    max-height: 86vh;
+  }
+
+  .banner-modo-org {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .btn-volver-org {
+    width: 100%;
+  }
+
+  select,
+  input {
+    font-size: 14.5px;
+  }
+}
+
+
 .tarjeta-rutas-sorteo .btn-presencial {
   margin-top: 0;
 }
