@@ -1802,6 +1802,9 @@ function mostrarControlesAdmin() {
       acordeonManual.open = false;
       if (summaryManual) summaryManual.innerText = '➕ Agregar alguien que faltó (opcional)';
     }
+      const subOpcional = document.getElementById('subAcordeonManualOpcional');
+  if (subOpcional) subOpcional.open = false;
+
   }
 
   const temaActual = salaActual.tema || 'NAVIDAD';
@@ -2458,7 +2461,10 @@ async function agregarParticipanteManual() {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
+  const subOpcional = document.getElementById('subAcordeonManualOpcional');
+  if (subOpcional) subOpcional.open = false;
 
+  
   await refrescarPanelAdmin();
   mostrarToast(`✅ ${nombre} agregado. Toca 👁️ en la lista para ver su PIN o 📋 para copiar su acceso.`);
 }
