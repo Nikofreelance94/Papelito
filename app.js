@@ -162,7 +162,6 @@ function getColorEfectivoSala(sala) {
   return cfg.colorSugerido;
 }
 
-
 function salaUsaApodos(sala) {
   if (!sala) return false;
   if (typeof sala.usa_apodos === 'boolean') return sala.usa_apodos;
@@ -302,7 +301,6 @@ function cerrarSiEsFondo(event, modalId) {
   document.getElementById(modalId)?.classList.add('oculto');
 }
 
-
 function cargarImagenAsync(src) {
   return new Promise((resolve) => {
     if (!src) return resolve(null);
@@ -368,7 +366,8 @@ function renderizarListaRegalos(listaId, vacioId, tituloId, opciones) {
 window.addEventListener('DOMContentLoaded', async () => {
   precargarAnimacionPapel();
   configurarAtajosTeclado();
-inicializarDelegacionEventos();
+  inicializarDelegacionEventos();
+
   document.addEventListener('input', (e) => {
     if (e.target.classList?.contains('input-error')) {
       e.target.classList.remove('input-error');
@@ -507,12 +506,11 @@ function configurarAtajosTeclado() {
         cerrarModalCafe();
         return;
       }
-            const modalGuia = document.getElementById('modalGuiaAdmin');
+      const modalGuia = document.getElementById('modalGuiaAdmin');
       if (modalGuia && !modalGuia.classList.contains('oculto')) {
         cerrarModalGuia();
         return;
       }
-
       const modalEdit = document.getElementById('modalEditarParticipante');
       if (modalEdit && !modalEdit.classList.contains('oculto')) {
         cerrarModalEditarParticipante();
@@ -520,6 +518,35 @@ function configurarAtajosTeclado() {
       }
       cerrarModalAdmin();
     }
+  });
+}
+
+function inicializarDelegacionEventos() {
+  document.getElementById('boxSalasRecientes')?.addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip-sala[data-sala-id]');
+    if (!chip) return;
+    const id = chip.dataset.salaId;
+    if (id && /^[a-z0-9-]{4,50}$/.test(id)) {
+      window.location.href = `?sala=${encodeURIComponent(id)}`;
+    }
+  });
+
+  document.getElementById('resumenAdmin')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action][data-id]');
+    if (!btn) return;
+    const { action, id } = btn.dataset;
+    if (action === 'toggle') toggleAccesoParticipante(id);
+    else if (action === 'copy') copiarAccesoParticipante(id);
+    else if (action === 'wa') enviarEnlaceMagicoWhatsApp(id);
+    else if (action === 'edit') abrirModalEditarParticipante(id);
+    else if (action === 'delete') eliminarParticipante(id);
+  });
+
+  document.getElementById('listaExclusiones')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action="delete-exclusion"]');
+    if (!btn) return;
+    const idx = Number.parseInt(btn.dataset.index, 10);
+    if (!Number.isNaN(idx)) eliminarExclusion(idx);
   });
 }
 
@@ -612,39 +639,20 @@ function actualizarVisibilidadCorpEdit(tema) {
   }
 }
 
-function inicializarDelegacionEventos() {
-  document.getElementById('boxSalasRecientes')?.addEventListener('click', (e) => {
-    const chip = e.target.closest('.chip-sala[data-sala-id]');
-    if (!chip) return;
-    const id = chip.dataset.salaId;
-    if (id && /^[a-z0-9-]{4,50}$/.test(id)) {
-      window.location.href = `?sala=${encodeURIComponent(id)}`;
-    }
-  });
-
-  document.getElementById('resumenAdmin')?.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-action][data-id]');
-    if (!btn) return;
-    const { action, id } = btn.dataset;
-    if (action === 'toggle') toggleAccesoParticipante(id);
-    else if (action === 'copy') copiarAccesoParticipante(id);
-    else if (action === 'wa') enviarEnlaceMagicoWhatsApp(id);
-    else if (action === 'edit') abrirModalEditarParticipante(id);
-    else if (action === 'delete') eliminarParticipante(id);
-  });
-
-  document.getElementById('listaExclusiones')?.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-action="delete-exclusion"]');
-    if (!btn) return;
-    const idx = Number.parseInt(btn.dataset.index, 10);
-    if (!Number.isNaN(idx)) eliminarExclusion(idx);
-  });
-}
-
 function aplicarColorEnVivo(hexColor) {
   if (!esColorHexValido(hexColor)) return;
   document.documentElement.style.setProperty('--color-primario', hexColor.trim());
   document.documentElement.style.setProperty('--btn-texto', '#FFFFFF');
+}
+
+function guardarSalaReciente(id, nombre) {
+  try {
+    if (typeof id !== 'string' || !/^[a-z0-9-]{4,50}$/.test(id)) return;
+    const lista = JSON.parse(localStorage.getItem('papelito_salas_recientes') || '[]')
+      .filter((s) => s && s.id !== id);
+    lista.unshift({ id, nombre: String(nombre || id).slice(0, 100), fecha: Date.now() });
+    localStorage.setItem('papelito_salas_recientes', JSON.stringify(lista.slice(0, 6)));
+  } catch { /* Ignorar si localStorage no está disponible */ }
 }
 
 function mostrarSalasRecientes() {
@@ -666,29 +674,6 @@ function mostrarSalasRecientes() {
   box.innerHTML = `<div class="bloque-label">🕒 Tus salas recientes en este dispositivo:</div>` +
     lista.map((s) =>
       `<button type="button" class="chip-sala" data-sala-id="${escapeHTML(s.id)}">🎁 ${escapeHTML(s.nombre)}</button>`
-    ).join('');
-  box.classList.remove('oculto');
-}
-
-
-function mostrarSalasRecientes() {
-  const box = document.getElementById('boxSalasRecientes');
-  const badgeTab = document.getElementById('badgeRecientesTab');
-  if (!box) return;
-  let lista = [];
-  try {
-    lista = JSON.parse(localStorage.getItem('papelito_salas_recientes') || '[]');
-  } catch { return; }
-
-  if (lista.length === 0) return;
-  if (badgeTab) {
-    badgeTab.textContent = String(lista.length);
-    badgeTab.classList.remove('oculto');
-  }
-
-  box.innerHTML = `<div class="bloque-label">🕒 Tus salas recientes en este dispositivo:</div>` +
-    lista.map((s) =>
-      `<button type="button" class="chip-sala" onclick="window.location.href='?sala=${encodeURIComponent(s.id)}'">🎁 ${escapeHTML(s.nombre)}</button>`
     ).join('');
   box.classList.remove('oculto');
 }
@@ -943,7 +928,7 @@ function procesarLogo(event, esEdicion = false) {
         limpiarFondoCanvas(ctx, width, height);
       }
 
-           let dataUrl = canvas.toDataURL('image/webp', 0.85);
+      let dataUrl = canvas.toDataURL('image/webp', 0.85);
       if (dataUrl.length > MAX_LOGO_CHARS) {
         dataUrl = canvas.toDataURL('image/webp', 0.6);
       }
@@ -956,7 +941,7 @@ function procesarLogo(event, esEdicion = false) {
 
       if (esEdicion) {
         logoEditBase64 = dataUrl;
-        if (colorDetectado) {
+        if (colorDetectado && esColorHexValido(colorDetectado)) {
           const inpEditColor = document.getElementById('editColor');
           if (inpEditColor) inpEditColor.value = colorDetectado;
         }
@@ -965,7 +950,7 @@ function procesarLogo(event, esEdicion = false) {
         logoBase64Temporal = dataUrl;
         document.getElementById('previewLogoImg').src = dataUrl;
         document.getElementById('previewLogoBox').classList.remove('oculto');
-        if (colorDetectado) {
+        if (colorDetectado && esColorHexValido(colorDetectado)) {
           const inpColor = document.getElementById('newColor');
           if (inpColor) inpColor.value = colorDetectado;
           aplicarColorEnVivo(colorDetectado);
@@ -986,8 +971,9 @@ function iniciarModoDemo() {
   const temaElegido = document.getElementById('newTema')?.value || 'NAVIDAD';
   const modoClavesDemo = document.getElementById('newModoClaves')?.value || 'NOMBRES_REALES';
   const cfg = getConfigTema(temaElegido);
-  const colorDemo = cfg.permiteColor
-    ? (document.getElementById('newColor')?.value || cfg.colorSugerido)
+  const colorInput = document.getElementById('newColor')?.value;
+  const colorDemo = cfg.permiteColor && esColorHexValido(colorInput)
+    ? colorInput.trim()
     : cfg.colorSugerido;
 
   salaActual = {
@@ -1053,8 +1039,7 @@ async function ingresarComoOrganizadorInicio() {
   }
 
   guardarSalaReciente(data.sala.id, data.sala.nombre_evento);
-    guardarAdminToken(data.sala.id, data.session_token);
-
+  guardarAdminToken(data.sala.id, data.session_token);
   window.location.href = `?sala=${encodeURIComponent(data.sala.id)}&panel=1`;
 }
 
@@ -1083,10 +1068,13 @@ async function crearSala() {
   }
 
   const cfg = getConfigTema(tema);
-  const colorFinal = cfg.permiteColor
-    ? (document.getElementById('newColor')?.value || cfg.colorSugerido)
+  const colorInput = document.getElementById('newColor')?.value;
+  const colorFinal = cfg.permiteColor && esColorHexValido(colorInput)
+    ? colorInput.trim()
     : cfg.colorSugerido;
-  const logoFinal = cfg.permiteLogo ? (logoBase64Temporal || null) : null;
+  const logoFinal = cfg.permiteLogo && esLogoSeguro(logoBase64Temporal)
+    ? logoBase64Temporal
+    : null;
 
   const baseSlug = nombre
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -1108,8 +1096,8 @@ async function crearSala() {
     p_tema: tema,
     p_monto_regalo: monto || null,
     p_reglas: reglas || null,
-    p_logo_url: esLogoSeguro(logoFinal) ? logoFinal : null,
-    p_color_primario: esColorHexValido(colorFinal) ? colorFinal : cfg.colorSugerido,
+    p_logo_url: logoFinal,
+    p_color_primario: colorFinal,
     p_password_admin: pass
   });
 
@@ -1123,7 +1111,7 @@ async function crearSala() {
   guardarSalaReciente(slug, nombre);
   guardarAdminToken(slug, data.session_token);
   window.location.href = `?sala=${encodeURIComponent(slug)}&panel=1`;
-
+}
 
 function aplicarEncabezadoSala(sala) {
   const temaSala = sala.tema || 'NAVIDAD';
@@ -1132,7 +1120,7 @@ function aplicarEncabezadoSala(sala) {
   const usaApodos = salaUsaApodos(sala);
 
   aplicarTemaVisual(temaSala, false);
-  if (cfg.permiteColor && sala.color_primario && sala.color_primario !== cfg.colorSugerido) {
+  if (cfg.permiteColor && esColorHexValido(colorEfectivo) && colorEfectivo !== cfg.colorSugerido) {
     aplicarColorEnVivo(colorEfectivo);
   }
 
@@ -1140,7 +1128,7 @@ function aplicarEncabezadoSala(sala) {
   document.getElementById('tituloEvento').innerText = sala.nombre_evento;
   document.getElementById('headerSala').classList.remove('oculto');
 
-   const img = document.getElementById('logoEvento');
+  const img = document.getElementById('logoEvento');
   if (cfg.permiteLogo && esLogoSeguro(sala.logo_url)) {
     img.src = sala.logo_url;
     img.classList.remove('oculto');
@@ -1148,7 +1136,6 @@ function aplicarEncabezadoSala(sala) {
     img.removeAttribute('src');
     img.classList.add('oculto');
   }
-
 
   const boxReglas = document.getElementById('infoReglasBox');
   const m = document.getElementById('mostrarMonto');
@@ -1217,7 +1204,7 @@ async function cargarSala(salaId, abrirPanelAuto = false) {
   renderizarVistaFaseActual();
   actualizarBannerOrganizador();
 
-  if (abrirPanelAuto && sessionStorage.getItem(`admin_auth_${salaActual.id}`)) {
+  if (abrirPanelAuto && getAdminToken()) {
     history.replaceState(null, '', `?sala=${encodeURIComponent(salaActual.id)}`);
     abrirModalAdmin();
   }
@@ -1591,7 +1578,9 @@ async function descargarTarjetaPapelito() {
   ctx.stroke();
 
   let yCursor = 150;
-  const logoImg = (cfg.permiteLogo && salaActual.logo_url) ? await cargarImagenAsync(salaActual.logo_url) : null;
+  const logoImg = (cfg.permiteLogo && esLogoSeguro(salaActual.logo_url))
+    ? await cargarImagenAsync(salaActual.logo_url)
+    : null;
   if (logoImg) {
     const ratio = Math.min(180 / logoImg.width, 85 / logoImg.height);
     const w = logoImg.width * ratio;
@@ -1748,10 +1737,38 @@ function mostrarOpcionesConsulta() {
 }
 
 // ==========================================
-// 12. PANEL DE ORGANIZADOR (100% RPC) Y PRIVACIDAD DE PINS
+// 12. PANEL DE ORGANIZADOR (TOKEN 24H) Y PRIVACIDAD DE PINS
 // ==========================================
+function getAdminToken() {
+  if (!salaActual) return null;
+  sessionStorage.removeItem(`admin_auth_${salaActual.id}`);
+  return sessionStorage.getItem(`admin_token_${salaActual.id}`);
+}
+
+function guardarAdminToken(salaId, token) {
+  if (!salaId || !token) return;
+  sessionStorage.removeItem(`admin_auth_${salaId}`);
+  sessionStorage.setItem(`admin_token_${salaId}`, token);
+}
+
+function limpiarAdminToken(salaId = salaActual?.id) {
+  if (!salaId) return;
+  sessionStorage.removeItem(`admin_token_${salaId}`);
+  sessionStorage.removeItem(`admin_auth_${salaId}`);
+}
+
 function getAdminPass() {
-  return salaActual ? sessionStorage.getItem(`admin_auth_${salaActual.id}`) : null;
+  return getAdminToken();
+}
+
+function manejarSesionAdminExpirada(data) {
+  if (!data?.sesion_invalida) return false;
+  limpiarAdminToken();
+  document.getElementById('adminLogin')?.classList.remove('oculto');
+  document.getElementById('adminControles')?.classList.add('oculto');
+  document.getElementById('inputPassAdmin')?.focus();
+  mostrarToast(`⚠️ ${data.error || 'Tu sesión de organizador expiró. Inicia sesión de nuevo.'}`);
+  return true;
 }
 
 function actualizarBannerOrganizador() {
@@ -1762,7 +1779,7 @@ function actualizarBannerOrganizador() {
   const estaEnVistaPublica = Boolean(
     salaActual &&
     !esModoDemo &&
-    getAdminPass() &&
+    getAdminToken() &&
     modalAdmin?.classList.contains('oculto') &&
     (!modalPresencial || modalPresencial.classList.contains('oculto'))
   );
@@ -1773,9 +1790,9 @@ async function abrirModalAdmin() {
   document.getElementById('modalAdmin').classList.remove('oculto');
   actualizarBannerOrganizador();
 
-  const pass = getAdminPass();
-  if (pass) {
-    const ok = await cargarDatosPanelAdmin(pass, true);
+  const token = getAdminToken();
+  if (token) {
+    const ok = await cargarDatosPanelAdmin(token, true);
     if (ok) return;
   }
   document.getElementById('adminLogin').classList.remove('oculto');
@@ -1804,20 +1821,27 @@ async function validarAdmin() {
   btn.innerText = 'Ingresar';
 
   if (ok) {
-    sessionStorage.setItem(`admin_auth_${salaActual.id}`, pass);
+    document.getElementById('inputPassAdmin').value = '';
     guardarSalaReciente(salaActual.id, salaActual.nombre_evento);
   }
 }
 
-async function cargarDatosPanelAdmin(pass, silencioso = false) {
+async function cargarDatosPanelAdmin(credencial, silencioso = false) {
   const { data, error } = await db.rpc('obtener_panel_admin', {
     p_sala_id: salaActual.id,
-    p_password: pass
+    p_password: credencial
   });
 
   if (error || data?.error) {
+    if (data?.sesion_invalida || silencioso) {
+      limpiarAdminToken(salaActual.id);
+    }
     if (!silencioso) mostrarToast(`⚠️ ${data?.error || 'Error de conexión.'}`);
     return false;
+  }
+
+  if (data.session_token) {
+    guardarAdminToken(salaActual.id, data.session_token);
   }
 
   salaActual = { ...salaActual, ...data.sala };
@@ -1901,10 +1925,9 @@ function mostrarControlesAdmin() {
       acordeonManual.open = false;
       if (summaryManual) summaryManual.innerText = '➕ Agregar alguien que faltó (opcional)';
     }
-      const subOpcional = document.getElementById('subAcordeonManualOpcional');
-  if (subOpcional) subOpcional.open = false;
-
   }
+  const subOpcional = document.getElementById('subAcordeonManualOpcional');
+  if (subOpcional) subOpcional.open = false;
 
   const temaActual = salaActual.tema || 'NAVIDAD';
   document.getElementById('editNombre').value = salaActual.nombre_evento || '';
@@ -1973,6 +1996,7 @@ function renderizarResumenAdmin() {
   } else {
     let html = `<div style="margin-bottom:8px;"><b>Total inscritos: ${participantesAdmin.length}</b></div>`;
     participantesAdmin.forEach((p) => {
+      const idEsc = escapeHTML(p.id);
       const revelado = accesosVisiblesAdmin.has(p.id);
       const estado = p.ya_saco ? '✅ Ya abrió su papelito' : '⏳ Pendiente';
       const estadoRegalo = p.regalo_listo ? ' • 🛍️ Regalo listo' : '';
@@ -1990,13 +2014,13 @@ function renderizarResumenAdmin() {
         : '';
 
       const btnOjo = (p.pin || usaApodos)
-        ? `<button type="button" class="btn-ojo-mini ${revelado ? 'activo' : ''}" onclick="toggleAccesoParticipante('${p.id}')" title="${revelado ? 'Ocultar acceso' : 'Mostrar PIN/apodo'}" aria-label="${revelado ? 'Ocultar acceso' : 'Mostrar acceso'}">${revelado ? '🙈' : '👁️'}</button>`
+        ? `<button type="button" class="btn-ojo-mini ${revelado ? 'activo' : ''}" data-action="toggle" data-id="${idEsc}" title="${revelado ? 'Ocultar acceso' : 'Mostrar PIN/apodo'}" aria-label="${revelado ? 'Ocultar acceso' : 'Mostrar acceso'}">${revelado ? '🙈' : '👁️'}</button>`
         : '';
 
-      const btnCopiarAcceso = `<button type="button" class="btn-copiar-mini" onclick="copiarAccesoParticipante('${p.id}')" title="Copiar acceso privado" aria-label="Copiar acceso privado">📋</button>`;
+      const btnCopiarAcceso = `<button type="button" class="btn-copiar-mini" data-action="copy" data-id="${idEsc}" title="Copiar acceso privado" aria-label="Copiar acceso privado">📋</button>`;
 
       const btnWa = (enSorteoOConsulta && p.le_toca_a_id && p.token_magico)
-        ? `<button type="button" class="btn-wa-mini" onclick="enviarEnlaceMagicoWhatsApp('${p.id}')" title="Enviar enlace privado por WhatsApp" aria-label="Enviar por WhatsApp">💬</button>`
+        ? `<button type="button" class="btn-wa-mini" data-action="wa" data-id="${idEsc}" title="Enviar enlace privado por WhatsApp" aria-label="Enviar por WhatsApp">💬</button>`
         : '';
 
       html += `
@@ -2013,8 +2037,8 @@ function renderizarResumenAdmin() {
             ${btnOjo}
             ${btnCopiarAcceso}
             ${btnWa}
-            <button type="button" class="btn-editar-mini" onclick="abrirModalEditarParticipante('${p.id}')" title="Editar participante" aria-label="Editar">✏️</button>
-            <button type="button" class="btn-borrar-mini" onclick="eliminarParticipante('${p.id}')" title="Eliminar participante" aria-label="Eliminar">🗑️</button>
+            <button type="button" class="btn-editar-mini" data-action="edit" data-id="${idEsc}" title="Editar participante" aria-label="Editar">✏️</button>
+            <button type="button" class="btn-borrar-mini" data-action="delete" data-id="${idEsc}" title="Eliminar participante" aria-label="Eliminar">🗑️</button>
           </div>
         </div>
       `;
@@ -2120,7 +2144,9 @@ async function descargarAficheInvitacion() {
   ctx.fillText(cfg.etiquetaAfiche, 540, 209);
 
   let y = 275;
-  const logoImg = (cfg.permiteLogo && salaActual.logo_url) ? await cargarImagenAsync(salaActual.logo_url) : null;
+  const logoImg = (cfg.permiteLogo && esLogoSeguro(salaActual.logo_url))
+    ? await cargarImagenAsync(salaActual.logo_url)
+    : null;
   if (logoImg) {
     const ratio = Math.min(340 / logoImg.width, 160 / logoImg.height);
     const w = logoImg.width * ratio;
@@ -2302,7 +2328,7 @@ function descargarRespaldoCSV() {
     }
   });
 
-  const csv = '\uFEFF' + filas.map((f) => f.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const csv = '\uFEFF' + filas.map((f) => f.map((v) => sanitizarCeldaCSV(v)).join(',')).join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -2325,7 +2351,6 @@ function iniciarModoPresencial() {
   indicePresencial = 0;
   rondaPresencialCompletada = false;
 
-  // Mostrar primero Modo Presencial y luego ocultar el Panel Admin para evitar destellos
   document.getElementById('modalPresencial').classList.remove('oculto');
   document.getElementById('modalAdmin').classList.add('oculto');
   actualizarBannerOrganizador();
@@ -2359,7 +2384,7 @@ async function revelarTurnoPresencial() {
 
   db.rpc('marcar_sacado_presencial', {
     p_sala_id: salaActual.id,
-    p_password: getAdminPass(),
+    p_password: getAdminToken(),
     p_participante_id: jugador.id
   });
   jugador.ya_saco = true;
@@ -2394,8 +2419,7 @@ async function cerrarModoPresencial() {
   const terminoRonda = rondaPresencialCompletada;
   rondaPresencialCompletada = false;
 
-  // Volver directo al Panel de Organizador sin exponer la pantalla pública detrás
-  if (getAdminPass()) {
+  if (getAdminToken()) {
     document.getElementById('modalAdmin').classList.remove('oculto');
     document.getElementById('modalPresencial').classList.add('oculto');
     actualizarBannerOrganizador();
@@ -2415,9 +2439,13 @@ async function cerrarModoPresencial() {
 async function guardarEdicionSala() {
   const temaEdit = document.getElementById('editTema').value;
   const cfg = getConfigTema(temaEdit);
-  const colorFinal = cfg.permiteColor
-    ? (document.getElementById('editColor')?.value || cfg.colorSugerido)
+  const colorInput = document.getElementById('editColor')?.value;
+  const colorFinal = cfg.permiteColor && esColorHexValido(colorInput)
+    ? colorInput.trim()
     : cfg.colorSugerido;
+  const logoFinal = cfg.permiteLogo && esLogoSeguro(logoEditBase64)
+    ? logoEditBase64
+    : null;
 
   const btn = document.getElementById('btnGuardarSala');
   btn.disabled = true;
@@ -2425,22 +2453,23 @@ async function guardarEdicionSala() {
 
   const { data, error } = await db.rpc('actualizar_sala_admin', {
     p_sala_id: salaActual.id,
-    p_password: getAdminPass(),
+    p_password: getAdminToken(),
     p_nombre_evento: document.getElementById('editNombre').value.trim(),
     p_tema: temaEdit,
     p_color_primario: colorFinal,
     p_monto_regalo: document.getElementById('editMonto').value.trim() || null,
     p_reglas: document.getElementById('editReglas').value.trim() || null,
-    p_logo_url: cfg.permiteLogo ? (logoEditBase64 || null) : null,
+    p_logo_url: logoFinal,
     p_exclusiones: salaActual.exclusiones || []
   });
 
   btn.disabled = false;
   btn.innerText = '💾 Guardar cambios del evento';
 
+  if (manejarSesionAdminExpirada(data)) return;
   if (error || data?.error) return mostrarToast(`⚠️ ${data?.error || error.message}`);
 
-  await cargarDatosPanelAdmin(getAdminPass(), true);
+  await cargarDatosPanelAdmin(getAdminToken(), true);
   guardarSalaReciente(salaActual.id, salaActual.nombre_evento);
   mostrarToast('✅ Configuración del evento actualizada.');
 }
@@ -2451,7 +2480,7 @@ function renderizarExclusiones() {
   const lista = document.getElementById('listaExclusiones');
 
   const opts = '<option value="">-- Selecciona participante --</option>' +
-    participantesAdmin.map((p) => `<option value="${p.id}">${escapeHTML(p.nombre_real)}</option>`).join('');
+    participantesAdmin.map((p) => `<option value="${escapeHTML(p.id)}">${escapeHTML(p.nombre_real)}</option>`).join('');
   selA.innerHTML = opts;
   selB.innerHTML = opts;
 
@@ -2468,7 +2497,7 @@ function renderizarExclusiones() {
     return `
       <div class="item-exclusion">
         <span>🚫 <b>${escapeHTML(pA.nombre_real)}</b> ↔ <b>${escapeHTML(pB.nombre_real)}</b></span>
-        <button type="button" class="btn-borrar-mini" onclick="eliminarExclusion(${idx})">✕</button>
+        <button type="button" class="btn-borrar-mini" data-action="delete-exclusion" data-index="${idx}" aria-label="Eliminar restricción">✕</button>
       </div>
     `;
   }).join('');
@@ -2497,7 +2526,7 @@ async function eliminarExclusion(index) {
 async function guardarExclusionesRPC(nuevasExcs) {
   const { data, error } = await db.rpc('actualizar_sala_admin', {
     p_sala_id: salaActual.id,
-    p_password: getAdminPass(),
+    p_password: getAdminToken(),
     p_nombre_evento: salaActual.nombre_evento,
     p_tema: salaActual.tema || 'NAVIDAD',
     p_color_primario: getColorEfectivoSala(salaActual),
@@ -2507,6 +2536,7 @@ async function guardarExclusionesRPC(nuevasExcs) {
     p_exclusiones: nuevasExcs
   });
 
+  if (manejarSesionAdminExpirada(data)) return;
   if (error || data?.error) return mostrarToast(`⚠️ ${data?.error || error.message}`);
   salaActual.exclusiones = nuevasExcs;
   renderizarExclusiones();
@@ -2539,7 +2569,7 @@ async function agregarParticipanteManual() {
 
   const { data, error } = await db.rpc('gestionar_participante_admin', {
     p_sala_id: salaActual.id,
-    p_password: getAdminPass(),
+    p_password: getAdminToken(),
     p_accion: 'CREAR',
     p_nombre_real: nombre,
     p_nombre_clave: clave,
@@ -2552,6 +2582,7 @@ async function agregarParticipanteManual() {
   btn.disabled = false;
   btn.innerText = '➕ Guardar participante';
 
+  if (manejarSesionAdminExpirada(data)) return;
   if (error || data?.error) {
     return mostrarErrorFormulario('errorRegistroManual', 'manNombre', data?.error || error.message);
   }
@@ -2563,7 +2594,6 @@ async function agregarParticipanteManual() {
   const subOpcional = document.getElementById('subAcordeonManualOpcional');
   if (subOpcional) subOpcional.open = false;
 
-  
   await refrescarPanelAdmin();
   mostrarToast(`✅ ${nombre} agregado. Toca 👁️ en la lista para ver su PIN o 📋 para copiar su acceso.`);
 }
@@ -2605,7 +2635,7 @@ async function guardarEdicionParticipante() {
 
   const { data, error } = await db.rpc('gestionar_participante_admin', {
     p_sala_id: salaActual.id,
-    p_password: getAdminPass(),
+    p_password: getAdminToken(),
     p_accion: 'EDITAR',
     p_participante_id: id,
     p_nombre_real: nombre,
@@ -2617,6 +2647,10 @@ async function guardarEdicionParticipante() {
   });
 
   btn.disabled = false;
+  if (manejarSesionAdminExpirada(data)) {
+    cerrarModalEditarParticipante();
+    return;
+  }
   if (error || data?.error) return mostrarToast(`⚠️ ${data?.error || error.message}`);
 
   cerrarModalEditarParticipante();
@@ -2636,11 +2670,12 @@ async function eliminarParticipante(id) {
 
   const { data, error } = await db.rpc('gestionar_participante_admin', {
     p_sala_id: salaActual.id,
-    p_password: getAdminPass(),
+    p_password: getAdminToken(),
     p_accion: 'ELIMINAR',
     p_participante_id: id
   });
 
+  if (manejarSesionAdminExpirada(data)) return;
   if (error || data?.error) return mostrarToast(`⚠️ ${data?.error || error.message}`);
 
   accesosVisiblesAdmin.delete(id);
@@ -2650,7 +2685,10 @@ async function eliminarParticipante(id) {
 
 async function refrescarPanelAdmin() {
   await cargarSala(salaActual.id, false);
-  await cargarDatosPanelAdmin(getAdminPass(), true);
+  const token = getAdminToken();
+  if (token) {
+    await cargarDatosPanelAdmin(token, true);
+  }
 }
 
 async function cambiarFase(nuevaFase) {
@@ -2658,10 +2696,11 @@ async function cambiarFase(nuevaFase) {
 
   const { data, error } = await db.rpc('cambiar_fase_admin', {
     p_sala_id: salaActual.id,
-    p_password: getAdminPass(),
+    p_password: getAdminToken(),
     p_nueva_fase: nuevaFase
   });
 
+  if (manejarSesionAdminExpirada(data)) return;
   if (error || data?.error) return mostrarToast(`⚠️ ${data?.error || error.message}`);
 
   await refrescarPanelAdmin();
@@ -2688,10 +2727,11 @@ async function reiniciarSorteoAdmin() {
 
   const { data, error } = await db.rpc('gestionar_participante_admin', {
     p_sala_id: salaActual.id,
-    p_password: getAdminPass(),
+    p_password: getAdminToken(),
     p_accion: 'REINICIAR_SORTEO'
   });
 
+  if (manejarSesionAdminExpirada(data)) return;
   if (error || data?.error) return mostrarToast(`⚠️ ${data?.error || error.message}`);
 
   await refrescarPanelAdmin();
@@ -2739,7 +2779,6 @@ function esPanelAdminVisible() {
   );
 }
 
-
 function programarAvisoCafe(motivo, retrasoMs = 1500) {
   if (esModoDemo) return;
   const info = MENSAJES_AVISO_CAFE[motivo];
@@ -2747,7 +2786,6 @@ function programarAvisoCafe(motivo, retrasoMs = 1500) {
 
   clearTimeout(avisoCafeTimer);
   avisoCafeTimer = setTimeout(() => {
-    // Nunca aparecer sobre Modo Presencial ni sobre la vista pública del jugador
     if (!esPanelAdminVisible()) return;
 
     const aviso = document.getElementById('avisoCafe');
@@ -2857,7 +2895,6 @@ let guiaSwipeInicializado = false;
 function abrirModalGuia() {
   descartarAvisoCafe();
 
-  // Abrir directamente en el paso más útil según la fase actual de la sala
   const pasoInicial = salaActual?.fase === 'CONSULTA' ? 2 : 0;
   irAPasoGuia(pasoInicial);
 
@@ -2926,4 +2963,3 @@ function inicializarSwipeGuia() {
     }
   }, { passive: true });
 }
-
