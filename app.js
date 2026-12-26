@@ -115,10 +115,53 @@ function getConfigTema(tema) {
   return CONFIG_TEMAS[tema] || CONFIG_TEMAS.PRINCIPAL;
 }
 
+const REGEX_HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
+const REGEX_LOGO_WEBP = /^data:image\/webp;base64,[A-Za-z0-9+/=]+$/;
+const MAX_LOGO_CHARS = 80000;
+
+function esColorHexValido(color) {
+  return typeof color === 'string' && REGEX_HEX_COLOR.test(color.trim());
+}
+
+function esLogoSeguro(url) {
+  return typeof url === 'string' &&
+    url.length <= MAX_LOGO_CHARS &&
+    REGEX_LOGO_WEBP.test(url);
+}
+
+function generarSufijoSeguro(longitud = 6) {
+  const alfabeto = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  const limiteSinSesgo = Math.floor(256 / alfabeto.length) * alfabeto.length;
+  let resultado = '';
+  const buffer = new Uint8Array(longitud * 2);
+
+  while (resultado.length < longitud) {
+    crypto.getRandomValues(buffer);
+    for (let i = 0; i < buffer.length && resultado.length < longitud; i++) {
+      if (buffer[i] < limiteSinSesgo) {
+        resultado += alfabeto[buffer[i] % alfabeto.length];
+      }
+    }
+  }
+  return resultado;
+}
+
+function sanitizarCeldaCSV(valor) {
+  let texto = String(valor ?? '');
+  if (/^[=+\-@\t\r]/.test(texto)) {
+    texto = `'${texto}`;
+  }
+  return `"${texto.replace(/"/g, '""')}"`;
+}
+
 function getColorEfectivoSala(sala) {
   const cfg = getConfigTema(sala?.tema || 'NAVIDAD');
-  return cfg.permiteColor ? (sala?.color_primario || cfg.colorSugerido) : cfg.colorSugerido;
+  if (cfg.permiteColor && esColorHexValido(sala?.color_primario)) {
+    return sala.color_primario.trim();
+  }
+  return cfg.colorSugerido;
 }
+
 
 function salaUsaApodos(sala) {
   if (!sala) return false;
@@ -325,7 +368,7 @@ function renderizarListaRegalos(listaId, vacioId, tituloId, opciones) {
 window.addEventListener('DOMContentLoaded', async () => {
   precargarAnimacionPapel();
   configurarAtajosTeclado();
-
+inicializarDelegacionEventos();
   document.addEventListener('input', (e) => {
     if (e.target.classList?.contains('input-error')) {
       e.target.classList.remove('input-error');
@@ -569,19 +612,64 @@ function actualizarVisibilidadCorpEdit(tema) {
   }
 }
 
+function inicializarDelegacionEventos() {
+  document.getElementById('boxSalasRecientes')?.addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip-sala[data-sala-id]');
+    if (!chip) return;
+    const id = chip.dataset.salaId;
+    if (id && /^[a-z0-9-]{4,50}$/.test(id)) {
+      window.location.href = `?sala=${encodeURIComponent(id)}`;
+    }
+  });
+
+  document.getElementById('resumenAdmin')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action][data-id]');
+    if (!btn) return;
+    const { action, id } = btn.dataset;
+    if (action === 'toggle') toggleAccesoParticipante(id);
+    else if (action === 'copy') copiarAccesoParticipante(id);
+    else if (action === 'wa') enviarEnlaceMagicoWhatsApp(id);
+    else if (action === 'edit') abrirModalEditarParticipante(id);
+    else if (action === 'delete') eliminarParticipante(id);
+  });
+
+  document.getElementById('listaExclusiones')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action="delete-exclusion"]');
+    if (!btn) return;
+    const idx = Number.parseInt(btn.dataset.index, 10);
+    if (!Number.isNaN(idx)) eliminarExclusion(idx);
+  });
+}
+
 function aplicarColorEnVivo(hexColor) {
-  document.documentElement.style.setProperty('--color-primario', hexColor);
+  if (!esColorHexValido(hexColor)) return;
+  document.documentElement.style.setProperty('--color-primario', hexColor.trim());
   document.documentElement.style.setProperty('--btn-texto', '#FFFFFF');
 }
 
-function guardarSalaReciente(id, nombre) {
+function mostrarSalasRecientes() {
+  const box = document.getElementById('boxSalasRecientes');
+  const badgeTab = document.getElementById('badgeRecientesTab');
+  if (!box) return;
+  let lista = [];
   try {
-    const lista = JSON.parse(localStorage.getItem('papelito_salas_recientes') || '[]')
-      .filter((s) => s.id !== id);
-    lista.unshift({ id, nombre, fecha: Date.now() });
-    localStorage.setItem('papelito_salas_recientes', JSON.stringify(lista.slice(0, 6)));
-  } catch { /* Ignorar si localStorage no está disponible */ }
+    lista = JSON.parse(localStorage.getItem('papelito_salas_recientes') || '[]')
+      .filter((s) => s && typeof s.id === 'string' && /^[a-z0-9-]{4,50}$/.test(s.id));
+  } catch { return; }
+
+  if (lista.length === 0) return;
+  if (badgeTab) {
+    badgeTab.textContent = String(lista.length);
+    badgeTab.classList.remove('oculto');
+  }
+
+  box.innerHTML = `<div class="bloque-label">🕒 Tus salas recientes en este dispositivo:</div>` +
+    lista.map((s) =>
+      `<button type="button" class="chip-sala" data-sala-id="${escapeHTML(s.id)}">🎁 ${escapeHTML(s.nombre)}</button>`
+    ).join('');
+  box.classList.remove('oculto');
 }
+
 
 function mostrarSalasRecientes() {
   const box = document.getElementById('boxSalasRecientes');
@@ -855,7 +943,15 @@ function procesarLogo(event, esEdicion = false) {
         limpiarFondoCanvas(ctx, width, height);
       }
 
-      const dataUrl = canvas.toDataURL('image/webp', 0.85);
+           let dataUrl = canvas.toDataURL('image/webp', 0.85);
+      if (dataUrl.length > MAX_LOGO_CHARS) {
+        dataUrl = canvas.toDataURL('image/webp', 0.6);
+      }
+      if (!esLogoSeguro(dataUrl)) {
+        mostrarToast('⚠️ El logotipo pesa demasiado incluso comprimido. Usa una imagen más sencilla.');
+        return;
+      }
+
       const colorDetectado = extraerColorDominante(ctx, width, height);
 
       if (esEdicion) {
@@ -957,7 +1053,8 @@ async function ingresarComoOrganizadorInicio() {
   }
 
   guardarSalaReciente(data.sala.id, data.sala.nombre_evento);
-  sessionStorage.setItem(`admin_auth_${data.sala.id}`, pass);
+    guardarAdminToken(data.sala.id, data.session_token);
+
   window.location.href = `?sala=${encodeURIComponent(data.sala.id)}&panel=1`;
 }
 
@@ -996,8 +1093,8 @@ async function crearSala() {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 18) || 'sala';
-  const slug = `${baseSlug}-${Math.floor(100 + Math.random() * 900)}`;
+    .slice(0, 30) || 'sala';
+  const slug = `${baseSlug}-${generarSufijoSeguro(6)}`;
 
   const btn = document.getElementById('btnCrearSala');
   btn.disabled = true;
@@ -1011,8 +1108,8 @@ async function crearSala() {
     p_tema: tema,
     p_monto_regalo: monto || null,
     p_reglas: reglas || null,
-    p_logo_url: logoFinal,
-    p_color_primario: colorFinal,
+    p_logo_url: esLogoSeguro(logoFinal) ? logoFinal : null,
+    p_color_primario: esColorHexValido(colorFinal) ? colorFinal : cfg.colorSugerido,
     p_password_admin: pass
   });
 
@@ -1024,9 +1121,9 @@ async function crearSala() {
   }
 
   guardarSalaReciente(slug, nombre);
-  sessionStorage.setItem(`admin_auth_${slug}`, pass);
+  guardarAdminToken(slug, data.session_token);
   window.location.href = `?sala=${encodeURIComponent(slug)}&panel=1`;
-}
+
 
 function aplicarEncabezadoSala(sala) {
   const temaSala = sala.tema || 'NAVIDAD';
@@ -1043,13 +1140,15 @@ function aplicarEncabezadoSala(sala) {
   document.getElementById('tituloEvento').innerText = sala.nombre_evento;
   document.getElementById('headerSala').classList.remove('oculto');
 
-  const img = document.getElementById('logoEvento');
-  if (cfg.permiteLogo && sala.logo_url) {
+   const img = document.getElementById('logoEvento');
+  if (cfg.permiteLogo && esLogoSeguro(sala.logo_url)) {
     img.src = sala.logo_url;
     img.classList.remove('oculto');
   } else {
+    img.removeAttribute('src');
     img.classList.add('oculto');
   }
+
 
   const boxReglas = document.getElementById('infoReglasBox');
   const m = document.getElementById('mostrarMonto');
