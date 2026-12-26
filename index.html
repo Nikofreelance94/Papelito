@@ -36,11 +36,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 
-    <!-- Librerías fijadas con versión exacta y SRI -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-PEGAR_HASH_SUPABASE" crossorigin="anonymous"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js" integrity="sha384-PEGAR_HASH_QRIOUS" crossorigin="anonymous"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" integrity="sha384-PEGAR_HASH_LOTTIE" crossorigin="anonymous"></script>
-
+  <!-- Librerías fijadas en versión exacta -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" crossorigin="anonymous"></script>
 </head>
 <body class="tema-principal">
   <div class="snow-container" id="snowContainer" aria-hidden="true"></div>
@@ -56,8 +55,7 @@
   </header>
 
   <main class="card">
-    
-        <!-- Banner visible solo si el organizador cerró su panel y está en vista participante -->
+    <!-- Banner visible solo si el organizador cerró su panel y está en vista participante -->
     <div id="bannerModoOrganizador" class="banner-modo-org oculto">
       <span>👀 <b>Vista de participante activa.</b> Vuelve al panel para ver o enviar PINs.</span>
       <button type="button" class="btn-volver-org" onclick="abrirModalAdmin()">🔒 Volver al panel</button>
@@ -97,11 +95,10 @@
           <div class="form-group">
             <label for="newTema">1. Elige la modalidad *</label>
             <select id="newTema" onchange="alCambiarModalidadCrear(this.value)">
-               <option value="" selected>-- Selecciona una modalidad --</option>
+              <option value="" selected>-- Selecciona una modalidad --</option>
               <option value="NAVIDAD">🎄 Papelito Navideño</option>
               <option value="AMOR_AMISTAD">❤️ Papelito Secreto</option>
               <option value="CORPORATIVO">🏢 Papelito Corporativo</option>
-
             </select>
           </div>
 
@@ -159,10 +156,9 @@
             <div class="form-group sin-margen">
               <label for="newModoClaves">🎭 ¿Qué nombre verán en el papelito?</label>
               <select id="newModoClaves">
-                 <option value="NOMBRES_REALES" selected>Nombres reales (recomendado)</option>
+                <option value="NOMBRES_REALES" selected>Nombres reales (recomendado)</option>
                 <option value="JUGADORES">Apodos (cada jugador elige)</option>
                 <option value="SOLO_ORGANIZADOR">Apodos al azar (automático)</option>
-
               </select>
               <small class="ayuda-campo">Si activas apodos secretos, en vez del nombre real verán un alias (ej. "Natilla Cósmica") y solo el organizador sabrá quién es quién.</small>
             </div>
@@ -199,7 +195,7 @@
             <input type="text" id="loginSalaId" placeholder="Ej: navidad-familia-482" autocomplete="off">
           </div>
           <div class="form-group sin-margen">
-            <label for="loginS<alaPass">🔒 Contraseña de organizador *</label>
+            <label for="loginSalaPass">🔒 Contraseña de organizador *</label>
             <input type="password" id="loginSalaPass" name="clave_sala_acceso" placeholder="Tu contraseña" autocomplete="one-time-code" data-lpignore="true" data-1p-ignore="true">
           </div>
         </div>
@@ -283,7 +279,6 @@
           <label for="sorteoPin">🔢 Tu PIN de 4 números *</label>
           <input type="password" id="sorteoPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Ej: 1234" autocomplete="off">
           <small id="hintReapertura" class="ayuda-campo">¿No tienes PIN? Pídele tus 4 números al organizador.</small>
-
         </div>
 
         <div id="errorSorteoPublico" class="error-inline oculto" role="alert"></div>
@@ -386,7 +381,6 @@
         <p class="desc">Escribe la contraseña de esta sala:</p>
         <label for="inputPassAdmin" class="sr-only">Contraseña de organizador</label>
         <input type="password" id="inputPassAdmin" name="clave_panel_admin" placeholder="Contraseña" autocomplete="one-time-code" data-lpignore="true" data-1p-ignore="true">
-
         <button type="button" id="btnValidarAdmin" onclick="validarAdmin()">Ingresar</button>
       </div>
 
@@ -394,10 +388,10 @@
         <div class="codigo-sala-box">
           🏷️ Código de tu sala (guárdalo): <b id="codigoSalaTexto"></b>
         </div>
+
         <button type="button" class="btn-guia-admin" onclick="abrirModalGuia()">
           ❓ ¿Cómo funciona? · Guía rápida (3 pasos)
         </button>
-
 
         <div class="link-box">
           <label for="urlCompartir">🔗 Enlace general de la sala:</label>
@@ -472,6 +466,7 @@
           <div class="bloque-label sin-margen">📋 Participantes inscritos:</div>
           <button type="button" class="btn-refrescar-mini" onclick="refrescarPanelAdmin()">🔄 Actualizar</button>
         </div>
+
         <div id="avisoPrivacidadLista" class="aviso-privacidad-lista oculto">
           🔒 Los PINs y apodos están ocultos para no revelar el sorteo. Toca <b>👁️</b> para verlos o <b>📋</b> / <b>💬</b> para enviarlos en privado.
         </div>
@@ -525,10 +520,9 @@
 
             <label for="editTema">Modalidad y temática</label>
             <select id="editTema" onchange="actualizarVisibilidadCorpEdit(this.value)">
-               <option value="NAVIDAD">🎄 Papelito Navideño</option>
+              <option value="NAVIDAD">🎄 Papelito Navideño</option>
               <option value="AMOR_AMISTAD">❤️ Papelito Secreto</option>
               <option value="CORPORATIVO">🏢 Papelito Corporativo</option>
-
             </select>
 
             <label for="editMonto">Presupuesto sugerido</label>
@@ -565,7 +559,7 @@
             <div id="listaExclusiones" class="lista-exclusiones"></div>
           </div>
         </details>
-        
+
         <details id="seccionEmparejamientos" class="caja-emparejamientos oculto">
           <summary class="summary-emparejamientos">👁️ Ver Control de entrega (Quién sacó a quién)</summary>
           <div style="margin-top:10px;">
@@ -576,7 +570,6 @@
             <div id="listaEmparejamientos" class="tabla-admin"></div>
           </div>
         </details>
-
 
         <!-- RECUADRO INVÍTAME UN CAFÉ (ARRIBA DE REINICIAR SORTEO) -->
         <div class="apoyo-admin-bar">
@@ -680,7 +673,7 @@
   <!-- CANVAS DE CONFETI -->
   <canvas id="confettiCanvas" class="confetti-canvas oculto" aria-hidden="true"></canvas>
 
-    <!-- MODAL: MINI-GUÍA INTERACTIVA DEL ORGANIZADOR (3 PASOS) -->
+  <!-- MODAL: MINI-GUÍA INTERACTIVA DEL ORGANIZADOR (3 PASOS) -->
   <div id="modalGuiaAdmin" class="modal-fondo modal-guia-fondo oculto" onclick="cerrarSiEsFondo(event, 'modalGuiaAdmin')">
     <div class="modal-caja modal-guia-caja" role="dialog" aria-modal="true" aria-labelledby="tituloModalGuia">
       <button type="button" class="btn-cerrar" onclick="cerrarModalGuia()" aria-label="Cerrar guía">✕</button>
@@ -688,16 +681,13 @@
       <div class="badge" id="guiaBadgePaso">Paso 1 de 3</div>
       <h2 id="tituloModalGuia">❓ Guía rápida de Papelito</h2>
 
-      <!-- Indicadores interactivos para saltar directo a cualquier paso -->
       <div class="guia-pills" role="tablist" aria-label="Pasos de la guía">
         <button type="button" class="guia-pill activa" data-guia-step="0" onclick="irAPasoGuia(0)">1. Enlaces</button>
         <button type="button" class="guia-pill" data-guia-step="1" onclick="irAPasoGuia(1)">2. PIN y 👁️</button>
         <button type="button" class="guia-pill" data-guia-step="2" onclick="irAPasoGuia(2)">3. Entrega</button>
       </div>
 
-      <!-- Escenario deslizable (soporta swipe en celular) -->
       <div id="guiaEscenario" class="guia-escenario">
-        <!-- PASO 1 -->
         <article class="guia-slide" data-slide="0">
           <div class="guia-icono" aria-hidden="true">🔗</div>
           <h3>Enlace general vs. Enlace privado 💬</h3>
@@ -713,7 +703,6 @@
           </div>
         </article>
 
-        <!-- PASO 2 -->
         <article class="guia-slide oculto" data-slide="1">
           <div class="guia-icono" aria-hidden="true">🔢</div>
           <h3>PIN de 4 números y privacidad 👁️</h3>
@@ -729,7 +718,6 @@
           </div>
         </article>
 
-        <!-- PASO 3 -->
         <article class="guia-slide oculto" data-slide="2">
           <div class="guia-icono" aria-hidden="true">🎁</div>
           <h3>Fase 3 (Consulta) y Control de entrega</h3>
@@ -754,7 +742,6 @@
       </div>
     </div>
   </div>
-
 
   <!-- MODAL: INVÍTAME UN CAFÉ (BRE-B + PAYPAL) -->
   <div id="modalCafe" class="modal-fondo modal-cafe-fondo oculto" onclick="cerrarSiEsFondo(event, 'modalCafe')">
